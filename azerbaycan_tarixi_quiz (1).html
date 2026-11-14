@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azərbaycanın Tarixi — İmtahan Testi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111520;
+    --card: #161c2e;
+    --border: #1e2840;
+    --accent: #c8973a;
+    --accent2: #e8b54a;
+    --text: #e8eaf0;
+    --muted: #8a92a8;
+    --correct: #2ecc71;
+    --wrong: #e74c3c;
+    --timer-ok: #c8973a;
+    --timer-warn: #e67e22;
+    --timer-danger: #e74c3c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(200,151,58,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(200,151,58,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app { position: relative; z-index: 1; }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ===== INTRO SCREEN ===== */
+  #intro-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .intro-emblem {
+    width: 90px; height: 90px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 0 40px rgba(200,151,58,0.2), inset 0 0 20px rgba(200,151,58,0.05);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(200,151,58,0.2), inset 0 0 20px rgba(200,151,58,0.05); }
+    50% { box-shadow: 0 0 60px rgba(200,151,58,0.35), inset 0 0 30px rgba(200,151,58,0.1); }
+  }
+
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    color: var(--accent2);
+    line-height: 1.1;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .intro-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 480px;
+    width: 100%;
+    margin-bottom: 48px;
+  }
+
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px;
+  }
+
+  .info-card .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+  }
+
+  .info-card .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0c10;
+    border: none;
+    padding: 18px 56px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Source Sans 3', sans-serif;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    box-shadow: 0 4px 30px rgba(200,151,58,0.3);
+  }
+
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(200,151,58,0.5);
+  }
+
+  .note {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 380px;
+    line-height: 1.6;
+  }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen {
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .quiz-header {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .q-counter {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .q-counter strong { color: var(--accent); font-size: 16px; }
+
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .timer-ring {
+    position: relative;
+    width: 52px; height: 52px;
+  }
+
+  .timer-ring svg {
+    transform: rotate(-90deg);
+    width: 52px; height: 52px;
+  }
+
+  .timer-ring circle {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .timer-ring .bg { stroke: var(--border); }
+  .timer-ring .fg { stroke: var(--timer-ok); transition: stroke-dashoffset 1s linear, stroke 0.5s; }
+
+  .timer-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 780px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 780px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+  }
+
+  .q-num-badge {
+    display: inline-block;
+    background: rgba(200,151,58,0.12);
+    border: 1px solid rgba(200,151,58,0.25);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .q-text {
+    font-size: clamp(15px, 2.2vw, 18px);
+    line-height: 1.65;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .options-grid {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: all 0.2s;
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(200,151,58,0.06);
+    transform: translateX(2px);
+  }
+
+  .option-letter {
+    min-width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.2s;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-btn.selected .option-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0c10;
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(46,204,113,0.08);
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(231,76,60,0.08);
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .quiz-nav {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 40px;
+  }
+
+  .btn-nav {
+    padding: 12px 28px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-nav:disabled { opacity: 0.3; cursor: default; }
+
+  .btn-nav.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0c10;
+    border-color: transparent;
+  }
+
+  .btn-nav.primary:hover { box-shadow: 0 4px 20px rgba(200,151,58,0.4); transform: translateY(-1px); }
+
+  .score-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .score-pill span { color: var(--accent); font-weight: 700; }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .result-trophy {
+    font-size: 64px;
+    margin-bottom: 24px;
+    animation: bounce 1s ease;
+  }
+
+  @keyframes bounce {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 40px);
+    font-weight: 900;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+
+  .result-msg { color: var(--muted); font-size: 16px; margin-bottom: 40px; }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 440px;
+    width: 100%;
+    margin-bottom: 48px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+  }
+
+  .stat-card .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    display: block;
+  }
+
+  .stat-card.good .val { color: var(--correct); }
+  .stat-card.bad .val { color: var(--wrong); }
+  .stat-card.neutral .val { color: var(--accent); }
+
+  .stat-card .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 8px 24px;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 40px;
+  }
+
+  .result-actions { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+  .btn-action {
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-action.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0c10;
+    border: none;
+  }
+
+  .btn-action.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-action:hover { transform: translateY(-2px); }
+  .btn-action.primary:hover { box-shadow: 0 8px 30px rgba(200,151,58,0.4); }
+
+  /* ===== TIMEOUT SCREEN ===== */
+  #timeout-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .info-grid { grid-template-columns: repeat(3, 1fr); }
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 20px; }
+    .quiz-header { flex-wrap: wrap; gap: 8px; }
+  }
+
+  /* ===== MINI PROGRESS DOTS ===== */
+  .mini-progress {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    gap: 3px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .dot.answered-correct { background: var(--correct); }
+  .dot.answered-wrong { background: var(--wrong); }
+  .dot.current { background: var(--accent); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- INTRO -->
+<div id="intro-screen" class="screen active">
+  <div class="intro-emblem">🏛️</div>
+  <div class="intro-title">Azərbaycanın Tarixi</div>
+  <div class="intro-subtitle">Yekun İmtahan Testi · UNEC</div>
+  <div class="info-grid">
+    <div class="info-card"><span class="val">50</span><span class="lbl">Sual</span></div>
+    <div class="info-card"><span class="val">50</span><span class="lbl">Dəqiqə</span></div>
+    <div class="info-card"><span class="val" id="total-pool">—</span><span class="lbl">Sual Fondu</span></div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">Testi Başla</button>
+  <p class="note">Hər dəfə sual fondundan 50 sual təsadüfi seçilir. Hər sualın yalnız bir düzgün cavabı var.</p>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" class="screen">
+  <div class="quiz-header">
+    <div class="q-counter">Sual <strong id="q-current">1</strong> / 50</div>
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg viewBox="0 0 52 52">
+          <circle class="bg" cx="26" cy="26" r="23"/>
+          <circle class="fg" id="timer-circle" cx="26" cy="26" r="23"
+            stroke-dasharray="144.5"
+            stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text" id="timer-display">50:00</div>
+      </div>
+    </div>
+    <div class="score-pill">✓ <span id="score-live">0</span> / <span id="answered-live">0</span></div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div class="mini-progress" id="mini-progress"></div>
+
+  <div class="question-card">
+    <div class="q-num-badge" id="q-badge">Sual 1</div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+
+  <div class="options-grid" id="options-container"></div>
+
+  <div class="quiz-nav">
+    <button class="btn-nav" id="btn-prev" onclick="goQuestion(-1)">← Əvvəlki</button>
+    <button class="btn-nav" id="btn-skip" onclick="skipQuestion()">Keç →</button>
+    <button class="btn-nav primary" id="btn-next" onclick="goQuestion(1)">Növbəti →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen">
+  <div class="result-trophy" id="result-trophy">🏆</div>
+  <div class="result-title" id="result-title">Nəticəniz</div>
+  <div class="result-msg" id="result-msg"></div>
+  <div class="result-stats">
+    <div class="stat-card good">
+      <span class="val" id="res-correct">0</span>
+      <span class="lbl">Düzgün</span>
+    </div>
+    <div class="stat-card bad">
+      <span class="val" id="res-wrong">0</span>
+      <span class="lbl">Yanlış</span>
+    </div>
+    <div class="stat-card neutral">
+      <span class="val" id="res-skipped">0</span>
+      <span class="lbl">Buraxılan</span>
+    </div>
+    <div class="stat-card neutral">
+      <span class="val" id="res-pct">0%</span>
+      <span class="lbl">Faiz</span>
+    </div>
+  </div>
+  <div class="grade-badge" id="grade-badge"></div>
+  <div class="result-actions">
+    <button class="btn-action primary" onclick="startQuiz()">🔄 Yenidən Başla</button>
+    <button class="btn-action secondary" onclick="showReview()">📋 Nəticələrə Bax</button>
+  </div>
+</div>
+
+<!-- TIMEOUT -->
+<div id="timeout-screen" class="screen">
+  <div style="font-size:64px;margin-bottom:24px;">⏰</div>
+  <div class="result-title">Vaxt Bitdi!</div>
+  <div class="result-msg">50 dəqiqəlik imtahan vaxtı başa çatdı.</div>
+  <div style="margin-top:32px;">
+    <button class="btn-action primary" onclick="finishQuiz(true)">Nəticəyə Bax</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+//  QUESTION BANK — PDF-dən götürülmüş 400+ sual
+// ============================================================
+const ALL_QUESTIONS = [
+{"q":"Çaldıran döyüşünün nəticəsi nədən ibarət oldu:","opts":["Döyüş nəticəsiz başa çatdı","Gürcüstan ərazisi Səfəvilərlə Osmanlılar arasında bölüşdürüldü","Cənubi Azərbaycan Osmanlılara verildi","Səfəvilər bütün Azərbaycan ərazisini itirdilər","Osmanlı dövləti Ərzurum şəhəri ilə birlikdə Şərqi Anadolu və şimali İraqı ələ keçirdi"],"ans":4},
+{"q":"Rəvvadi dövlətini məğlub edən səlcuqlar Təbrizə səlcuq əmiri neçənci ildə təyin etdilər:","opts":["1027-ci ildə","1096-cı ildə","1088-ci ildə","1065-ci ildə","1092-ci ildə"],"ans":3},
+{"q":"Mənbələrdə adı çəkilən ilk Manna hökmdarı:","opts":["İranzu","Ualli","Udaki","Dayakku","Uduri"],"ans":2},
+{"q":"Romalıların qədim Albaniyada olduqlarını sübut edir:","opts":["Şəkinin Dəfnə kəndindəki kitabə","Adrianın alban hökmdarlarına qiymətli hədiyyələr göndərilməsi","Qazakadan aşkar edilən abidə üzərindəki yazı","Oktavianın adına Qobustanda üzərində latın dilində yazı olan daş kitabə","Ərəb müəlliflərinin əsərlərindəki məlumat"],"ans":3},
+{"q":"Atropatena və Albaniyada ellin-yunan mədəniyyəti yayılmışdır:","opts":["İskəndərin Şərqə yürüşü nəticəsində","Antoninin Şərqə yürüşü nəticəsində","Midiyanın tərkibində olarkən","Əhəmənilər dövründə","Eramızın ilk əsrlərində"],"ans":0},
+{"q":"Naxçıvan mədəniyyəti:","opts":["E.ə. XIV əsrdə yaranmış və ilk dəmir dövründə formalaşmışdı","Kür-Araz mədəniyyətindən fərqli olaraq orta Tunc dövründə tənəzzülə uğramışdı","Orta Tunc dövründə formalaşmış, son Tunc və ilk Dəmir dövründə yüksək inkişaf səviyyəsinə çatmışdı","Aşel dövründə formalaşıb və inkişaf etmişdi","Neolit dövründə formalaşmış, son Tunc və ilk Dəmir dövründə yüksək inkişaf səviyyəsinə çatmışdı"],"ans":2},
+{"q":"Azərbaycanda ilkin şəhər mədəniyyəti təşəkkül tapır:","opts":["Erkən Tunc dövründə","Orta əsrlər dövründə","Orta Tunc dövründə","Son Tunc və İlk Dəmir dövründə","Antik dövrdə"],"ans":2},
+{"q":"Azərbaycanın şimal hissəsində sinifli cəmiyyət və sürətlə mülki bərabərsizlik artıq bərqərar olmuşdu:","opts":["E.ə. XIV-VIII əsrlərdə","E.ə. IX əsrin əvvəllərində","E.ə. II-I minilliklərin hüdudlarında","E.ə. I minilliyin ortalarında","E.ə. IV minilliyin sonu – III minilliyin əvvəllərində"],"ans":2},
+{"q":"1990-cı il noyabrın 17-də Naxçıvan parlamentinin sesiyasında qəbul edilmiş qərarlar: 1.20 yanvar hadisəsinə siyasi qiymət verildi; 2.Naxçıvan Muxtar Respublikasının adından 'sovet sosialist' sözləri götürüldü; 3.AXC-nin üçrəngli bayrağı dövlət bayrağı kimi qəbul edildi; 4.SSRİ konstitusiyasının 6-cı maddəsi ləğv edildi; 5.SSRİ-nin saxlanmasına dair referundumun nəticələri bəyənildi","opts":["3,4","2,3","1,2","4,5","2,5"],"ans":1},
+{"q":"1804-cü ilə aiddir:","opts":["Gülüstan müqaviləsinin imzalanması","Aslandüz döyüşü","Gəncə xanlığının ləğv edilməsi","Kürəkçay müqaviləsinin imzalanması","Türkmənçay müqaviləsinin imzalanması"],"ans":2},
+{"q":"Məşrutə inqilabında qığılcım rolu oynadı:","opts":["Belçika ilə müqavilənin bağlanması","Baş nazirin qəndin qiymətinin qaldırması","Şahın yeni vergilər haqqında fərman verməsi","Baş nazirin 17 taciri həbs etdirilməsi və onların dükanlarının qarət olunması","Bakıda fəhlələr ilə sahibkarlar arasında müştərək müqavilə imzalanması"],"ans":3},
+{"q":"Azərbaycan-Ermənistan arasında 1919-cu il noyabrın 23-də imzalanmış sazişi pozan ermənilər:","opts":["Qazax-Dilican istiqamətində Azərbaycan sərhədlərini pozdular","Zəngəzura nizami qoşun hissələri göndərdilər","Naxçıvanı və Eçmiəzdin qəzasını ələ keçirdilər","Əsgəranda və Tərtərdə Azərbaycan silahlı qüvvələrinə hücum etdilər","Qarabağda Azərbaycan əleyhinə üsyan qaldırdılar"],"ans":1},
+{"q":"Tehrandakı əksinqilabi çevrilişdən sonra İran inqilabının mərkəzinə çevrildi:","opts":["Zəncan","Xoy","İsfahan","Təbriz","Ərdəbil"],"ans":3},
+{"q":"1905-11-ci illər İran inqilabı dövründə yeganə hakimiyyət orqanı idi:","opts":["Tehranda çağrılmış məclis","Ədliyyə idarəsi","Xüsusi komissiya","Azərbaycan Əyalət Şurası","Milli hökümət"],"ans":3},
+{"q":"1908-ci ildə Təbrizdə qazanılan qələbənin nəticəsi:","opts":["İnqilab Şimali Azərbaycana yayıldı","Rus qoşunları İranı tərk etdilər","İran inqilabı qalib gəldi","Qacarlar dövlətində inqilabi iş yenidən canlandı","Məşrutə inqilabı bütün ölkə ərazisinə yayıldı"],"ans":3},
+{"q":"İran Demokrat Partiyasının siyasi orqanı olan «İrane-nou»nun redaktoru idi:","opts":["Hacı Əli Davafuruş","N.Nərimanov","H.Tağızadə","Əli Müsyö","M.Ə.Rəsulzadə"],"ans":4},
+{"q":"Səttərxan hərəkatının yatırılmasında İran hökumətinə kömək göstərən əsas xarici dövlət idi:","opts":["Rusiya","Türkiyə","Fransa","Almaniya","İsveç"],"ans":0},
+{"q":"S.C.Pişəvərinin başçılığı ilə Milli hökümət yarandı:","opts":["1943-cü ilin sentyabrında","1946-cı ilin fevralında","1941-ci ilin avqustunda","1944-cü ilin iyununda","1945-ci ilin dekabrında"],"ans":4},
+{"q":"1905-ci il 12 dekabrda baş nazir Eynüddövlənin 17 taciri həbs edilib döydürülməsinin səbəbi:","opts":["ipəyin bahalanması","taxılın bahalanması","düyünün bahalanması","xalçanın bahalanması","qəndin bahalanması"],"ans":4},
+{"q":"Şeyx Xiyabani Tehran hökumətindən tələb edirdi:","opts":["Cənubi Azərbaycana muxtariyyət verilməsini","Osmanlıların ölkə ərazisindən çıxarılmasını","Cənubi Azərbaycana müstəqilliyin verilməsini","İngilislərlə bağlanmış bütün müqavilələrin ləğv edilməsini","Qacarlar dövlətinin parlamentli monarxiya elan edilməsini"],"ans":0},
+{"q":"Şeyx Xiyabani yeni dövlətini necə adlandırırdı:","opts":["Azərbaycan Cümhuriyyəti","Azərbaycan","Gilan respublikası","Azərbaycan əncüməni","Azadistan"],"ans":4},
+{"q":"Rusiya Səttərxan hərəkatını yatırmaq üçün İrana qoşun yeritdi:","opts":["1912-ci il martın 2-də","1908-ci il fevralın 11-də","1909-cu il aprelin 25-də","1907-ci il aprelin 5-də","1907-ci il dekabrın 18-də"],"ans":2},
+{"q":"Azərbaycan SSR-nin birinci konstitusiyası qəbul olundu:","opts":["1923-cü il dekabrın 6-da","1921-ci il mayın 6-da","1924-cü il mayın 3-də","1922-ci il aprelin 15-də","1921-ci il oktyabrın 6-da"],"ans":1},
+{"q":"1994-cü il mayın 12-də Azərbaycan-Ermənistan arasında bağlanmış atəşkəsdən sonra ən böyük hərbi qarşıdurma idi:","opts":["Xocalı döyüşləri","Aprel döyüşləri","Şuşa əməliyyatı","Daşaltı əməliyyatı","Xankəndi əməliyyatı"],"ans":1},
+{"q":"Laçın rayonu düşməndən azad olundu:","opts":["2020-ci il oktyabrın 3-də","2020-ci il sentyabrın 27-də","2019-cu il aprelin 3-də","2021-ci il avqustun 15-də","2020-ci il dekabrın 1-də"],"ans":4},
+{"q":"2003-2018-ci il inkişaf konsepsiyası çərçivəsində Bakıda hansı inşaat kompleksi yaradılmışdı:","opts":["Gənclik meydanı","Alov qüllələri","Bakı darvazası","Təzəpir məscidi","Şirvanşahlar sarayı"],"ans":1},
+{"q":"Azərbaycan-Türkiyə münasibətlərini müttəfiqlik səviyyəsinə qaldıran saziş necə adlanır:","opts":["Ankara müqaviləsi","Bağdad sazişi","Şuşa bəyannaməsi","Bişkeş sazişi","İstanbul müqaviləsi"],"ans":2},
+{"q":"1989-cu il sentyabrın 23-də 'Azərbaycan SSR-nin suverenliyi haqqında' qəbul edilmiş konstitusiya qanununun mahiyyəti:","opts":["Azərbaycan SSR qanunlarının İttifaq qanunlarından üstün olması","SSRİ ilə iqtisadi razılaşma əldə edilirdi","Naxçıvan 'mübahisəli' ərazi hesab edilirdi","Azərbaycanın məhkəmə sistemi SSR qanunları ilə idarə olunmalı idi","Azərbaycanın milli parlamentinin fəaliyyəti qadağan edilirdi"],"ans":0},
+{"q":"Heydər Əliyevin rəhbərliyi altında 'Torpaq islahatı haqqında' qanun verildi:","opts":["1997-ci il noyabrın 12-də","1993-cü il martın 18-də","1996-cı il iyulun 16-da","1995-ci il avqustun 3-də","1994-cü il oktyabrın 18-də"],"ans":2},
+{"q":"Heydər Əliyevin təşəbbüsü ilə Azərbaycanda ölüm hökmü ləğv edildi:","opts":["1994-cü ilin noyabrında","1993-cü ilin avqustunda","1998-ci ilin fevralında","1995-ci ilin sentyabrında","1997-ci ilin mayında"],"ans":2},
+{"q":"Azərbaycan NATO-nun 'Sülh naminə tərəfdaşlıq' proqramına qoşuldu:","opts":["1994-cü il mayın 4-də","1995-ci il aprelin 2-də","1993-cü il sentyabrın 9-da","1992-ci il iyunun 16-da","1991-ci il avqustun 2-də"],"ans":0},
+{"q":"'Azərbaycan SSR-nin suverenliyi haqqında' konstitusiya qanunu qəbul edildi:","opts":["1990-cı il avqustun 5-də","1989-cu il sentyabrın 23-də","1993-cü il noyabrın 5-də","1992-ci il oktyabrın 20-də","1991-ci aprelin 19-da"],"ans":1},
+{"q":"Azərbaycanda ilk dəfə prezident vəzifəsinin təsis edilməsi haqqında qərar verildi:","opts":["1992-ci il aprelin 16-da","1989-cu il sentyabrın 23-də","1990-cı il mayın 19-da","1991-ci il mayın 7-də","1993-cü il oktyabrın 6-da"],"ans":2},
+{"q":"Azərbaycan İqtisadi Əməkdaşlıq təşkilatına qoşuldu:","opts":["1993-cü ilin aprelində","1990-cı ilin fevralında","1995-ci ilin martında","1994-cü ilin mayında","1992-ci ilin fevralında"],"ans":4},
+{"q":"1992-ci ilin martın 2-də Azərbaycan hansı beynəlxalq təşkilata daxil olmuşdu:","opts":["İqtisadi Əməkdaşlıq Təşkilatına","Şimali Atlantika Əməkdaşlıq Şurasına","Avropa Şurasına","Birləşmiş Millətlər Təşkilatına","İslam Konfransı Təşkilatına"],"ans":3},
+{"q":"2020-ci il iyul ayında Azərbaycanın dövlət sərhədlərini pozaraq Ermənistan hansı istiqamətdə təxribat törətmişdir:","opts":["Kəlbəcər","Qarabağ","Tovuz","Naxçıvan","Laçın"],"ans":2},
+{"q":"Qarabağın azadlıq rəmzi elan edilmişdi:","opts":["Qara qartal","Ağ leylək","Xarıbülbül","Buta","Göyərçin"],"ans":2},
+{"q":"Qarabağ və Şərqi Zəngəzur iqtisadi zonaları yaradıldı:","opts":["2023-cü ilin oktyabrın 20-də","2019-cu ilin noyabrın 2-də","2021-ci il iyulun 7-də","2022-ci ilin avqustun 8-də","2025-ci ilin mayın 15-də"],"ans":2},
+{"q":"2019-cu il oktyabrın 15-də hansı beynəlxalq təşkilata sədrlik Azərbaycana həvalə edilmişdir:","opts":["Türkdilli Dövlətlərin Əməkdaşlıq Şurasına","NATO-nun Təhlükəsizlik Şurasına","MDB ölkələri Təhlükəsizlik Şurasına","İslam Konfransı Təşkilatına","Avropada Təhlükəsizlik və Əməkdaşlıq Təşkilatına"],"ans":0},
+{"q":"İlham Əliyev 'İslam Həmrəyliyi ili' elan etmişdi:","opts":["2017-ci ili","2019-cu ili","2016-cı ili","2020-ci ili","2015-ci ili"],"ans":0},
+{"q":"2016-cı il aprel döyüşləri nəticəsində: (1.Erməni tərəfinin xeyli canlı qüvvə məhv edildi; 2.Fizuli, Cəbrayıl və Tərtər rayonlarının 2 min hektardan çox ərazisi azad edildi; 3.Cocuq Mərcanlı və İranla sərhəd ərazilərinin təhlükəsizliyi təmin edildi; 4.Fizuli rayonu işğaldan azad edildi; 5.Ağbənd qəsəbəsi azad edildi)","opts":["2,4,5","1,3,5","1,4,5","2,3,4","1,2,3"],"ans":4},
+{"q":"İranla dövlət sərhəddi tam nəzarətə götürüldü:","opts":["Madagizin azad edilməsi ilə","Cəbrayılın azad edilməsi ilə","Zəngilanın Ağbənd qəsəbəsinin azad edilməsi ilə","Fizulinin azad edilməsi ilə","Şuşanın azad edilməsi ilə"],"ans":2},
+{"q":"Bakı-Tiflis-Ərzurum qaz kəmərinin tikintisi başa çatdırılmışdır:","opts":["2003-cü ildə","2006-cı ildə","2005-ci ildə","2004-cü ildə","2009-cu ildə"],"ans":1},
+{"q":"Azərbaycanın ərazi bütövlüyü və suverenliyi bərpa olundu:","opts":["2009-cu il İslam Konfransı təşkilatı tərəfindən Bakının paytaxt edilməsi ilə","2023-cü il anti-terror əməliyyatı nəticəsində","2021-ci il Şuşa bəyannaməsi əsasında","2020-ci il Zəngilanın Ağbənd qəsəbəsinin azad edilməsi ilə","2011-ci il Azərbaycanın BMT təhlükəsizlik Şurasına üzv seçilməsi ilə"],"ans":1},
+{"q":"Vətən müharibəsi dövründə Azərbaycanın hərbi əməliyyat planı adlanırdı:","opts":["Dəmir yumruq","Bayraqdar","Harap","Qara pələng","Zərbə"],"ans":0},
+{"q":"İşğaldan azad edildikdən sonra Madagiz kəndi necə adlandırıldı:","opts":["Suqovuşan","Qaryagin","Varanda","Yuxarı Əbdurəhmanlı","Ağbənd"],"ans":0},
+{"q":"Azərbaycan BMT-nin Təhlükəsizlik Şurasına qeyri-daimi üzv seçildi:","opts":["2011-ci ildə","2009-cu ildə","2020-ci ildə","2019-cu ildə","2010-cu ildə"],"ans":0},
+{"q":"Xocalı faciəsinin nəticələri hansı bənddə düzgün göstərilmişdir:","opts":["712 Xocalı sakini əsir düşmüşdü","119 nəfər həlak olmuş, 500 nəfər işgəncələrə məruz qalmışdı","613 nəfər dinc sakin qətlə yetirilmiş, 1275 nəfər girov götürülmüşdü","Şəhər əhalisinin yarısı evsiz-eşiksiz qalmışdı","Faciə 930 nəfərin girov götürülməsi ilə nəticələnmişdi"],"ans":2},
+{"q":"Azərbaycan İslam Konfransı təşkilatına üzv qəbul olunmuşdu:","opts":["1993-cü ilin avqustunda","1994-cü ilin iyulunda","1991-ci ilin dekabrında","1995-ci ilin iyununda","1992-ci ilin aprelində"],"ans":2},
+{"q":"Azərbaycan Respublikasında ilk dəfə test üsulu tətbiq edildi:","opts":["1994-cü ildə","1995-ci ildə","1996-cı ildə","1992-ci ildə","1993-cü ildə"],"ans":3},
+{"q":"1993-cü ilin fevralında Müstəqil Azərbaycan Respublikasının dövlət rəmzlərindən biri qəbul edildi:","opts":["Milli Valyuta","Dövlət Bayrağı","Dövlət Himni","Konstitusiya (Əsas qanun)","Dövlət Gerbi"],"ans":4},
+{"q":"1992-ci il martın 5-də Azərbaycan Respublikasının Ali Sovetinin sədri təyin olunmuşdu:","opts":["Ayaz Mütəllibov","İsa Qənbər","Kamran Bağırov","Yaqub Məmmədov","Heydər Əliyev"],"ans":3},
+{"q":"1991-ci il dekabrın 29-da respublikada keçirilən referendum hansı tarixi əhəmiyyət daşıyan məsələyə həsr olunmuşdu:","opts":["Azərbaycanın İslam Konfransı təşkilatına daxil olmasına","Azərbaycanın BMT-yə qəbul edilməsinə","Dağlıq Qarabağ probleminə","Dövlət müstəqilliyimiz haqqında Konstitusiya aktının müzakirəsinə","Azərbaycanın NATO ilə əlaqələrinin gücləndirilməsinə"],"ans":3},
+{"q":"Dağlıq Qarabağdan Azərbaycan əhalisinin qovulması prosesi həlledici mərhələyə qədəm qoydu:","opts":["1993-cü ilin avqustundan","1989-cu ilin yanvarından","1992-ci ilin martından","1992-ci ilin noyabrından","1991-ci ilin sentyabrından"],"ans":4},
+{"q":"Prezident H.Əliyev əlaçı ali məktəb tələbələri üçün prezident təqaüdü təsis etdi:","opts":["1995-ci ildə","1996-cı ildə","1998-ci ildə","2002-ci ildə","2001-ci ildə"],"ans":4},
+{"q":"Yeni Azərbaycan Partiyası təsis edildi:","opts":["1993-cü il iyunun 4-də","1993-cü il iyunun 15-də","1993-cü il oktyabrın 3-də","1992-ci il noyabrın 21-də","1991-ci il oktyabrın 18-də"],"ans":3},
+{"q":"Azərbaycan Milli Qəhramanı adı təsis olundu:","opts":["1992-ci il martın 25-də","1992-ci il mayın 25-də","1992-ci il fevralın 5-də","1992-ci il mayın 28-də","1992-ci il oktyabrın 9-da"],"ans":0},
+{"q":"Azərbaycan Respublikasının müstəqilliyini ilk olaraq tanımış dövlətlər:","opts":["Türkiyə, Pakistan, ABŞ","Türkiyə, ABŞ, İran","Türkiyə, Rusiya, İran","Rumıniya, İran, Fransa","Türkiyə, Rumıniya, Pakistan"],"ans":4},
+{"q":"Dağlıq Qarabağ münaqişəsini həll etmək üçün ATƏM-in Minsk qrupu yaradılmışdı:","opts":["1995-ci ildə","1996-cı ildə","1993-cü ildə","1994-cü ildə","1992-ci ildə"],"ans":4},
+{"q":"Dağlıq Qarabağ münaqişəsinin həlli ilə bağlı ATƏT-in Minsk qrupunun həmsədr dövlətləri hansılardır:","opts":["Rusiya, İtaliya, Almaniya","İran, Fransa, İngiltərə","Almaniya, Fransa, Türkiyə","İngiltərə, ABŞ, Türkiyə","Rusiya, Fransa, ABŞ"],"ans":4},
+{"q":"Bakıda Dünya Azərbaycanlılarının birinci qurultayı keçirildi:","opts":["2003-cü ildə","2001-ci ildə","1996-cı ildə","1998-ci ildə","2006-cı ildə"],"ans":1},
+{"q":"Gəncə şəhərinin tarixi adı bərpa edildi:","opts":["1990-cı ildə","1989-cu ildə","1988-ci ildə","1991-ci ildə","1992-ci ildə"],"ans":1},
+{"q":"Müstəqil Azərbaycan Respublikasının Dövlət Himni qəbul olundu:","opts":["1993-cü il aprelin 19-da","1996-cı il yanvarın 19-da","1995-ci il noyabrın 12-də","1994-cü il sentyabrın 20-də","1992-ci il mayın 27-də"],"ans":4},
+{"q":"Bakı-Tiflis-Ceyhan boru kəmərinin tikintisi başa çatdırılmışdır:","opts":["2004-cü ilin sentyabrın 14-də","2008-ci ilin avqustun 12-də","2006-cı ilin iyulun 13-də","2005-ci ilin oktyabrın 5-də","2009-cu ilin dekabrın 15-də"],"ans":2},
+{"q":"Vətən müharibəsi başlandı:","opts":["21 oktyabr 2020","21 iyul 2020","23 oktyabr 2020","21 avqust 2020","27 sentyabr 2020"],"ans":4},
+{"q":"2020-ci il oktyabrın 4-də:","opts":["Xudafərin azad edildi","Tərtərin Madagiz kəndi düşmən tapdağından azad edildi","Zəngilan şəhəri azad edildi","Cəbrayıl şəhəri azad edildi","Fizuli şəhəri azad edildi"],"ans":3},
+{"q":"Zəngilan şəhəri düşmən tapdağından azad edildi:","opts":["24 oktyabr 2020","20 oktyabr 2020","8 noyabr 2020","28 oktyabr 2020","22 oktyabr 2020"],"ans":1},
+{"q":"1990-cı il mayın 21-də qəbul edilmiş qərara əsasən:","opts":["Stepanakertin adı dəyişdirilib Xankəndi qoyulmalı idi","Azərbaycanda ali məktəblərə qəbul imtahanlarının test üsulu ilə keçirilməsi nəzərdə tutulurdu","Azərbaycanda erməni milli icmasının fəaliyyəti dayandırılmalı idi","Xalq Cümhuriyyətinin yarandığı 28 may günü – Azərbaycan dövlətçiliyinin bərpası günü kimi elan edildi","Azərbaycan Xalq Cəbhəsinin bağlanmasına qərar verildi"],"ans":3},
+{"q":"Kəlbəcər rayonu ermənilər tərəfindən işğal olundu:","opts":["1993-cü il aprelin 3-də","1995-ci il iyunun 2-də","1992-ci il mayın 5-də","1992-ci il martın 3-də","1993-cü il oktyabrın 28-də"],"ans":0},
+{"q":"Azərbaycan Respublikasının Dövlət Müstəqilliyini bərpa etmək haqqında Bəyannamə qəbul edildi:","opts":["1991-ci il sentyabrın 3-də","1991-ci il avqustun 30-da","1991-ci il noyabrın 17-də","1991-ci il dekabrın 29-da","1991-ci il oktyabrın 18-də"],"ans":1},
+{"q":"Azərbaycan Respublikası Ali Sovetinin qərarı ilə Dağlıq Qarabağ Muxtar Vilayətinin statusu ləğv edildi:","opts":["1989-cu il avqustun 5-də","1990-cı il mayın 27-də","1991-ci il noyabrın 26-da","1988-ci il yanvarın 26-da","1992-ci il oktyabrın 5-də"],"ans":2},
+{"q":"2020-ci il dekabrın 10-da:","opts":["Cəbrayıl azad edildi","Fizuli azad edildi","Zəfər paradı keçirildi","Zəngilan azad edildi","Şuşa azad edildi"],"ans":2},
+{"q":"2020-ci il dekabrın 1-də:","opts":["Kəlbəcər azad edildi","Cəbrayıl azad edildi","Şuşa şəhəri işğaldan azad edildi","Laçın azad edildi","Zəngilan şəhəri azad edildi"],"ans":3},
+{"q":"2020-ci il noyabrın 25-də:","opts":["Ağdam şəhəri azad edildi","Zəngilan şəhəri azad edildi","Şuşa şəhəri işğaldan azad edildi","Kəlbəcər azad edildi","Cəbrayıl azad edildi"],"ans":3},
+{"q":"2020-ci il noyabrın 20-də:","opts":["Qubadlı şəhəri azad edildi","Ağdam şəhəri azad edildi","Şuşa şəhəri işğaldan azad edildi","Zəngilan şəhəri azad edildi","Cəbrayıl azad edildi"],"ans":1},
+{"q":"2020-ci il oktyabrın 25-də:","opts":["Cəbrayıl azad edildi","Fizuli azad edildi","Şuşa şəhəri azad edildi","Zəngilan azad edildi","Qubadlı şəhəri azad edildi"],"ans":4},
+{"q":"2020-ci il oktyabrın 17-də:","opts":["Laçın azad edildi","Şuşa azad edildi","Zəngilan şəhəri azad edildi","Fizuli şəhəri azad edildi","Xudafərin azad edildi"],"ans":3},
+{"q":"Azərbaycan Respublikasının prezidenti İlham Əliyev və Türkiyə prezidenti Rəcəb Tayyib Ərdoğan arasında 'Şuşa bəyannaməsi' imzalanmışdır:","opts":["16 yanvar 2021","15 iyun 2021","15 iyul 2021","16 sentyabr 2021","15 avqust 2021"],"ans":1},
+{"q":"2023-cü ilin 19-20 sentyabrında keçirilən antiterror əməliyyatlarının nəticəsi:","opts":["Rusiya sülhməramlıları bölgədən çıxarıldı","Laçın və Kəlbəcər rayonları erməni işğalçılarından azad edildi","Qarabağda məskunlaşan ermənilərə mədəni muxtariyyət verildi","Avropa İttifaqının beynəlxalq missiyası Qarabağ bölgəsinə yerləşdirildi","Qarabağda qondarma separatçı-terrorçu rejim ləğv edildi"],"ans":4},
+{"q":"1920-ci ildə Sovet hökumətinə qarşı uğurla mübarizə apararaq Qarabağın hakimi elan edilmişdi:","opts":["Ənvər paşa","Nuru paşa","Vəhib paşa","İsmət paşa","Mürsəl paşa"],"ans":1},
+{"q":"1936-cı ilin avqustunda Müsavat partiyasının konqresi keçirilmişdi:","opts":["Berlində","Parisdə","İstanbulda","Romada","Varşavada"],"ans":4},
+{"q":"Azərbaycan xalqının ədəbi irsinin toplanması və sistemləşdirilməsində mühüm rol oynayırdı:","opts":["B.Talıblı","B.Çobanzadə","M.Baharlı","F.Köçərli","Salman Mümtaz"],"ans":4},
+{"q":"Kommunist Partiyası qolçomaqları bir təbəqə kimi ləğv etmək siyasətinə keçdi:","opts":["1928-ci ildə","1930-cu ildə","1926-cı ildə","1929-cu ildə","1927-ci ildə"],"ans":3},
+{"q":"Gəncə üsyanını (1920-ci il may) yatıranda qəddarlığı ilə fərqlənən komissar:","opts":["Ç.İldırım","Mirzoyan","Ə.Qarayev","H.Sultanov","Mikoyan"],"ans":3},
+{"q":"RSFSR və Azərbaycan SSR arasında hərbi iqtisadi ittifaq haqqında müqavilə bağlandı:","opts":["1923-cü il iyulun 10-da","1921-ci il dekabrın 14-də","1922-ci il oktyabrın 25-də","1925-ci il sentyabrın 20-də","1920-ci il sentyabrın 30-da"],"ans":4},
+{"q":"1920-ci ildə Azərbaycan Kommunist Partiyası Mərkəzi Komitəsinin birinci katibi olmuşdu:","opts":["L.Mirzoyan","Q.Kamınski","R.Rubenov","V.Polonski","S.M.Kirov"],"ans":1},
+{"q":"Sovetlər dövründə Azərbaycana rəhbərlik edərək milli dəyərlərin qorunmasında böyük səy göstərmişdir:","opts":["Mir Cəfər Bağırov","İmam Mustafayev","Əbdülrəhman Vəzirov","Mirzə Davud Hüseynov","Kamran Bağırov"],"ans":1},
+{"q":"Mehdi Hüseynzadəyə Sovet İttifaqı Qəhrəmanı adı verildi:","opts":["1945-ci ildə","1948-ci ildə","1965-ci ildə","1955-ci ildə","1957-ci ildə"],"ans":4},
+{"q":"402-ci milli atıcı diviziya təşkil olundu:","opts":["1938-ci ilin avqustunda","1943-cü ilin avqustunda","1940-cı ilin avqustunda","1942-ci ilin avqustunda","1941-ci ilin avqustunda"],"ans":4},
+{"q":"II Dünya müharibəsi illərində Azərbaycanda sənaye malları satışı üzrə kartoçka sistemi tətbiq edildi:","opts":["1941-ci ilin sentyabrında","1939-cu ilin sentyabrında","1943-cü ilin mayında","1942-ci ilin aprelində","1940-cı ilin martında"],"ans":3},
+{"q":"1945-ci ildə təşkil olunmuş Azərbaycan SSR Elmlər Akademiyasının ilk prezidenti oldu:","opts":["H.Hüseynov","M.Topçubaşov","M.Mirqasımov","Z.Xəlilov","Y.Məmmədəliyev"],"ans":2},
+{"q":"Azərbaycanda dənizdə ilk neft quyusu fontan vurdu:","opts":["1958-ci il martın 2-də","1949-cu il noyabrın 7-də","1948-ci il mayın 28-də","1947-ci il sentyabrın 12-də","1962-ci il avqustun 10-da"],"ans":1},
+{"q":"II Dünya müharibəsi zamanı Berlində Milli Azərbaycan komitəsi təşkil olundu:","opts":["1941-ci ilin sentyabrında","1944-cü ilin fevralında","1942-ci ilin fevralında","1940-cı ilin baharında","1943-cü ilin baharında"],"ans":4},
+{"q":"1959-cu ildə Azərbaycan KP MK-nın birinci katibi vəzifəsinə gətirildi:","opts":["K.Bağırov","İ.Mustafayev","V.Axundov","H.Əliyev","Ə.Vəzirov"],"ans":2},
+{"q":"XX əsrin 60-cı illərində Bakı Dövlət Universitetində azadlıq uğrunda gizli siyasi mübarizəyə rəhbərlik edirdi:","opts":["Namiq Axundov","Əbülfəz Elçibəy","Faiq İskəndərov","İsmayıl Qasımov","Xudu Məmmədov"],"ans":1},
+{"q":"1930-cu ildə sovetlərə qarşı ən böyük üsyan baş vermişdi:","opts":["Qarabağda","Naxçıvanda","Nuxada","Gəncədə","Şəki-Zaqatala qəzasında"],"ans":4},
+{"q":"Azərbaycanda qabaqcıl ziyalıların 1962-ci il dekabrın 17-də yaratdıqları təşkilat adlanırdı:","opts":["Azərbaycan Milli təşkilatı","Həqiqət ordusu","Milli Azadlıq Qərargahı","İldırım","Qurtuluş"],"ans":2},
+{"q":"Siyasi məhbuslar saxlanılan düşərgələrə rəhbərlik edən İslah Əmək Düşərgələri Baş İdarəsi – 'QULAK' ləğv edildi:","opts":["1953-cü ildə","1956-cı ildə","1964-cü ildə","1961-ci ildə","1948-ci ildə"],"ans":1},
+{"q":"1920-ci il aprelin 27-də Bakıda M.Ə.Rəsulzadənin təşəbbüsü ilə yaradılmışdı:","opts":["Vətən və ya ölüm təşkilatı","İctimai İdarə heyyəti","Dördlər Şurası","Müqavimət Komitəsi","Gizli təşkilat"],"ans":3},
+{"q":"1921-ci ildə RSFSR və Türkiyə arasında imzalanmış müqaviləyə əsasən Naxçıvanda hansı idarəetmə sistemi təşkil edilirdi:","opts":["Naxçıvan Türkiyə tərkibində qalmaqla yerli strukturlar tərəfindən idarə edilməli idi","Naxçıvana xüsusi özünü idarəetmə hüququ verilirdi","Azərbaycan tərkibində qalmaq şərti ilə Naxçıvan SSR yaradıldı","Azərbaycan tərkibində qalmaqla Naxçıvan Muxtar Vilayəti yaradılırdı","Naxçıvan Türkiyə tərkibində saxlanılırdı"],"ans":2},
+{"q":"İstanbulda 'Yeni Qafqasiya' məcmuəsinin nəşrinə başlanıldı:","opts":["1923-cü ildə","1922-ci ildə","1942-ci ildə","1920-ci ildə","1943-cü ildə"],"ans":0},
+{"q":"Sovet Rusiyası fəal şəkildə milliləşdirmə siyasəti həyata keçirmişdi:","opts":["1926-1932-ci illərdə","1920-1925-ci illərdə","1930-1932-ci illərdə","1921-1925-ci illərdə","1920-1922-ci illərdə"],"ans":4},
+{"q":"1926-1929-cu ildə Qazax rayonunda antisovet hərəkat zamanı yaradılmış gizli təşkilat:","opts":["Çənlibel","Həqiqət ordusu","Zirək","Qurtuluş","Yurd"],"ans":1},
+{"q":"Berlindəki küçə döyüşlərində və Reyxstaqın alınmasında göstərdiyi igidliyə görə Sovet İttifaqı Qəhrəmanı adı alan azərbaycanlı:","opts":["Y.Sadıqov","M.Abdullayev","C.Əliyev","Z.Bünyadov","A.Vəzirov"],"ans":0},
+{"q":"Sovet Rusiyasının Azərbaycanı işğal etməsindən sonra Bakıda hansı leqal mətbuat orqanı fəaliyyət göstərirdi:","opts":["Qurtuluş qəzeti","İstiqlal qəzeti","Açıq söz qəzeti","Azərbaycan qəzeti","Yeni Qafqasiya qəzeti"],"ans":1},
+{"q":"Ox və yay meydana gəlmişdir:","opts":["Neolit dövründə","Eneolit dövründə","Aşel dövründə","Mezolit dövründə","Mustye dövründə"],"ans":3},
+{"q":"Azərbaycanda birinci böyük ictimai əmək bölgüsü baş verib:","opts":["Erkən orta əsrlərdə","Eneolit dövründə","Erkən Tunc dövründə","Neolit dövründə","Antik dövrdə"],"ans":2},
+{"q":"Qızılbaşlar Ağqoyunlular üzərində ilk qələbəni nə zaman qazandı:","opts":["1514-cü ildə Çaldıran döyüşündə","1501-ci ildə Şərur döyüşündə","1500-cü ildə Cabani döyüşündə","1503-cü ildə Almaqulağı döyüşündə","1510-cu ildə Mərv döyüşündə"],"ans":1},
+{"q":"2020-ci il iyun ayında Tovuz döyüşləri zamanı məhz bu general mayorumuz qəhrəmancasına şəhidlik zirvəsinə yüksəlmişdi:","opts":["Polad Həşimov","Hikmət Mirzəyev","Hikmət Həsənov","İbad Hüseynov","İlqar Mirzəyev"],"ans":0},
+{"q":"2019-2022-ci illərdə Azərbaycan hansı təşkilata sədrlik etmişdir:","opts":["Avropada Əməkdaşlıq və Təhlükəsizlik Təşkilatına","Qoşulmama hərəkatına","İslam Konfransı Təşkilatına","Avropa Şurasına","BMT Təhlükəsizlik Şurasına"],"ans":1},
+{"q":"İslam Konfransı Təşkilatı tərəfindən Azərbaycanın paytaxtı Bakı şəhəri İslam mədəniyyətinin paytaxtı elan edilmişdir:","opts":["2020-ci ildə","2009-cu ildə","2015-ci ildə","2013-cü ildə","2023-cü ildə"],"ans":1},
+{"q":"Naxçıvanda Günnüt zəfəri qazanıldı:","opts":["2012-ci il dekabrın 12-də","2018-ci il mayın 27-də","2019-cu il aprelin 20-də","2016-cı il iyunun 16-da","2013-cü il avqustun 31-də"],"ans":1},
+{"q":"İlk Azərbaycan filmi olmuşdur:","opts":["O olmasın, bu olsun","Neft və milyonlar səltənətində","Ər və arvad","Arşın mal alan","Dəli Kür"],"ans":1},
+{"q":"Cənubi Qafqaz Komissarlığı təsis edilmişdi:","opts":["1917-ci ilin noyabrında","1917-ci ilin martında","1917-ci ilin fevralında","1917-ci ilin dekabrında","1917-ci ilin sentyabrında"],"ans":0},
+{"q":"1918-ci il 28 may İstiqlal Bəyənnaməsində bildirilirdi: Azərbaycanda ali hakimiyyət məxsusdur:","opts":["Nazirlər kabinetinə","Milli Şuraya","Müvəqqəti hökumətə","Azərbaycan xalqına","Parlamentə"],"ans":3},
+{"q":"1918-ci ilin noyabrın 16-da Milli Şuranın verdiyi qərar:","opts":["İrəvan şəhərinin ermənilərə verilməsi haqqında idi","Naxçıvan general qubernatorluğunun yaradılması haqqında idi","Azərbaycan Parlamentinin yaradılması haqqında idi","Bakı bonunu istifadəyə verilməsinə aid idi","Rusiyanın notasına verilən cavabla əlaqədar idi"],"ans":2},
+{"q":"AXC-nin II hökumət kabineti təşkil olundu:","opts":["1918-ci ilin dekabrın 26-da","1918-ci ilin iyunun 17-də","1919-cu ilin martın 5-də","1918-ci ilin fevralın 6-da","1919-cu ilin yanvarın 16-da"],"ans":1},
+{"q":"Rusiyada bolşeviklər hakimiyyətə gəldikdən sonra Bakıda Sovet hakimiyyətinin qurulmasını elan etdilər:","opts":["1919-cu il dekabrın 7-də","1920-ci il aprelin 18-də","1917-ci il noyabrın 2-də","1917-ci il dekabrın 5-də","1916-cı il martın 9-da"],"ans":2},
+{"q":"AXC-nin yeganə dayağı olan Türkiyə ordusu hansı müqaviləyə əsasən Azərbaycandan çəkilməli idi:","opts":["Batum","Moskva","Qars","Mudros","Brest-Litovsk"],"ans":3},
+{"q":"Azərbaycan Xalq Cümhuriyyəti Hökümətinin 1918-ci il 21 iyun tarixli fərmanında nəzərdə tutulurdu:","opts":["Ticarət və daxili bazarı dirçəltmək məqsədi ilə azad ticarətin yaradılması","Azərbaycan türk dilinin dövlət dili elan edilməsi","Dövlət bayrağının yaradılması","Xəzər dəniz donanmasının yaradılması","Məktəblərin milliləşdirilməsi"],"ans":2},
+{"q":"1918-ci iyunun 27-də AXC-nin verdiyi qərara əsasən:","opts":["Ölkə daxilində azad ticarətə icazə verilirdi","Bakı Dövlət Universiteti açılmalı idi","Təhsil müəssisələri milliləşdirilməli idi","Bakı bonu yaradılmalı idi","Məktəblərdə təhsil türk dilində aparılmalı idi"],"ans":4},
+{"q":"1919-cu il iyulun 21-də Azərbaycan Respublikasının Müəssislər məclisinə seçkilər haqqında əsasnaməyə görə:","opts":["Seçkilərdə cinsindən, dilindən, milliyyətindən asılı olmayaraq 20 yaşına çatmış bütün respublika vətəndaşları iştirak edə bilərdilər","Yalnız əmlak sahibi olan 15 yaşına çatmış şəxslər seçkilərə qatıla bilər","Cinsindən, milliyyətindən asılı olaraq 23 yaşına çatmış şəxslər seçkilərdə iştirak edə bilər","Ali müsəlman silkinə mənsub olan, 25 yaşından yuxarı vətəndaşlar seçilmək hüququna malikdir","25 yaşına çatmış bütün vətəndaşlar seçkilərdə iştirak edə bilərdilər"],"ans":0},
+{"q":"Azərbaycan Xalq Cümhuriyyəti dövründə xarici siyasətin 1.1918-ci il may-oktyabr dövrü adlanırdı:","opts":["Qərb oryentasiyası dövrü","Dünya əməkdaşlığına daxil olmaq uğrunda mübarizə dövrü","Türkiyə oryentasiyası dövrü","Çarçatma dövrü","Şərq oryentasiyası dövrü"],"ans":2},
+{"q":"1918-ci ilin avqust və 1918-ci ilin noyabr tarixi üçün AXC-nin ortaq cəhəti:","opts":["Sovet Rusiyası ilə silahlı münaqişə baş verməsi","Qarabağda erməni qiyamının baş verməsi","Yeni hökumətin təşkil olunması","Osmanlı dövləti ilə müqavilə imzalanması","İngilis qoşunlarının Bakıya gəlməsi"],"ans":4},
+{"q":"AXC yaranarkən onu bir dövlət kimi tanımayaraq ona qarşı müharibə elan etdi:","opts":["Sentrokaspi diktaturası","Cənubi Qafqaz Komissarlığı","Cənubi Qafqaz Seymi","Bakı XKS","Xüsusi Cənubi Qafqaz Komitəsi"],"ans":3},
+{"q":"Müstəqil Azərbaycan Respublikasında 1991-ci il dekabrın 25-də: Ali Sovetinin qəbul etdiyi qərarlarda mühüm yer tuturdu:","opts":["Orta məktəblərdə tədrisin yalnız Azərbaycan dilində aparılması","Azərbaycanın BMT-yə qəbul edilməsi","Kiril əlifbasından latın əlifbasına keçilməsi","Üç rəngli bayrağın yenidən qaldırılması","Milli müdafiə qüvvələrinin yaradılması"],"ans":2},
+{"q":"Azərbaycan SSR-nin qanunlarının İttifaq qanunlarından üstün olması bu sənədlə təsdiqlənirdi:","opts":["1991-ci il avqustun 30-da qəbul olunmuş Bəyannamə ilə","1998-ci ilin fevralında verilmiş sənədlə","1991-ci il oktyabrın 18-də qəbul edilmiş Konstitusiya aktı ilə","1990-cı il mayın 21-də qəbul edilmiş qanunla","1989-cu il sentyabrın 23-də qəbul olunmuş 'Azərbaycan SSR-nin suverenliyi haqqında' qanunla"],"ans":4},
+{"q":"Ermənilər tərəfindən Sumqayıt fitnəkarlığı törədilmişdir:","opts":["1988-ci il fevralın 28-də","1992-ci il fevralın 25-26-da","1989-cu il fevralın 15-də","1990-cı il yanvarın 20-də","1993-cü il avqustun 31-də"],"ans":0},
+{"q":"Azərbaycanlıların Ermənistandan deportasiyası başlanmışdır:","opts":["1990-cı ilin aprelində","1992-ci ilin mayında","1988-ci ilin yanvarında","1989-cu ilin mayında","1993-cü ilin avqustunda"],"ans":2},
+{"q":"1988-ci il noyabrın 17-dən 'Azadlıq' meydanında keçirilən mitinq:","opts":["Azərbaycanın sərhəd bölgələrində ermənilərin fitnəkarlığının qarşısını almaq üçün könüllü birləşmələr yaratdı","Ermənistandan didərgin salınmış azərbaycanlıların Dağlıq Qarabağa köçürülməsi haqqında qərar qəbul etdi","Azərbaycanın SSRİ-nin tərkibindən çıxmasını zəruri saydı","Azərbaycan Kommunist Partiyasının buraxılmasını tələb etdi","Xalq hərəkatının birinci-kortəbii mərhələsinin zirvəsi idi"],"ans":4},
+{"q":"Dünya azərbaycanlılarının həmrəylik gününün qeyd olunması haqqında qərar qəbul olundu:","opts":["1992-ci il sentyabrın 15-də","1989-cu il fevralın 12-də","1991-ci il dekabrın 25-də","1993-cü il fevralın 25-də","1988-ci il noyabrın 3-də"],"ans":2},
+{"q":"Azərbaycan Respublikasının 1991-ci il dekabrın 29-da keçirilmiş ümumxalq səsverməsinin əsas nəticəsi:","opts":["Azərbaycan xalqı prezident idarə üsulunun tətbiqinə səs verdi","Azərbaycanın inzibati-idarəetmə sistemində dəyişiklik edildi","Azərbaycan Respublikasının yeni konstitusiyası qəbul edildi","Azərbaycan xalqı yekdilliklə respublikanın dövlət müstəqilliyinə tərəfdar çıxdı","Azərbaycan xalqı yekdilliklə SSRİ-nin saxlanılmasına tərəfdar çıxdı"],"ans":3},
+{"q":"Dövlət Müdafiə Şurası yaradıldı:","opts":["1991-ci iyunun 5-də","1993-cü il noyabrın 1-də","1992-ci il avqustun 30-da","1994-cü il sentyabrın 20-də","1989-cu il aprelin 5-də"],"ans":1},
+{"q":"Azərbaycanın cənub bölgəsində milli dövlətçiliyə qarşı qaldırılmış qiyam yatırıldı:","opts":["1989-cu ilin sentyabrında","1991-ci ilin avqustunda","1995-ci ilin martında","1993-cü ilin iyununda","1994-cü ilin aprelində"],"ans":3},
+{"q":"Azərbaycan Respublikasında milli ordu hissələrinin təşkili və silah-sursatla təminatında böyük rol oynamışdı:","opts":["Daşkənd müqaviləsi","ATƏT-in Budapeşt sammiti","Alma-Ata sazişi","Bişkek protokolu","ATƏT-in Helsinki sammiti"],"ans":0},
+{"q":"1926-cı ildə təşkil olunmuş respublikanı sənayeləşdirmə üzrə komissiyanın sədri idi:","opts":["Ə.Qarayev","Ç.İldırım","H.Sultanov","D.Bünyadzadə","Q.Musabəyov"],"ans":4},
+{"q":"1934-cü ildə yaradılmış gizli 'Azərbaycan Milli təşkilatının' rəhbəri idi:","opts":["T.Şahbazi","B.Çobanzadə","R.Axundov","Ə.Cavad","Ə.Haqverdiyev"],"ans":2},
+{"q":"1941-1945-cı illər müharibəsi zamanı Ali Baş Komandanlıq Azərbaycan SSR-də hərbi vəziyyət elan etdi:","opts":["1941-ci ilin iyununda","1940-cı ilin iyununda","1943-cü ilin fevralında","1942-ci ilin yanvarında","1942-ci ilin sentyabrında"],"ans":4},
+{"q":"1941-1946-cı illər Cənubi Azərbaycan Milli hərəkatının məğlub olmasının səbəbləri: (1.Milli hökumətin buraxdığı kobud səhvlər; 2.Milli ordunun silahla pis təchizi; 3.ABŞ və İngiltərənin şah hökumətinə yardım etməsi; 4.Sovet hökumətinin qoşunlarının İrandan çıxarılması)","opts":["1,4","3,4","1,3","2,4","2,3"],"ans":1},
+{"q":"Əməvilər sülaləsinin hakimiyyəti dövründə Azərbaycanın cənub sərhədi hansı şəhərdə qurtarırdı:","opts":["Marağada","Zəncanda","Kaşanda","Həmədanda","İsfahanda"],"ans":3},
+{"q":"Ərəblər Albaniyaya neçənci ildə hücuma başladı:","opts":["645-ci ildə","661-ci ildə","630-cu ildə","639-cu ildə","643-cü ildə"],"ans":3},
+{"q":"Alban hökmdarı Cavanşir ərəblərə qarşı ittifaq qurmuşdu:","opts":["Gürcü hökmdarı III Georgi ilə","Sasani hökmdarı III Yezdəgirdlə","Xəzər xaqanı Şat ilə","Bizans imperatoru II Konstantinlə","Sünik hökmdarı Sunbat ilə"],"ans":3},
+{"q":"İndiki Şimali Azərbaycan və Dağıstanın cənub bölgələrini əhatə edən qədim dövlətimiz adlanırdı:","opts":["Manna","Atropatena","Şirvanşahlar","Sacilər","Albaniya"],"ans":4},
+{"q":"Cənubi Azərbaycan, İran Kürdüstanı və Şimali Azərbaycanın müəyyən hissəsini əhatə edən qədim dövlətimiz adlanırdı:","opts":["Albaniya","Kimmer-skit padşahlığı","Aratta","Atropatena","Manna"],"ans":3},
+{"q":"Mannanın Assuriya ilə ittifaqı hansı Manna hökmdarının dövründə pozuldu:","opts":["İranzunun","Ualinin","Udakinin","Ahşerinin","Azanın"],"ans":3},
+{"q":"Azərbaycanda son tunc və ilk dəmir dövrü:","opts":["e.ə. X-II əsrlər","e.ə. VII-V əsrlər","e.ə. XVII-XV əsrlər","e.ə. XIV-VIII əsrlər","e.ə. X-VIII əsrlər"],"ans":3},
+{"q":"Azərbaycanda qədim incəsənətin çiçəklənmə dövrü hesab edilir:","opts":["Üst paleolit","Neolit","Erkən və orta aşel dövrü","Orta tunc dövrü","Mezolit"],"ans":3},
+{"q":"Qarabağ bölgəsində ən qədim insan düşərgələrini müəyyən edin (1.Azıx; 2.Babadərviş; 3.Sərkərtəpə; 4.Tağlar; 5.Qazma):","opts":["1,4","3,4","1,5","4,5","1,3"],"ans":0},
+{"q":"Azıxantrop nə zaman yaşamışdır:","opts":["200 min il bundan əvvəl","300 min il bundan əvvəl","350-400 min il bundan əvvəl","100 min il bundan əvvəl","500 min il bundan əvvəl"],"ans":2},
+{"q":"Kür-Araz mədəniyyəti əhatə edir:","opts":["e.ə. VI minilliyi","e.ə. IV minilliyin ikinci yarısından e.ə. III minilliyin sonuna qədər","e.ə. II-I minillikləri","e.ə. VI-V minillikləri","e.ə. II minilliyi"],"ans":1},
+{"q":"Naxçıvan mədəniyyəti əhatə edir:","opts":["e.ə. II minillik və e.ə. I minilliyin əvvəli","e.ə. VI minilliyi","e.ə. IV minilliyin ikinci yarısından e.ə. III minilliyin sonuna qədər","e.ə. II minilliyi","e.ə. VI-V minillikləri"],"ans":0},
+{"q":"Albaniyada xristianlığın hansı qolu daha çox yayılmışdı:","opts":["Nestorian","pravoslav","xalkedon","katolik","monofizit"],"ans":0},
+{"q":"Azərbaycan tarixi hansı qaynaqlar-mənbələr əsasında öyrənilir:","opts":["arxeoloji və yazılı abidələr","fauna və flora qalıqları","heyvan və bitki qalıqları, qayaüstü rəsmlər, qəbir abidələri, yaşayış yerləri","qədim yaşayış yerləri və qəbir abidələri","qəbir abidələri, qayaüstü abidələr və yazılı abidələr"],"ans":0},
+{"q":"Albaniyanın şəhərlərini tapdalayaraq Kürü keçib Araz sahillərinə qədər irəliləyən tayfa necə adlanırdı:","opts":["ərəblər","sabirlər","hunlar","slavyanlar","xəzərlər"],"ans":4},
+{"q":"Azərbaycan Cəlairilər dövlətinin tərkibinə daxil edildi:","opts":["1359-cu ildə","1382-ci ildə","1372-ci ildə","1357-ci ildə","1410-cu ildə"],"ans":0},
+{"q":"Albaniyada Mehranilər sülaləsinin hakimiyyətinə son qoyuldu:","opts":["650-ci ildə","681-ci ildə","705-ci ildə","530-cu ildə","816-cı ildə"],"ans":2},
+{"q":"IX əsrdə Dərbənddən Kür çayınadək Xəzər dənizi sahillərindəki Azərbaycan torpaqlarını əhatə edirdi:","opts":["Salarilər","Rəvvadilər","Şirvanşahlar","Sacilər","Şəddadilər"],"ans":2},
+{"q":"Yusif ibn Əbu Sacın hakimiyyəti dövrünə aid deyil:","opts":["Qanunnamə qəbul etməsi","Dövlətin sərhədlərini möhkəmləndirmək üçün Dərbənd səddini təmir etməsi","Türk sülalələrinin hakimiyyəti altında Azərbaycanı ilk dəfə vahid müstəqil dövlətdə birləşdirməsi","Azərbaycanın şimalındakı feodal hakimliklərini asılı hala salınması","Maliyyə və vergi sahəsində tədbirlər həyata keçirməsi"],"ans":0},
+{"q":"Sacilər dövləti mövcud olmuşdur:","opts":["981-1054-cü illərdə","879-941-ci illərdə","861-1038-ci illərdə","941-981-ci illərdə","971-1088-ci illərdə"],"ans":1},
+{"q":"IX əsrdə Müstəqil Şirvanşahlar dövlətini yaratdı:","opts":["əş Şəmax ibn Şüca","Məniçöhr ibn Yezid","Məhəmməd ibn Xalid","Heysəm ibn Xalid","Əbu Tahir"],"ans":3},
+{"q":"Xanlıqlar dövründə xan ailəsinə məxsus torpaqlar necə adlanırdı:","opts":["Xalisə","Vəqf","Divan","Tiyul","Mülk"],"ans":0},
+{"q":"Quba xanı Fətəli xanın 'nigah diplomatiyasından' istifadə edərək işğal etdiyi xanlıq:","opts":["Şamaxı","Şəki","Gəncə","Qarabağ","Bakı"],"ans":4},
+{"q":"1805-ci il mayın 14-də Rusiya ilə müqavilə imzalamışdı:","opts":["Bakı xanlığı","Qarabağ xanlığı","Şəki xanlığı","Gəncə xanlığı","Car-Balakən xanlığı"],"ans":1},
+{"q":"Rus işğalından sonra Yelizavetpol adlanmağa başladı:","opts":["Bakı şəhəri","Quba şəhəri","Şuşa şəhəri","Gəncə şəhəri","Dərbənd şəhəri"],"ans":3},
+{"q":"1804-cü il 3 yanvarda işğal edildi:","opts":["Dərbənd","Bakı","Şuşa","Şəmsəddil","Gəncə"],"ans":4},
+{"q":"1805-ci ildə Rusiya ilə ilk dəfə Kürəkçay müqaviləsini imzalayan xan:","opts":["Səlim xan","İbrahimxəlil xan","Hüseynqulu xan","Mustafa xan","Cavad xan"],"ans":1},
+{"q":"1805-ci il 25 dekabrda Rusiyaya birləşdirilmiş xanlıq:","opts":["Quba xanlığı","Şirvan xanlığı","Bakı xanlığı","Şəki xanlığı","Qarabağ xanlığı"],"ans":1},
+{"q":"Gülüstan müqaviləsi üçün səciyyəvi deyil:","opts":["Naxçıvan və İrəvan xanlıqlarının Rusiyaya birləşdirilməsi","1813-cü ildə imzalanması","Azərbaycanın bölüşdürülməsinin I mərhələsinin bitməsi","Antihumanist və zorakı olması","Rusiya ilə İran arasında imzalanması"],"ans":0},
+{"q":"XIX əsrdə Azərbaycan dramaturgiyasının əsasını qoymuşdu:","opts":["N.Nərimanov","Ə.Haqverdiyev","Mir Möhsün Nəvvab","N.Vəzirov","M.Ə.Axundov"],"ans":4},
+{"q":"Azərbaycanda milli teatrın yaranması:","opts":["1898-ci ildə N.Nərimanovun 'Nadir şah' əsəri ilə","1873-cü ildə M.F. Axundovun 'Sərgüzəşti-vəziri xan Lənkəran' komediyası ilə","1878-ci ildə N.Vəzirovun 'Müsibəti Fəxrəddin' tamaşası ilə","Ə.Haqverdiyevin 'Dağılmış tifaq' əsəri ilə","1893-cü ildə C.Məmmədquluzadənin 'Ölülər' komediyası ilə"],"ans":1},
+{"q":"Bakı xanlığı Rusiyaya tabe edildi:","opts":["1802-ci ildə","1804-cü ildə","1803-cü ildə","1801-ci ildə","1806-cı ildə"],"ans":4},
+{"q":"Xanlıqlar dövründə şəhər inzibati idarəsinə kim rəhbərlik edirdi:","opts":["Naib","Yasovul","Əsnaf","Darğa","Kələntər"],"ans":0},
+{"q":"Z.Tağıyevin daimi sədri olduğu xeyriyyə cəmiyyəti olmuşdur:","opts":["Nicat","Müsəlman Xeyriyyə Cəmiyyəti","Səadət","Nəşri-Maarif","İşıq"],"ans":3},
+{"q":"Qafqaz müsəlmanlarının I qurultayı keçirilmişdi:","opts":["1920-ci il oktyabrında","1919-cu il martında","1916-cı il mayında","1918-ci il mayında","1917-ci il aprelında"],"ans":4},
+{"q":"'Molla Nəsrəddin' jurnalı neçə il fəaliyyət göstərmişdi:","opts":["16 il","30 il","20 il","17 il","25 il"],"ans":4},
+{"q":"XX əsrin əvvəllərində Şimali Azərbaycanda ilk su elektrik stansiyası yaradılmışdı:","opts":["Qabaqçöldə","Daşkəsəndə","Gümüşlüdə","Mehmanada","Qalakənddə"],"ans":4},
+{"q":"Fəaliyyəti Azərbaycanın Qərb qəzalarını, eləcə də Borçalı ərazisini əhatə edən partiya:","opts":["Müdafiə","Musavat","Difai","Hümmət","Qeyrət"],"ans":0},
+{"q":"XX əsrin əvvəllərində Şimali Azərbaycanda ikinci sənaye mərkəzi sayılırdı:","opts":["Bakı","Gəncə","Quba","Naxçıvan","Nuxa"],"ans":4},
+{"q":"'Difai' partiyasının yaranmasını zəruri etmişdi:","opts":["17 oktyabr manifesti","'Müdafiə' partiyasının bağlanması","Milli burjuaziya və ziyalıların tələbləri","Azərbaycana muxtariyyət tələbi","Qarabağda, Naxçıvanda və İrəvanda baş vermiş qırğınlar"],"ans":4},
+{"q":"'Dildə, fikirdə və əməldə birlik' şüarının müəllifi idi:","opts":["Səməd Vurğun","Məhəmməd Əmin Rəsulzadə","Fətəli xan Xoyski","İsmayıl Qaspiralı","Ə.Topçubaşov"],"ans":3},
+{"q":"'Həyat' qəzeti neçənci ildə nəşrə başladı:","opts":["1903-cü ildə","1906-cı ildə","1905-ci ildə","1902-ci ildə","1908-ci ildə"],"ans":2},
+{"q":"1914-cü ildə Müəllimlər seminariyası açıldı:","opts":["Bakıda","Şuşada","Şəkidə","Şamaxıda","Gəncədə"],"ans":4},
+{"q":"I Şah Abbasın islahatlarına aiddir (1.Qoşun tayfa müxtəlifliyi prinsipi əsasında təşkil edildi; 2.Ordunun formalaşması tayfa prinsipi əsasında aparıldı; 3.Qızılbaşlara təkbaşına silah gəzdirmək qadağan olundu; 4.Avropa qoşunu əsasında müxtəlif dərəcəli qoşun növü yaradıldı; 5.Tayfa çəkişmələrinə son qoymaq məqsədilə orduda irsilik prinsipi ləğv edildi):","opts":["1,2,4","2,3,5","2,4,5","1,3,4","1,3,5"],"ans":4},
+{"q":"Şah I İsmayılın daxili siyasətinin əsas istiqamətlərindən biri:","opts":["Feodalların iqtisadi qüdrətini sarsıtmaq","Müharibələrdən əldə edilən gəlirləri iqtisadiyata yönəltmək","Dövlətin şimal sərhədlərinin təhlükəsizliyini təmin etmək","Tamğa və bac vergisini ləğv etmək","Mərkəzləşmiş dövlət yaratmaq"],"ans":4},
+{"q":"Ağqoyunlu tayfa birliyinin əsasını qoymuşdu:","opts":["Pəhləvan bəy","Həsən bəy","Qara Yulluq Osman bəy","Əli bəy","Cahangir Mirzə"],"ans":0},
+{"q":"1501-ci il Şərur döyüşünün nəticəsi:","opts":["Qızılbaşlar Ağqoyunlu Muradı məğlubiyyətə uğratdılar","Səfəvilər Osmanlılara qalib gəldilər","Qızılbaşlar Şeybaniləri əzdilər","Qızılbaşlar Ağqoyunlu Əlvənd Mirzəyə qalib gəldilər","Qızılbaşlar Şirvanşahlara qalib gəldilər"],"ans":3},
+{"q":"Rəvvadilər dövlətinin paytaxtı Təbriz Səlcuqlar tərəfindən tutuldu:","opts":["1043-cü ildə","1038-ci ildə","1045-ci ildə","1054-cü ildə","1050-ci ildə"],"ans":3},
+{"q":"Salarilər dövləti əhatə edirdi:","opts":["Şimalda Kür çayından cənubda Zəncana qədər","Şimalda Bələncərdən cənubda Qəzvinə qədər","Şimalda Şəkidən cənubda Ərdəbilə qədər","Şimalda Dərbənddən cənubda Dəclə Fərat çaylarına qədər","Şimalda Dərbənddən cənubda Kür çayına qədər"],"ans":3},
+{"q":"Azərbaycanda islamın yayılması prosesi hansı ərazilərdə daha erkən baş vermişdi:","opts":["Naxçıvanda, Mildə, Muğanda, Qarabağda","Kür və Araz çayları boyunda, Qarabağda, Xəzər sahilində","Qəbələdə, Qarabağda, Xəzər sahilində","Muğanda, Mildə, Xəzər sahilində, Kür və Araz çayları boyunda","Arranda, Dərbənddə, Muğanda, Naxçıvanda"],"ans":3},
+{"q":"Ərəblərin hücumu ərəfəsində Azərbaycan:","opts":["Alban ordusu Cavanşirin rəhbərliyi ilə 636-cı ildə Kadusiyyə döyüşündə iştirak edib","Sasanilərin hakimiyyəti altında qalmaqla şimal inzibati vahidinin tərkibində idi","Cavanşir 654-cü ildə Bizansla müqavilə bağladı","667-ci ildə xəzərlərin hücumuna məruz qaldı","646-cı ildə Ərdəbil əhalisi ərəblərlə müqavilə imzaladı"],"ans":1},
+{"q":"Ərəb işğalçılarına qarşı mübarizə aparmış Albaniya hökmdarı kim idi:","opts":["II Vace","Urnayr","III Yezdəgird","Mehran","Cavanşir"],"ans":4},
+{"q":"Monqollar Azərbaycana I yürüşü həyata keçirmişdi:","opts":["1223-1225-ci illərdə","1220-1225-ci illərdə","1256-1357-ci illərdə","1231-1239-cu illərdə","1220-1222-ci illərdə"],"ans":4},
+{"q":"Azərbaycanda son tunc dövrü hansı arxeoloji mədəniyyətlər əsasında öyrənilmişdir:","opts":["Qarabağ, Kür-Araz, Quruçay","Boyalı qablar, Naxçıvan, Talış-Muğan","Quruçay, Boyalı qablar, Gəncə-Qazax","Kür-Araz, Gəncə-Qazax, Kültəpə","Xocalı-Gədəbəy, Talış-Muğan, Naxçıvan"],"ans":4},
+{"q":"Azərbaycanda birinci böyük ictimai əmək bölgüsü baş verib (tunc dövrü kontekstı):","opts":["Antik dövrdə","Eneolit dövründə","Erkən Tunc dövründə","Erkən orta əsrlərdə","Neolit dövründə"],"ans":2},
+{"q":"Albaniyada Arşakilər sülaləsinin ilk nümayəndəsi olaraq hakimiyyətə gələn hökmdar:","opts":["III Vaçaqan","I Vaçaqan","I Vaçe","Asvaqen","Mirhovan"],"ans":1},
+{"q":"Hülakü hökmdarı Qazan xanın islam dinini qəbul etməkdə məqsədi:","opts":["Yerli oturaq feodalları və müsəlman din xadimlərini öz tərəfinə çəkmək","Köçəri feodalların müqavimətini qırıb yerli feodalları idarəçiliyə cəlb etmək","İqtisadi tənəzülün qarşısını almaq","Möhkəm birlik yaradıb Qızıl Orda dövlətinə qarşı mübarizə aparmaq","Keçirəcəyi islahatların tərəfdarlarının sayını artırmaq"],"ans":0},
+{"q":"Qazan xanın torpaq islahatı nəticəsindəki dəyişikliklərə aiddir (2.Qeyri-qanuni vergilərin toplanması qadağan edildi; 4.Vergilərin yığılması mərkəzi divana həvalə edildi; 5.Hər bir kəndin ödəyəcəyi vergilər lövhələrdə həkk olunub nümayiş etdirildi):","opts":["2,3,4","2,3,5","1,3,5","1,3,4","2,4,5"],"ans":4},
+{"q":"Cəlairilər dövlətinin zəifləməsindən istifadə edərək hakimiyyət uğrunda mübarizəyə qoşulan ən qüdrətli feodal qrupu idi:","opts":["Cəlarilər","Çobanilər","Qızıl Ordalılar","Şirvanşahlar","Qaraqoyunlular"],"ans":1},
+{"q":"Monqolların Azərbaycana ikinci yürüşünün nəticəsi:","opts":["Bütün Azərbaycan işğal olundu","Atabəylər dövləti süqut etdi","Ali Monqol Xaqanlığının tərkibinə qatıldı","Əhalinin ciddi müqaviməti nəticəsində ölkədən qovuldular","Şirvanşahlar dövləti müstəqilliyini tamamilə itirdi"],"ans":0},
+{"q":"Şəddadilər dövlətinin başçısı hansı titulu daşıyırdı:","opts":["Padşah","Şah","Sultan","Məlik","Əmir"],"ans":4},
+{"q":"Şədsadilər dövləti yaranmışdır:","opts":["948-ci ildə Əhərdə","1067-ci ildə Bakıda","1050-ci ildə Gəncədə","971-ci ildə Gəncədə","X əsrin ortalarında Dvində"],"ans":3},
+{"q":"Ağqoyunlu Həsən padşahın 'Qanunnamə' hazırlatmaqda məqsədi (1.Vergi toplanmasını nizamlamaq; 3.Dövləti iqtisadi və siyasi cəhətdən gücləndirmək):","opts":["1,4","1,2","1,3","2,3","2,4"],"ans":2},
+{"q":"Rəvvadilər dövləti səlcuqların vassallığını qəbul etməyə məcbur oldu:","opts":["1055-ci ildə","1227-ci ildə","1064-cü ildə","1054-cü ildə","1037-ci ildə"],"ans":3},
+{"q":"Səfəvi dövlətinin İngiltərə ilə əlaqələrinin təşəkkül tapmasında mühüm rol oynadı:","opts":["'Moskva şirkəti'","Xristian rahiblər","Masonlar","Səyyahlar","Hind tacirləri"],"ans":0},
+{"q":"Şah I Abbasın hakimiyyəti illərində:","opts":["Sarayda fars dili, orduda azərbaycan türkcəsi üstünlük təşkil edirdi","Dövlətin mahiyyəti dəyişərək Avropa dövlətinə çevrilir","Azərbaycan türkcəsi orduda və şah sarayında üstünlük təşkil edirdi","Fars dili orduda və sarayda üstünlük təşkil edirdi","Sarayda azərbaycan dili, orduda fars dili üstünlük təşkil edirdi"],"ans":2},
+{"q":"Qızılbaş ordusunun Çaldıran döyüşündə məğlubiyyətinin səbəblərindən deyil:","opts":["Avropa dövlətlərinin vədlərinə xilaf çıxaraq Səfəvilərə yardım göstərməməsi","Şah İsmayılın gecə hücuma keçmək barədə təklifi qəbul etməməsi","Şah İsmayılın və qızılbaş sərkərdələrinin əvvəlki qələbələrdən arxayınlaşması","Osmanlı ordusunun həm canlı qüvvədə, həm də müxtəlif silahlarla qızılbaşları üstələməsi","Osmanlı ordusunun yüksək hərbi nizama malik olması"],"ans":0},
+{"q":"Azərbaycan Səfəvi dövlətinin paytaxtları olmuş şəhərləri göstərin (1.Təbriz; 3.Qəzvin; 5.İsfahan):","opts":["2,3,4","1,3,5","3,4,5","1,2,4","1,2,3"],"ans":1},
+{"q":"1612-ci il Sərab sülhünün şərtləri:","opts":["Şimali Gürcüstan və Azərbaycanın böyük hissəsi osmanlılara verildi","Osmanlı dövləti Azərbaycanın, qismən Ermənistan və Gürcüstanın Səfəvilərə keçməsini tanıdı","Şimali və Cənubi Azərbaycan hər iki tərəf arasında bölündü","Şirvan istisna olmaqla, Səfəvilər bütün Azərbaycanı bərpa edə bildilər","Araz çayı sərhəd olmaqla tərəflər arasında sülh imzalandı"],"ans":1},
+{"q":"1736-cı ildə baş vermişdir:","opts":["II Təhmasibin taxtdan salınması","Nadir xanın 'şah seçilməsi'","Gəncə müqaviləsinin bağlanması","Rəşt müqaviləsinin bağlanması","Nadir şahın sui-qəsd nəticəsində öldürülməsi"],"ans":1},
+{"q":"I Pyotrun yürüşü ilə bağlı hadisələrin xronoloji ardıcıllığı: 1.Bakının ruslar tərəfindən işğalı; 2.I Pyotrun Azərbaycan torpaqlarına yürüşünün başlanması; 3.Rus qoşunlarının Dərbəndi işğal etməsi:","opts":["1,3,2","1,2,3","2,3,1","3,2,1","2,1,3"],"ans":2},
+{"q":"I Pyotrun yürüşü zamanı Azərbaycana girməsinin bəhanəsi:","opts":["Xəzəryanı bölgələrə Osmanlının daxil olması","Şirvan üsyanı vaxtı rus tacirlərinin zərər çəkməsi","Xəzəryanı bölgənin əhalisini Səfəvi zülmündən xilas etmək","Cənubi Qafqazda yaşayan xristianları müdafiə etmək","Qafqazda əmin-amanlıq yaratmaq"],"ans":1},
+{"q":"Quba xanlığı İrana və Osmanlı Türkiyəsinə qarşı birgə mübarizə aparmaq üçün hansı ölkə ilə ittifaqa girdi:","opts":["Qarabağ xanlığı ilə","Naxçıvan xanlığı ilə","Xoy xanlığı ilə","Gürcüstan çarlığı ilə","Bakı xanlığı ilə"],"ans":3},
+{"q":"Quba xanı Fətəli xanın Qarabağa hücumu neçənci ildə həyata keçirilmişdi:","opts":["1784-1785","1783-1784","1772-1774","1780-1781","1774-1775"],"ans":3},
+{"q":"Ağa Məhəmməd xan Qacarın 1795-ci ildə Tiflisə yürüşü zamanı ona kömək edən Azərbaycan xanı:","opts":["Şamaxı xanı Mustafa xan","Şəki xanı Səlim xan","Naxçıvan xanı Kəlbalı xan","Qubalı Şeyxəli xan","Gəncəli Cavad xan"],"ans":4},
+{"q":"1806-cı ildə hansı şəhərlər ruslar tərəfindən işğal edildi (2.Dərbənd; 4.Bakı):","opts":["2,4","3,4","4,5","1,3","1,2"],"ans":0},
+{"q":"1806-cı ildə baş vermişdir:","opts":["Gəncə xanlığının ləğvi","Gülüstan müqaviləsinin imzalanması","Sisianovun öldürülməsi","Kürəkçay müqaviləsinin imzalanması","Qanıx döyüşü"],"ans":2},
+{"q":"Kürəkçay müqaviləsinə görə Rusiyaya birləşdirilən xanlıqlar:","opts":["Gəncə, Bakı","Qarabağ, Dərbənd","Şəki, İrəvan","Qarabağ, Şəki","Dərbənd, Şəki"],"ans":3},
+{"q":"XIX əsrin 80-ci illərində mətbuatda ilk dəfə 'Azərbaycan milləti' ifadəsini işlətmiş qəzet:","opts":["Əkinçi","Kəşkül","Açıq söz","İşıq","Azərbaycan"],"ans":1},
+{"q":"AXC-nin yaradılmasının əhəmiyyəti (1.XIX əsrin əvvəllərində itirilmiş müstəqil dövlətçilik ənənələri bərpa edildi; 2.Müsəlman Şərqində ilk demokratik quruluşlu respublika yaradıldı):","opts":["1,3","2,4","1,4","1,2","2,3"],"ans":3},
+{"q":"Paris sülh konfransında AXC-nin başlıca məqsədlərinə daxil idi (1.Beynəlxalq birliyin bərabərhüquqlu üzvü kimi tanınmaq; 3.Millətlər Cəmiyyətinə üzv qəbul olunmaq; 5.Böyük dövlətlər tərəfindən müstəqilliyin tanınmasına nail olmaq):","opts":["1,3,5","1,2,3","1,4,5","2,3,4","1,2,5"],"ans":0},
+{"q":"AXC-yə aid olanları müəyyən edin (1.Parlamentin yaradılması; 3.Şərqdə qadınlara ilk dəfə seçki hüququ verilməsi; 5.Müsəlman şərqində ilk demokratik quruluşlu respublika olması):","opts":["1,3,4","1,2,4","3,4,5","2,4,5","1,3,5"],"ans":4},
+{"q":"Vətən müharibəsi dövründə Ermənistan müharibə cinayətləri törədərək hansı Azərbaycan şəhərlərini bombalamışdı (2.Gəncə; 3.Mingəçevir; 4.Bərdə):","opts":["1,6,3","5,1,2","4,1,6","2,1,3","2,3,4"],"ans":4},
+{"q":"1920-ci il aprelin 27-də AXC parlamentinin sonuncu iclasında qəbul edilən qərara əsasən (1.Azərbaycanın müstəqilliyi qorunub saxlanılmalı idi; 3.XI Qırmızı Ordu Bakını işğal etməməli idi; 4.Kommunist hökuməti müvəqqəti orqan olmalı idi):","opts":["1,3,4","2,3,5","2,4,5","1,3,5","1,2,3"],"ans":0},
+{"q":"'Musavat' partiyasının I qurultayı keçirilmişdi:","opts":["1917-ci ilin noyabrında","1917-ci ilin oktyabrında","1917-ci ilin sentyabrında","1917-ci ilin dekabrında","1917-ci ilin fevralında"],"ans":1},
+{"q":"Azərbaycan Xalq Cümhuriyyəti dövründə Dövlət qulluğunda işləyən parlament üzvü:","opts":["Ancaq müharibə zamanı Hərbi nazirlikdə rəhbər vəzifəyə cəlb oluna bilərdi","Əmlakına görə rüsum ödəməli idi","Eyni zamanda elmi, pedaqoji işlə məşğul ola bilərdi","İki vəzifədən birini seçib parlamentin rəyasət heyətinə bildirməli idi","Parlamentin razılığı ilə ticarət fəaliyyəti ilə məşğul ola bilərdi"],"ans":3},
+{"q":"Cənubdan gəlmiş Ədalət təşkilatı Hümmətdən ayrıldı:","opts":["1917-ci ildə","1912-ci ildə","1918-ci ildə","1913-cü ildə","1915-ci ildə"],"ans":0},
+{"q":"Azərbaycanda Erkən Tunc dövründə cəmiyyətin həyatındakı dəyişikliklərə aiddir (2.Köçmə maldarlığı meydana gəldi; 3.Toxa əkinçiliyi xış əkinçiliyi ilə əvəz edildi; 4.Əkinçilik və maldarlıq bir-birindən ayrıldı):","opts":["1,3,5","1,5,2","2,3,4","1,2,3","3,5,2"],"ans":2},
+{"q":"Xürrəmilər hərəkatı yönəlmişdi:","opts":["İslam dini, feodal zülmü və ərəb əsarətinə qarşı","İslamı zərdüşt dininə etiqad edənlərdən qorumaq məqsədilə","Bizans zülmü və idarəetmə sisteminə qarşı","Zərdüştlük dininin təbliğ olunmasına qarşı","Pavlikianlara, ərəblərə qarşı"],"ans":0},
+{"q":"Ərəblər dövründə hərbiçilərə verilən torpaq mülkiyyət forması necə adlanırdı:","opts":["Camaat","Divan","İqta","Xass","Mülk"],"ans":2},
+{"q":"Albaniyanı vahid mərkəzdə birləşdirən Albaniya hökmdarı:","opts":["Urnayr","Sanatürk","Mömin III Vaçaqan","I Vaçe","I Vaçaqan"],"ans":4},
+{"q":"Xanlıqlar dövründə məktəb və maarifi kimlər idarə edirdilər:","opts":["Müəllimlər","Mirzələr","Axundlar","Xəlifələr","Ruhanilər"],"ans":4},
+{"q":"Hülakilər dövlətində 'Divan sistemi' üzrə təşkil edilmişdi:","opts":["Təsərrüfatın idarəsi","İnzibati idarə","Məhkəmə","Ədliyyə","Hərbi idarə"],"ans":0},
+{"q":"Şah I Abbasın hərbi islahatı nəticəsində yaradılan nizami ordunun əsas zərbə qüvvəsi idi:","opts":["Piyadalar","Süvarilər","Tüfəngçilər","Topçular","Qulamlar"],"ans":4},
+{"q":"XVI yüzilliyinin sonu – XVII yüzilliyinin I rübündə Səfəvi dövlətinin yenidən güclənməsi hansı Səfəvi şahının adı ilə bağlıdır:","opts":["Şah I Abbasın","Şah I İsmayılın","Şah II İsmayılın","Şah I Təhmasibin","Şah Məhəmməd Xudabəndənin"],"ans":0},
+{"q":"I Pyotr tərəfindən işğal olunmuş ilk Azərbaycan şəhəri hansıdır:","opts":["Salyan","Bakı","Dərbənd","Şamaxı","Təbriz"],"ans":2},
+{"q":"Xürrəmilərin məğlubiyyət səbəblərinə aiddir (2.Babəkin öz məşhur sərkərdələrini itirməsi; 4.Yerli feodalların xəyanəti; 5.Müharibə uzandıqca qüvvələr nisbətindəki fərqin ərəblərin xeyrinə dəyişməsi):","opts":["2,3,5","1,5,6","2,4,5","1,4,5","1,3,6"],"ans":2},
+{"q":"Azərbaycan 1239-cu ildə monqollar tərəfindən ələ keçirildikdən sonra:","opts":["Abaqa xanın hakimiyyət dairəsinə daxil edildi","Qızıl Ordanın nəzarətinə keçdi","Cəbə və Subutayın rəhbərlik etdiyi hərbi qarnizona tabe edildi","Münke xan tərəfindən idarə edilməyə başladı","Ali monqol xaqanlığının təyin etdiyi canişinlər tərəfindən idarə edilirdi"],"ans":4},
+{"q":"Cəlairilər, Xorasan əmirləri, Çobanilər – bunlar kimlər idi:","opts":["Şirvanşahlar, Səlcuqlar, Xorasan əmirləri","Hülakilər səltənətini mühafizə etmək bəhanəsi ilə mübarizə aparan feodal qrupları","Çobanilər, Qızıl Ordalılar","Qaraqoyunlular, Abbasilər","Cəlairilər, Ağqoyunlular"],"ans":1},
+{"q":"Azərbaycanda tunc dövrü başlayır:","opts":["e.ə. VII minillikdən","e.ə. IX minillikdən","e.ə. X minillikdən","e.ə. VI minillikdən","e.ə. IV minilliyin ikinci yarısından"],"ans":4},
+{"q":"Qazan xanın islahatlarına aid deyil:","opts":["Rabitə","Məhkəmə","Vergi","Hərbi","Torpaq"],"ans":3},
+{"q":"Üst paleolitin xarakterik xüsusiyyətləri:","opts":["Oturaq həyata keçid və nitqin yaranması","Ox və yayın kəşfi, patriarxatın formalaşması","Mikrolit alətlərdən geniş istifadə olunması, maldarlığın yaranması","Deşici əmək alətlərinin üstün yer tutması və toxuculuğun kəşfi","Qəbilə quruluşunun yaranması və müasir insan tipinin formalaşması"],"ans":4},
+{"q":"Paleolitin son mərhələsi əhatə edir:","opts":["e.ə.100-40-cı minilliklər","e.ə. 5-3 minilliklər","e.ə. 10-8 minilliklər","e.ə.6-4 minilliklər","eramızdan 40-30 min il əvvəldən – e.ə 12-ci minilliyədək"],"ans":4},
+{"q":"Monqolların III yürüşü zamanı yaranan dövlət:","opts":["Şirvanşahlar","Elxanilər","Qızıl Orda","Teymurilər","Eldənizlər"],"ans":1},
+{"q":"1239-ci ildə başlayan II Monqol yürüşü necə nəticələndi:","opts":["1232-ci ildə monqolların Dərbənddən Orta Asiyaya qayıtması ilə","1235-ci ildə Gəncənin ələ keçirilməsi ilə","1357-ci ildə bütün Azərbaycanın ələ keçirilməsi ilə","1256-cı ildə Təbrizin tutulması ilə","1239-cu ildə Azərbaycanın tamamilə işğal edilməsi ilə"],"ans":4},
+{"q":"Şəmsəddin Eldənizin dövründə Atabəylər dövlətinin ərazisi əhatə edirdi:","opts":["Dərbənddən Qəzvinə qədər","Ərməniyyədən Mosula qədər","Təbrizdən Kür çayına qədər","Qafqaz dağlarından İran körfəzinə qədər","Naxçıvandan Təbrizə qədər"],"ans":3},
+{"q":"Şirvanşah I Abbasın dövründə Şirvanda Səfəvilər əleyhinə üsyanlar baş vermişdi:","opts":["1568-1570-ci illərdə","1535-1537-ci illərdə","1542-1544-cü illərdə","1555-1597-ci illərdə","1547-1549-cu illərdə"],"ans":4},
+{"q":"Nadir şahın hakimiyyəti dövründə:","opts":["Şirvan bəylər bəyliyi ləğv edildi","Qarabağ bəylər bəyliyi ləğv edildi","Cuxur-Səd bəylər bəyliyi ləğv edildi","Keçmiş inzibati bölgü saxlandı","Azərbaycan adı altında vahid inzibati bölgü yaradıldı"],"ans":4},
+{"q":"Eramızın 20-ci ilində Atropatena hansı dövlətin hakimiyyəti altına düşdü:","opts":["Parfiyanın","Midiyalıların","Yunanların","Selevkilərin","Romalıların"],"ans":0},
+{"q":"Keyxatu xanın çao adlanan pulu tədavülə buraxmaqda məqsədi:","opts":["Xəzinənin daha da boşalmasının qarşısını almaq","Orduda nizam-intizam yaratmaq","Əhali üzərinə ağır vergilər qoymaq","Əhalidən alınan torpaq vergisini artırmaq","Feodalların özbaşınalığına son qoymaq"],"ans":0},
+{"q":"Azerbaycanda Erkən Tunc dövrü nə ilə əlamətdardır:","opts":["Ovçuluq əsas peşəyə çevrildi","Köçmə (yaylaq) maldarlığı meydana gəldi","Toxa əkinçiliyi xış əkinçiliyi ilə əvəz edildi","Əkinçilik və maldarlıq bir-birindən ayrıldı","Həm 2, həm 3, həm 4 birlikdə"],"ans":4},
+{"q":"Mezolit dövründə insanlar:","opts":["Oturaq həyata keçmişlər, ox və kamandan istifadə olunmuşdur","Ox və kaman kəşf olunmuş, əkinçilik əsas peşəyə çevrilmişdir","Heyvanları uzaq məsafədən ovlaya bilmişlər, istehsal təsərrüfatı formalaşmışdı","Təbiətin hazır məhsullarını mənimsəməkdən onların istehsalına keçidin əsasını qoymuşlar","Daşı deşməyi bacarmış, maldarlıq əsas peşəyə çevrilmişdir"],"ans":3},
+{"q":"Albaniyada xristianlığın geniş yayılması hansı alban hökmdarının zamanında baş vermişdi:","opts":["I Vaçe","I Vaçaqan","Asvaqen","Mirhovan","III Vaçaqan"],"ans":4},
+{"q":"Şirvanşah I İbrahim Əmir Teymurla olan müttəfiqlik münasibətindən istifadə edərək:","opts":["Əlincə qalasının tutulmasında teymurilərə kömək etdi","Gürcüstanın şərq ərazilərinə sahib oldu","Təbrizi ələ keçirərək öz hakimiyyətini bütün Azərbaycanda genişləndirdi","Qarabağ, Şəki, Dərbənd və Qəbələyə öz təsirini yaydı","Osmanlı dövləti ilə münasibətləri qaydaya saldı"],"ans":3},
+{"q":"Ağqoyunlu hökmdarı Uzun Həsənin osmanlılara qarşı mübarizədə sıx əlaqə saxladığı dövlətlər:","opts":["Almaniya imperatorluğu, Şeybanilər, İspaniya","Məmlük dövləti, Şeybanilər, Genuya","Qaraqoyunlu dövləti, Kipr krallığı, Teymurilər","Trabzon dövləti, Teymurilər, Qaraman bəyliyi","Trabzon dövləti, Qaraman bəyliyi, Kipr krallığı, Rodos dövləti"],"ans":4},
+{"q":"1402-ci ildə Teymurun Osmanlı sultanı I Bəyazidlə vuruşmasında Azərbaycan hökmdarları ona kömək etmişdi:","opts":["Şeyx Üveys və Qara Yusif","Uzun Həsən və Şeyx Səfiyyədin","Sultan Hüseyn və Qara İskəndər","Qara Məhəmməd və Sultan Əhməd","I İbrahim və Seyid Əhməd"],"ans":4},
+{"q":"Eneolit dövründə Azərbaycanda ərzağa olan tələbatın bir qismi necə ödənilirdi:","opts":["Maldar və əkinçi tayfalarına bölünmüşdülər","Toxa əkinçiliyini inkişaf etdirmiş, tuncdan bəzək əşyaları düzəltmişlər","Əmək alətləri təkmilləşmiş, xışdan istifadə etmişlər","Ovçuluq və balıqçılıq vasitəsilə","Ön Asiya ilə əlaqə yaradılmış, maldarlıq əsas peşəyə çevrilmişdir"],"ans":3},
+{"q":"Rusların Azərbaycana 944-cü il yürüşünün mahiyyəti:","opts":["Bakını tutmaq və orada möhkəmlənmək","Şirvanda möhkəmlənmək","Dərbəndi tutmaq və oradan Şirvana keçmək","Bərdəni tutmaq və Azərbaycanda möhkəmlənmək","Yezidiyyəni tutmaq və böyük qırğınlar törətmək"],"ans":3},
+{"q":"Qazan xanın islahatına aid deyil:","opts":["Yamlara əmir təyin olundu","Yollarda karvansaralar tikildi","Qazan xan mövcud yarlıqları ləğv etdi","Elçilərin və yam işçilərinin yerli əhalidən vəsait alması qərarı qəbul edildi","Bütün əsas yollarda hər 3 fərsəxdən bir rabitə dayanacaqları yaradıldı"],"ans":3},
+{"q":"1367-ci ildə Cəlairlərin Şirvana yürüşünün əsas nəticəsi:","opts":["Şirvan ərazisinə girə bilməyən Cəlairlər müharibəni dayandırmağa məcbur oldular","Şirvanşahlar Cəlairlərin vassalına çevrildilər","Şirvan əhalisi Cəlairlərlə gizli saziş imzaladılar","Şirvanşahlar üzərində qələbə qazana bilmədilər","Şirvan əhalisi Cəlairi ordusuna qalib gələrək müstəqilliyini qorudu"],"ans":1},
+{"q":"Azərbaycan Respublikasının sənaye nazirliyi yaradılmışdı:","opts":["2005-ci ildə","2010-cu ildə","2007-ci ildə","2003-cü ildə","2009-cu ildə"],"ans":0},
+{"q":"Azərbaycan Respublikasının 1995-ci il noyabrın 12-də qəbul edilmiş Konstitusiyasının maddələrinin üçdə biri aiddir:","opts":["Vətəndaş cəmiyyətinin bərqərar edilməsinə","Dövlət quruculuğuna","Ümumbəşəri dəyərləre","Mülkiyyət məsələlərinə","İnsan hüquq və azadlıqlarına"],"ans":4},
+{"q":"Ermənistandan azərbaycanlıların deportasiyası prosesi başa çatdı:","opts":["1991-ci ilin avqustun 8-də","1993-cü ilin noyabrın 5-də","1992-ci ilin dekabrın 16-da","1992-ci ilin fevralın 4-də","1989-cu ilin avqustun 6-da"],"ans":0},
+{"q":"Azərbaycan tunc dövrünün üçüncü mərhələsi – son tunc dövrü hansı mədəniyyətlərlə xarakterizə olunur:","opts":["Qarabağ, Kür-Araz, Quruçay","Boyalı qablar, Naxçıvan, Talış-Muğan","Kür-Araz, Gəncə-Qazax","Xocalı-Gədəbəy, Talış-Muğan, Naxçıvan","Quruçay, Boyalı qablar, Gəncə-Qazax"],"ans":3},
+{"q":"XVIII əsrdə Azərbaycan məktəblərindəki dərslər əsasən hansı dildə aparılırdı:","opts":["Fars, rus","Azərbaycan, türk","Ərəb, fars","Türk, rus","Rus, azərbaycan"],"ans":2},
+{"q":"2020-ci il oktyabrın 18-də:","opts":["Fizuli şəhəri azad edildi","Cəbrayıl şəhəri azad edildi","Zəngilanın Ağbənd qəsəbəsi azad edildi","Şuşa azad edildi","Xudafərin körpüsü üzərində üçrəngli bayrağımız qaldırıldı"],"ans":4}
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let questions = [];
+let currentIdx = 0;
+let answers = {}; // idx -> chosen option index
+let correctAnswers = {}; // idx -> bool
+let timerInterval = null;
+let secondsLeft = 50 * 60;
+const TOTAL_Q = 50;
+const TOTAL_SECONDS = 50 * 60;
+const CIRCUMFERENCE = 2 * Math.PI * 23; // r=23
+
+// ============================================================
+//  UTILITIES
+// ============================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+document.getElementById('total-pool').textContent = ALL_QUESTIONS.length;
+
+// ============================================================
+//  START
+// ============================================================
+function startQuiz() {
+  // Pick 50 random questions, shuffle their options
+  const pool = shuffle(ALL_QUESTIONS).slice(0, TOTAL_Q);
+  questions = pool.map(q => {
+    // Create index mapping for shuffled options
+    const indices = shuffle([...Array(q.opts.length).keys()]);
+    const shuffledOpts = indices.map(i => q.opts[i]);
+    const newAns = indices.indexOf(q.ans);
+    return { q: q.q, opts: shuffledOpts, ans: newAns };
+  });
+
+  answers = {};
+  correctAnswers = {};
+  currentIdx = 0;
+  secondsLeft = TOTAL_SECONDS;
+
+  // Build mini-progress dots
+  buildMiniProgress();
+
+  showScreen('quiz-screen');
+  renderQuestion();
+  startTimer();
+}
+
+// ============================================================
+//  MINI PROGRESS
+// ============================================================
+function buildMiniProgress() {
+  const container = document.getElementById('mini-progress');
+  container.innerHTML = '';
+  for (let i = 0; i < TOTAL_Q; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    dot.id = `dot-${i}`;
+    container.appendChild(dot);
+  }
+}
+
+function updateDots() {
+  for (let i = 0; i < TOTAL_Q; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    if (!dot) continue;
+    dot.className = 'dot';
+    if (i === currentIdx) {
+      dot.classList.add('current');
+    } else if (answers[i] !== undefined) {
+      dot.classList.add(correctAnswers[i] ? 'answered-correct' : 'answered-wrong');
+    }
+  }
+}
+
+// ============================================================
+//  RENDER QUESTION
+// ============================================================
+function renderQuestion() {
+  const q = questions[currentIdx];
+  document.getElementById('q-current').textContent = currentIdx + 1;
+  document.getElementById('q-badge').textContent = `Sual ${currentIdx + 1}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const progress = ((currentIdx + 1) / TOTAL_Q) * 100;
+  document.getElementById('progress-bar').style.width = progress + '%';
+
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+
+    const chosen = answers[currentIdx];
+    if (chosen !== undefined) {
+      btn.disabled = true;
+      if (i === q.ans) btn.classList.add('correct');
+      if (i === chosen && chosen !== q.ans) btn.classList.add('wrong');
+      if (i === chosen && chosen === q.ans) btn.classList.add('correct');
+    } else {
+      btn.onclick = () => selectAnswer(i);
+    }
+
+    container.appendChild(btn);
+  });
+
+  // Nav buttons
+  document.getElementById('btn-prev').disabled = currentIdx === 0;
+  document.getElementById('btn-next').textContent = currentIdx === TOTAL_Q - 1 ? 'Bitir ✓' : 'Növbəti →';
+  document.getElementById('btn-next').onclick = currentIdx === TOTAL_Q - 1 ? () => finishQuiz(false) : () => goQuestion(1);
+
+  updateDots();
+  updateScoreLive();
+}
+
+// ============================================================
+//  SELECT ANSWER
+// ============================================================
+function selectAnswer(i) {
+  if (answers[currentIdx] !== undefined) return;
+  answers[currentIdx] = i;
+  correctAnswers[currentIdx] = (i === questions[currentIdx].ans);
+  renderQuestion();
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function goQuestion(dir) {
+  const next = currentIdx + dir;
+  if (next < 0 || next >= TOTAL_Q) return;
+  currentIdx = next;
+  renderQuestion();
+}
+
+function skipQuestion() {
+  if (currentIdx < TOTAL_Q - 1) {
+    currentIdx++;
+    renderQuestion();
+  }
+}
+
+// ============================================================
+//  SCORE LIVE
+// ============================================================
+function updateScoreLive() {
+  const correct = Object.values(correctAnswers).filter(Boolean).length;
+  const answered = Object.keys(answers).length;
+  document.getElementById('score-live').textContent = correct;
+  document.getElementById('answered-live').textContent = answered;
+}
+
+// ============================================================
+//  TIMER
+// ============================================================
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerDisplay();
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      showScreen('timeout-screen');
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  document.getElementById('timer-display').textContent = formatTime(secondsLeft);
+
+  const ratio = secondsLeft / TOTAL_SECONDS;
+  const offset = CIRCUMFERENCE * (1 - ratio);
+  const circle = document.getElementById('timer-circle');
+  circle.style.strokeDashoffset = offset;
+
+  let color = 'var(--timer-ok)';
+  if (secondsLeft <= 600) color = 'var(--timer-warn)';
+  if (secondsLeft <= 300) color = 'var(--timer-danger)';
+  circle.style.stroke = color;
+  document.getElementById('timer-display').style.color = color;
+}
+
+// ============================================================
+//  FINISH
+// ============================================================
+function finishQuiz(timedOut) {
+  clearInterval(timerInterval);
+
+  const correct = Object.values(correctAnswers).filter(Boolean).length;
+  const wrong = Object.keys(answers).length - correct;
+  const skipped = TOTAL_Q - Object.keys(answers).length;
+  const pct = Math.round((correct / TOTAL_Q) * 100);
+
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-skipped').textContent = skipped;
+  document.getElementById('res-pct').textContent = pct + '%';
+
+  let trophy = '📊';
+  let title = 'Nəticəniz';
+  let msg = '';
+  let grade = '';
+  let gradeColor = '';
+
+  if (pct >= 91) {
+    trophy = '🏆'; title = 'Əla! Mükəmməl!'; msg = 'Siz imtahanı fərqlənmə ilə keçdiniz!';
+    grade = 'Əla (91-100%)'; gradeColor = 'rgba(46,204,113,0.15)'; document.getElementById('grade-badge').style.border = '1px solid var(--correct)'; document.getElementById('grade-badge').style.color = 'var(--correct)';
+  } else if (pct >= 81) {
+    trophy = '🥇'; title = 'Yaxşı!'; msg = 'Çox gözəl nəticə göstərdiniz!';
+    grade = 'Yaxşı (81-90%)'; gradeColor = 'rgba(52,152,219,0.15)'; document.getElementById('grade-badge').style.border = '1px solid #3498db'; document.getElementById('grade-badge').style.color = '#3498db';
+  } else if (pct >= 71) {
+    trophy = '🥈'; title = 'Kafi'; msg = 'İmtahanı keçdiniz, lakin daha yaxşı ola bilərdiniz.';
+    grade = 'Kafi (71-80%)'; gradeColor = 'rgba(200,151,58,0.15)'; document.getElementById('grade-badge').style.border = '1px solid var(--accent)'; document.getElementById('grade-badge').style.color = 'var(--accent)';
+  } else if (pct >= 56) {
+    trophy = '🥉'; title = 'Qənaətbəxş'; msg = 'İmtahanı keçdiniz.';
+    grade = 'Qənaətbəxş (56-70%)'; gradeColor = 'rgba(200,151,58,0.1)'; document.getElementById('grade-badge').style.border = '1px solid var(--accent)'; document.getElementById('grade-badge').style.color = 'var(--accent)';
+  } else {
+    trophy = '📚'; title = 'Kəsildiniz'; msg = 'Daha çox çalışmaq lazımdır. Yenidən cəhd edin!';
+    grade = 'Kəsildi (< 56%)'; gradeColor = 'rgba(231,76,60,0.15)'; document.getElementById('grade-badge').style.border = '1px solid var(--wrong)'; document.getElementById('grade-badge').style.color = 'var(--wrong)';
+  }
+
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('grade-badge').textContent = grade;
+  document.getElementById('grade-badge').style.background = gradeColor;
+
+  showScreen('result-screen');
+}
+
+// ============================================================
+//  REVIEW (Scroll back to first unanswered/wrong)
+// ============================================================
+function showReview() {
+  // Find first wrong or unanswered
+  let target = 0;
+  for (let i = 0; i < TOTAL_Q; i++) {
+    if (answers[i] === undefined || !correctAnswers[i]) { target = i; break; }
+  }
+  currentIdx = target;
+  showScreen('quiz-screen');
+  renderQuestion();
+}
+</script>
+</body>
+</html>

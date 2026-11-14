@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karyera Planlaması — İmtahan Testi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161922;
+    --surface2: #1e2230;
+    --border: #2a2f42;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dim: rgba(201,168,76,0.15);
+    --text: #e8e6df;
+    --text-muted: #8a8fa8;
+    --green: #4caf82;
+    --red: #e05c6a;
+    --blue: #5b8dee;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 10%, rgba(201,168,76,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(91,141,238,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── START SCREEN ── */
+  #start-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  #start-screen.active { display: flex; }
+
+  .badge {
+    display: inline-block;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 50px;
+    margin-bottom: 28px;
+  }
+
+  .main-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 7vw, 68px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, var(--gold-light) 60%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 480px;
+    line-height: 1.6;
+    margin-bottom: 48px;
+  }
+
+  .info-grid {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    min-width: 140px;
+  }
+
+  .info-card .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .info-card .lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--gold) 0%, #a87c2a 100%);
+    color: #0d0f14;
+    border: none;
+    padding: 18px 52px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.25s;
+    box-shadow: 0 8px 32px rgba(201,168,76,0.25);
+  }
+
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,168,76,0.35);
+  }
+
+  /* ── QUIZ HEADER ── */
+  .quiz-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+
+  .quiz-header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .q-counter {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .q-counter span {
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    white-space: nowrap;
+  }
+
+  .timer-box .icon { font-size: 14px; }
+
+  #timer-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 1px;
+    min-width: 48px;
+    text-align: center;
+  }
+
+  #timer-display.warning { color: var(--red); animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* ── QUESTION BODY ── */
+  #quiz-screen { padding-bottom: 60px; }
+  #quiz-screen.active { display: block; }
+
+  .question-wrap {
+    padding-top: 40px;
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 24px);
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text);
+    margin-bottom: 32px;
+    max-width: 700px;
+  }
+
+  .options-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-bottom: 36px;
+  }
+
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .option-item:hover:not(.locked) {
+    border-color: rgba(201,168,76,0.4);
+    background: rgba(201,168,76,0.04);
+  }
+
+  .option-item.selected {
+    border-color: var(--blue);
+    background: rgba(91,141,238,0.08);
+  }
+
+  .option-item.correct {
+    border-color: var(--green);
+    background: rgba(76,175,130,0.1);
+  }
+
+  .option-item.wrong {
+    border-color: var(--red);
+    background: rgba(224,92,106,0.08);
+  }
+
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+
+  .option-item.selected .option-letter {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: white;
+  }
+
+  .option-item.correct .option-letter {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .option-item.wrong .option-letter {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+  }
+
+  .option-text {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+    flex: 1;
+    padding-top: 4px;
+  }
+
+  /* ── NAV BUTTONS ── */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 13px 28px;
+    border-radius: 50px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-prev {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .btn-prev:hover { color: var(--text); border-color: var(--text-muted); }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--gold), #a87c2a);
+    color: #0d0f14;
+    box-shadow: 0 4px 20px rgba(201,168,76,0.2);
+  }
+
+  .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(201,168,76,0.3); }
+  .btn-next:disabled { opacity: 0.4; transform: none; cursor: default; }
+
+  .btn-finish {
+    background: linear-gradient(135deg, #4caf82, #2d7a5a);
+    color: white;
+    box-shadow: 0 4px 20px rgba(76,175,130,0.2);
+  }
+
+  .btn-finish:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(76,175,130,0.3); }
+
+  .skip-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  /* ── RESULT SCREEN ── */
+  #result-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+  }
+
+  #result-screen.active { display: flex; }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .score-total { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .result-grade {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .result-msg {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .stat-chip .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .dot-green { background: var(--green); }
+  .dot-red { background: var(--red); }
+  .dot-muted { background: var(--text-muted); }
+
+  /* Review list */
+  .review-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-align: left;
+    max-width: 680px;
+    width: 100%;
+  }
+
+  .review-list {
+    max-width: 680px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    text-align: left;
+  }
+
+  .review-item.r-correct { border-left: 3px solid var(--green); }
+  .review-item.r-wrong { border-left: 3px solid var(--red); }
+  .review-item.r-skip { border-left: 3px solid var(--text-muted); }
+
+  .review-q {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .review-ans {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .review-ans .r-label { font-weight: 600; margin-right: 4px; }
+  .review-ans .r-correct-text { color: var(--green); }
+  .review-ans .r-wrong-text { color: var(--red); }
+
+  .btn-restart {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-restart:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Mini question nav */
+  .q-nav-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .q-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .q-dot.answered { background: rgba(201,168,76,0.15); border-color: var(--gold); color: var(--gold); }
+  .q-dot.current { background: var(--gold); border-color: var(--gold); color: #0d0f14; }
+
+  @media (max-width: 600px) {
+    .result-card { padding: 32px 20px; }
+    .info-grid { gap: 10px; }
+    .info-card { padding: 16px 20px; min-width: 110px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="start-screen" class="screen active">
+  <div class="badge">UNEC · 01223</div>
+  <h1 class="main-title">Karyera<br>Planlaması</h1>
+  <p class="subtitle">Yekun imtahan testinə hazırlaşmaq üçün random seçilmiş 50 sualı cavablandır</p>
+  <div class="info-grid">
+    <div class="info-card"><div class="num">50</div><div class="lbl">Sual</div></div>
+    <div class="info-card"><div class="num">50</div><div class="lbl">Dəqiqə</div></div>
+    <div class="info-card"><div class="num">299</div><div class="lbl">Sual bankı</div></div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">Testi başla →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" class="screen">
+  <div class="quiz-header">
+    <div class="container">
+      <div class="q-counter">Sual <span id="q-num">1</span>/50</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:2%"></div></div>
+      <div class="timer-box">
+        <span class="icon">⏱</span>
+        <div id="timer-display">50:00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="q-nav-dots" id="q-nav-dots"></div>
+    <div class="question-wrap" id="question-wrap">
+      <div class="q-label" id="q-label">Sual 1</div>
+      <p class="q-text" id="q-text"></p>
+      <ul class="options-list" id="options-list"></ul>
+      <div class="nav-row">
+        <button class="btn btn-prev" id="btn-prev" onclick="goQuestion(-1)">← Əvvəlki</button>
+        <button class="btn btn-next" id="btn-next" onclick="goQuestion(1)">Növbəti →</button>
+        <button class="btn btn-finish" id="btn-finish" style="display:none" onclick="finishQuiz()">Testi bitir ✓</button>
+      </div>
+      <p class="skip-note">Cavab seçmədən də irəli keçə bilərsiniz</p>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen">
+  <div class="result-card">
+    <div class="score-ring">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="58" fill="none" stroke="#2a2f42" stroke-width="10"/>
+        <circle cx="70" cy="70" r="58" fill="none" stroke="url(#goldGrad)" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="364.4" id="score-arc" stroke-dashoffset="364.4"/>
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#c9a84c"/>
+            <stop offset="100%" stop-color="#e8c96a"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="score-ring-text">
+        <div class="score-num" id="score-num">0</div>
+        <div class="score-total">/ 50</div>
+      </div>
+    </div>
+    <div class="result-grade" id="result-grade">—</div>
+    <p class="result-msg" id="result-msg"></p>
+    <div class="stats-row">
+      <div class="stat-chip"><div class="dot dot-green"></div><span id="stat-correct">0 düzgün</span></div>
+      <div class="stat-chip"><div class="dot dot-red"></div><span id="stat-wrong">0 səhv</span></div>
+      <div class="stat-chip"><div class="dot dot-muted"></div><span id="stat-skip">0 boş</span></div>
+    </div>
+    <button class="btn-restart" onclick="restartQuiz()">🔄 Yenidən başla</button>
+  </div>
+  <div class="review-title">Nəticələrin təfsilatı</div>
+  <div class="review-list" id="review-list"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  QUESTION BANK — 299 sual
+// ═══════════════════════════════════════════════
+const ALL_QUESTIONS = [
+{q:"Strukturlaşdırılmış müsahibənin əsas xüsusiyyəti nədir?",o:["Qeyri-rəsmi və sərbəst suallar verilir.","Müsahibədə stress yaradılmasına çalışılır.","Müsahibədə yalnız bir sual verilir.","Namizədin tərcümeyi-halı, iş təcrübəsi və karyera yolu ətraflı öyrənilir.","Namizədlər qrup şəklində müsahibə olunur."],a:3},
+{q:"Mentor seçimi zamanı nələr nəzərə alınmalıdır?",o:["Mentorluqdan imtina etmək.","Mentoru seçərkən hədəflərin uyğunluğu və mentorun xüsusiyyətlərinə diqqət yetirilməsi","Mentordan heç bir gözlənti olmaması.","Mentordan heç bir məsləhət almamaq.","Özbaşına hərəkət etmək."],a:1},
+{q:"Karyera strategiyasının əsas komponentlərindən biri hansıdır?",o:["Özünü inkişafdan geri qoymaq.","Heç bir inkişaf etdirmə strategiyası seçməmək","Bacarıqların inkişaf etdirilməsi","İşdə qalmağı çətinləşdirmək","Heç bir yenilik etməmək."],a:2},
+{q:"Fərdi inkişaf planı hansı addımları əhatə edir?",o:["Məqsədlərin müəyyənləşdirilməsi, reallıqların qiymətləndirilməsi, ehtiyacların müəyyənləşdirilməsi və inkişaf fəaliyyətlərinin seçilməsi.","Heç bir addım əhatə etmir.","Planlaşdırma etmədən hədəflərə çatmaq.","Özünü inkişaf etdirməmək.","Özünü inkişaf etdirmək üçün heç bir strategiyanı seçməmək."],a:0},
+{q:"Fərdi inkişaf planlaşdırmasının məqsədi nədir?",o:["İşdə qalmağı çətinləşdirmək.","Yalnız yuxarı hərəkət etmək.","İşdə hər hansı bir dəyişiklik etməmək.","Performansı yaxşılaşdırmaq və potensiala çatmaq","Özünü inkişafdan geri qoymaq."],a:3},
+{q:"Karyera boşluğu analizi zamanı hansı addım atılmalıdır?",o:["Özünü qiymətləndirmədən keçməmək.","Təsadüfi iş seçmək.","İşin tələbləri ilə mövcud bacarıqların müqayisəsi","Heç bir araşdırma aparmamaq.","Boşluqları görməzlikdən gəlmək."],a:2},
+{q:"Karyera boşluğu analizi nə məqsədlə aparılır?",o:["Heç bir planlaşdırma etmədən işə başlamaq üçün.","Mövcud bacarıqların gizlədilməsi üçün.","Boşluqların olduğunu inkar etmək üçün.","Bacarıq və kvalifikasiyalardakı boşluqları müəyyənləşdirmək üçün","Karyera planlaması ilə əlaqəsi yoxdur."],a:3},
+{q:"Özünü qiymətləndirmə nəyi əhatə edir?",o:["Yalnız maraqların müəyyənləşdirilməsi.","Şəxsiyyət analizi, dəyərlər, maraqlar və güclü tərəflərin müəyyənləşdirilməsi","Başqalarının fikirlərinə uyğun olmaq.","Heç bir özünü tanıma prosesi aparmamaq.","Yalnız bacarıqların qiymətləndirilməsi."],a:1},
+{q:"Karyera planının hazırlanması zamanı ilk addım nədir?",o:["İş axtarmağa başlamaq","İmkanları araşdırmaq.","Özünü qiymətləndirmək və hədəfləri müəyyənləşdirmək","Mentor axtarmaq.","Şəbəkə qurmağa başlamaq."],a:2},
+{q:"Karyera planlaması nə üçün vacibdir?",o:["İş axtarışını çətinləşdirir","Fərdi inkişafa mane olur","Zaman itkisinə səbəb olur","Uzunmüddətli müvəffəqiyyət və məmnuniyyət üçün","Karyera hədəflərinin əhəmiyyətsizliyi üçün"],a:3},
+{q:"Karyera planlaması nəyi əhatə edir?",o:["Heç bir plan olmadan iş axtarmaq.","Yalnız təhsilə yönəlmək","İstənilən işə başlamaq.","Yalnız uzunmüddətli hədəflərə diqqət yetirmək.","Qısa və uzunmüddətli hədəflərə nail olmaq üçün planlı addımlar atmaq"],a:4},
+{q:"SWOT təhlili məqsəd qoyma ilə necə əlaqələndirilir?",o:["SWOT təhlili məqsəd qoyma ilə heç bir əlaqəsi yoxdur.","SWOT təhlili hədəf qoyma prosesinə heç bir təsir etmir.","SWOT təhlili məqsəd qoymaqdan sonra aparılır.","SWOT təhlili məqsəd qoyma prosesi üçün əsas təməl yaradır","SWOT təhlili məqsəd qoymaya mane olur."],a:3},
+{q:"Özünü dərk etmək nədir?",o:["Özünü digərləri ilə müqayisə etmək","Yalnız peşəkar bacarıqlarını analiz etmək","Maliyyə resurslarının məhdudluğunu qəbul etmək","Kim olduğunu və hədəflərini başa düşmək","Şirkət daxilindəki yerini dərk etmək"],a:3},
+{q:"Aşağıdakılardan hansı SWOT analizində zəif tərəfə aid edilə bilər?",o:["İnnovativ düşüncə qabiliyyəti","Sektorda olan yeni texnologiyaların artması","Yeni təlimlərə çıxış imkanı","Komanda ilə yaxşı işləmək bacarığı","Təcrübənin yetərsiz olması"],a:4},
+{q:"Rəhbər və mütəxəssis kimi çalışanlar üçün ortaq bacarıqlardan biridir",o:["təşəbbüskarlıq","inandırma bacarığı","müstəqil qərar vermə","Komanda ilə işləmək bacarığı","liderlik"],a:3},
+{q:"İşaxtaran namizədin hansı xüsusiyyətləri olmalıdır, biri yanlışdır",o:["Yenilikçi olmaq","İş yerini tez-tez dəyişməlidir","Səbirli davranmaq","Məqsədini bilmək","İş axtarışı alətlərini bilmək və istifadə etmək"],a:1},
+{q:"Əmək bazarını niyə nəzərə almalıyıq, doğruları tapın",o:["əməyə olan tələblərə təsir edir və əmək haqqını formalaşdırır","Heç biri","düzgün və perspektivli ixtisas seçimi etməliyik","gələcək karyeramızı istiqamətlərinə təsir edən amilləri analiz etməliyik","Hamısı doğrudur"],a:4},
+{q:"Əmək bazarının xüsusiyyətlərinə aid deyil",o:["Alıcının və satıcının uzunmüddətli əlaqəsi","Qeyri-maddi imtiyazların vacibliyi – iş şəraiti, sığorta, inkişaf imkanları, iş rejimi","Alıcının və satıcının qısammüddətli əlaqəsi.","Xidmət alınır və satılır","Dinamiklik – peşəyə və iş yerinə olan tələblər daim dəyişir"],a:2},
+{q:"Əmək bazarının maraqlı tərəfləri (əməkdaşlığa maraqlı tərəflər)",o:["sahibkarlar","satıcılar","sahibkar və işəgötürən","işçilər","İşəgötürən və iş axtaran"],a:4},
+{q:"Əmək bazarı nədir?",o:["xidmət və əməyin olduğu yer","əməyin olduğu yer","satış və əməyin olduğu yer","tələb və təklifin olduğu yer","yalnız satışın olduğu yer"],a:3},
+{q:"Özünüdərketmənin formalaşması mərhələsinə aid deyil",o:["Özü haqqında vahid fikrin formalaşması.","Özünə hörmətin formalaşması.","Sevginin dərk edilməsi.","İnsanın özünü, psixikasını, ehtiyaclarını bilmək","Daxili dünyanızı açmaq."],a:3},
+{q:"Özünüdərk prosesinin mərhələsi deyil",o:["İnsanın özünün tərifi: Mən kiməm?","Harada olduğunuzu və hara getdiyinizi müəyyənləşdirmək.","Karyerada yüksəliş","Özünüdərketmənin formalaşması:","Hədəflərə doğru addımlamaq"],a:2},
+{q:"Karyera planlamasının mərhələlərinə aiddir",o:["Öz potensialını dərk etmək","hamısı","Karyera məqsədlərinin təyin olunması","Əmək bazarının potensialının araşdırılması","heç biri"],a:1},
+{q:"«Prioritetinizi müəyyənləşdirin. Planınızı keyfiyyət, dəyər, paylanma prinsiplərə uyğun olaraq reallaşdırın». Bu prinsiplər hansına aiddir?",o:["Robert Dilts modeli","Kayzen texnikası","VISA","SWOT analizi","Holland modeli"],a:1},
+{q:"Johari pəncərəsi modelində yer alan gizli sahəyə aid xüsusiyyətlərdən hansı doğrudur?",o:["Hamısı doğrudur","Heç biri","İnsanın paylaşmaq istəmədiyi və şüurlu şəkildə gizlətmək istədiyi məlumatlar daxildir.","Özünə məlum olan, lakin başqalarına məlum olmayan xüsusiyyətləri ehtiva edir.","Onun fərqində olmadığı bəzi rəftar, keyfiyyət və davranışlar var."],a:0},
+{q:"39 yaşlı Alsu dövlət qurumunda böyük mütəxəssis vəzifəsində çalışır. Onu yaxın müddətdə sektor müdiri vəzifəsinə təyin edəcəklər. O özü fərqində olmasa da, başqaları tərəfindən tənqidə açıq olmayan biri kimi tanınır. Alsu karyerasının hansı mərhələsindədir və Johari pəncərəsinə görə hansı hissənin xüsusiyyətini özündə daşıyır?",o:["İrəliləyiş və açıq hissə","İrəliləyiş və kor hissə","Tamamlama və açıq hissə","Saxlama və kor hissə","İlkin və gizli hissə"],a:1},
+{q:"SWOT təhlili hansı məqsədlə istifadə olunur?",o:["Hədəf qoymağı çətinləşdirmək üçün","Yalnız mənfi cəhətlərin müəyyənləşdirilməsi üçün.","Yalnız müsbət cəhətlərin müəyyənləşdirilməsi üçün","Güclü və zəif tərəfləri, fürsətləri və təhdidləri müəyyənləşdirmək üçün","Strategiya hazırlamağa mane olan bir prosesdir"],a:3},
+{q:"SMART məqsədlərində \"Müvafiq\" meyarı nəyə aiddir",o:["Məqsədin tamamilə özbaşına olması.","Məqsədin əhəmiyyətsiz və əlaqəsiz olması.","Məqsədin yalnız emosional ehtiyaclara cavab verməsi.","Məqsədin başqalarının fikirlərinə uyğun olması.","Məqsədin ümumi məqsədlərə və dəyərlərə uyğun olması."],a:4},
+{q:"SMART məqsəd qoymada \"Əldə edilə bilən\" meyarı nə deməkdir",o:["Məqsəd çox çətin olmalıdır ki, motivasiya yüksəlsin","Məqsəd həmişə böyük və əldə edilməsi çətin olmalıdır","Məqsədin əldə edilməsi üçün heç bir səy göstərilməməlidir","Məqsəd real və əldə edilməsi mümkün olmalıdır.","Məqsəd hər kəs üçün asanlıqla əldə edilə bilən olmalıdır."],a:3},
+{q:"Hansı məqsəd təyin etməyin faydası deyil?",o:["Prioritetlərin müəyyənləşdirilməsinə kömək edir.","Motivasiyanı yüksəldir.","Hədəflərə yönəlməyi artırır.","Gündəlik həyatı daha da çətinləşdirir","Özünə inamı artırır"],a:3},
+{q:"Məqsəd qoyma prosesi vizyon və missiya ilə necə əlaqələndirilir?",o:["Məqsədlər vizyon və missiyanın əksinə işləyir.","Məqsədlər vizyon və missiyadan tamamilə asılıdır və onlardan ayrı düşünülə bilməz.","Vizyon və missiya ilə məqsədlər arasında heç bir əlaqə yoxdur.","Məqsədlər vizyon və missiyanın reallaşdırılması üçün konkret addımlar müəyyənləşdirir","Məqsədlər vizyonu dəstəkləyir, ancaq missiya ilə əlaqəsi yoxdur."],a:3},
+{q:"\"Gizli işə qəbul\" tendensiyası nə ilə müəyyən edilir?",o:["İşçi axtarışı","İctimai iş elanları","Yalnız xarici işə qəbul","Şirkət daxilində kadrların axtarışı","Sosial media işə qəbulu"],a:3},
+{q:"Müasir işçilər üçün əsas yanaşma kimi nə təsvir olunur?",o:["Qısa müddətli öyrənmə","Birdəfəlik öyrənmə","Rəqəmsal bacarıqlardan az istifadə","Ömür boyu öyrənmə","Tək bacarığa malik olma"],a:3},
+{q:"Müasir işəgötürən-işçi münasibətlərində nəyə diqqət yetirilir?",o:["Maddi faydalar","Sabit iş saatları","Qeyri-maddi faydalar","Fiziki mövcudluq","Yalnız qısamüddətli müqavilələr"],a:2},
+{q:"Bazarın tələblərinə uyğun kadrların hazırlanmasına kim cavabdehdir?",o:["Dövlət qurumları","Özəl şirkətlər","Ailələr","Təhsil sistemi","Fərdi işçilər"],a:3},
+{q:"HR departamentləri getdikcə hansı növ bacarıqlara üstünlük verirlər?",o:["İdarəetmə bacarıqları","Sərt bacarıqlara","İstehsal bacarıqları","Sosial bacarıqlar","Yalnız texniki bacarıqlar"],a:3},
+{q:"Pandemiyadan sonrakı əmək bazarında yeni tendensiya nədir?",o:["Yalnız ənənəvi ofis işləri","Yalnız onlayn işləmək","Azaldılmış elastiklik","Hibrid iş modelləri","Texnologiyadan istifadənin azalması"],a:3},
+{q:"İş axtaranlar hansı əsas xüsusiyyətə malik olmalıdırlar?",o:["Onlayn platformalarda iş axtarmamaq","Yalnız bir iş axtarış metoduna diqqət yetirin","Tez həvəsdən düşmək","Prosesə qarşı səbirsiz olmaq","Məqsədlərini və hədəflərini bilmək"],a:4},
+{q:"Həyatımızın hansı hissəsi adətən təhsilə və iş fəaliyyətinə sərf olunur?",o:["Demək olar hamısı","Yarısı","Üçdə ikisi","Üçdə biri","Dörddə biri"],a:3},
+{q:"Aşağıdakılardan hansı əmək bazarının xarakteristikası DEYİL?",o:["Alıcı və satıcı arasında uzunmüddətli münasibət","Xidmətlər alınır və satılır, fiziki şəxslər deyil","İş tələblərində dinamik dəyişikliklər","Fiziki məhsullar əsas əmtəədir","Alıcılar və satıcılar mövcuddur"],a:3},
+{q:"Harry İnqram və Co Luft tərəfindən hazırlanmış «Johari pəncərəsi» modelinə görə biri «Açıq sahə»nin xüsusiyyətlərinə aid deyil.",o:["Fərqlilikləri və müxtəlifliyi təbii qəbul edirlər","Əməkdaşlığa açıqdırlar","Yaxşı ünsiyyət qurmağı bacarır","Risk etməyi sevməzlər","Təşəbbüskardırlar"],a:3},
+{q:"Türkan gitarada ifa etməyi öyrənmək istəyir. Hər gün 20 dəqiqə «YouTube» üzərindən dərslərə baxmaqla 3 ay müddətində gitarada orta səviyyədə ifa edəcəyinə inanır. O hansı modeli tətbiq edir?",o:["Holland modeli","SMART","VISA texnikası","SWOT analizi","Kayzen texnikası"],a:4},
+{q:"Kayzen texnikasının cəhətlərinə aid olmayan variantı seçin.",o:["Problemin həllində yalnız bir nəfər öhdəlik daşıyır","Günahkar axtarmırlar, problem həll edilir","Davamlı inkişaf","Kiçik addımlar","Mərkəzdə - problem həlli"],a:0},
+{q:"Kayzen texnikasının prinsiplərinə aid deyil.",o:["Əvvəlcə öz şəxsi problemlərinizi həll edin.","Planlaşdır, tətbiq et, yoxla və tədbirli ol üsulundan istifadə edin.","Düzgün həll vasitələrindən istifadə edin","Yalnız iqtisadi mənfəətə hədəflənin","Problemin mövcudluğunu qəbul edin."],a:3},
+{q:"Bunlardan biri Robert Dilts piramidasına aid deyil",o:["Kimlik","Ətraf mühit","İnanclar və dəyərlər","Zəif tərəflər","Davranış"],a:3},
+{q:"Fidan və Nuray haqqında məlumat verilir. SWOT analizinə görə Fidanı və Nurayı xarakterizə edin.",o:["Fidanın da, Nurayın da güclü tərəfləri üst-üstə düşür","Fidan və Nuray üçün hər biri zəif tərəfdir","Fidanın imkanları var (O) və Nuraya imkanlar yaradıb (O)","Nurayın zəif tərəfləri var (W), Fidan imkanla qarşılaşıb (O)","Fidanın güclü tərəfləri var (S), Nuraya imkanlar yaranıb (O)"],a:4},
+{q:"SWOT analizinə görə universitetin tələbə mübadiləsi proqramları, karyera mərkəzi, könüllülük proqramları, əmək yarmarkalarını hansı bölməyə qeyd etmək olar?",o:["Həm zəif, həm də fürsətlər","Zəif tərəflər (W)","Güclü tərəflər (S)","Fürsətlər- İmkanlar (O)","Təhlükələr (T)"],a:3},
+{q:"RIASEC modelinə görə standart-ənənəvi şəxsiyyət tipinin əsas xüsusiyyətlərinə aid deyil.",o:["Data əməliyyatları, məlumat emalı","Sistemli şəkildə verilən tapşırıqları yerinə yetirir","Sistemli, qaydalara əsaslanan fəaliyyətlər","Uçotların aparılması, hesablanması","Öyrətməyə və sosial fəaliyyətlərə meyilli"],a:4},
+{q:"Günel böyüyəndə pianoçu olmaq istəyirdi, lakin diş həkimi oldu. Holland modelinə görə Günelin arzusu hansı şəxsiyyət tipi idi və hazırda hansı tipə aiddir?",o:["Arzusuna görə araşdırmaçı, peşəsinə görə standart","Hər ikisinə görə yaradıcı","Arzusuna görə araşdırmaçı, peşəsinə görə araşdırmaçı","Arzusuna görə yaradıcı, peşəsinə görə realist","Arzusuna görə standart, peşəsinə görə yaradıcı"],a:3},
+{q:"Ravid 4 ildir PAŞA Holdingdə mühasib vəzifəsində çalışır. RIASEC modelinə görə hansı şəxsiyyət tipinə aiddir?",o:["Təşəbbüskar","Yaradıcı","Araşdırmaçı","Standart- Ənənəvi","Realist"],a:3},
+{q:"Əmək bazarının mahiyyəti?",o:["Yalnız işçilərin olduğu yer","Təhsil sistemi","Malların alınıb satıldığı yer","Əmək xidmətləri üçün işəgötürənlər və işçilər arasında qarşılıqlı əlaqə","Hökumətin tənzimləmə çərçivəsi"],a:3},
+{q:"Təşkilatda subordinasiyanın əsas məqsədi nədir?",o:["Qeyri-rəsmi ünsiyyəti təşviq etmək","Aydın iyerarxik əlaqələr qurmaq","Rəhbərlik vəzifələrini ləğv etmək","İdarəçilikdə bərabərlik yaratmaq","İşçilər arasında rəqabət yaratmaq"],a:1},
+{q:"İşgüzar məktublar yazarkən nələrdən çəkinmək lazımdır?",o:["Peşəkar imzalardan istifadə","Yalnız böyük hərflərlə yazın","Əlaqə məlumatları daxil olmaqla","Paraqraflardan istifadə","Düzgün və lakonik yazmaqdan"],a:1},
+{q:"Biznes e-poçtuna cavab vermək üçün tövsiyə olunan müddət nədir?",o:["Qəbul edildikdən dərhal sonra","5 iş günü ərzində","48 saat ərzində","Bir həftə ərzində","24 saat ərzində"],a:4},
+{q:"Korporativ mədəniyyətin hansı növü tapşırıqların rasional bölüşdürülməsi ilə xarakterizə olunur?",o:["Qeyri-sabit mədəniyyət","Sabit mədəniyyət","Avtoritar mədəniyyət","Liberal mədəniyyət","Demokratik mədəniyyət"],a:4},
+{q:"İş yeri kontekstində \"mobbinq\" nədir?",o:["Komanda qurma məşqi","Komanda birliyi","Ofisin yenidən qurulması prosesi","İş yerində psixoloji terror və ya təzyiq","Qrup layihələrinin idarə edilməsi"],a:3},
+{q:"Əsas korporativ mədəniyyətlərdə adətən neçə əsas komponent müşahidə olunur?",o:["İki komponent","Beş komponent","Dörd komponent","Altı komponent","Yeddi komponent"],a:3},
+{q:"Korporativ mədəniyyət ilk növbədə nə ilə müəyyən edilir?",o:["Bir sıra geyim kodları və ofis planları","Təşkilatın maliyyə siyasəti","Sərt qaydalar və qaydalar sistemi","Təşkilati işlər","İşçilər tərəfindən paylaşılan dəyərlər, simvollar, inanclar və davranışlar sistemi"],a:4},
+{q:"\"Etika\" sözünün mənşəyi nədir və nəyi ifadə edir?",o:["Yunanca \"ethos\" və latınca \"mores\" xarakter və adət deməkdir","Latın dilində \"ethica\" yalnız əxlaq fəlsəfəsi deməkdir","Ərəbcə \"ədəb\" davranış deməkdir","Sanskritçe \"dharma\" vəzifə deməkdir","\"Etnik\" sözündən götürülüb"],a:0},
+{q:"Emosional zəkanın dörd səviyyəli modeli kim tərəfindən irəli sürülmüşdür?",o:["Edward Thorndike","Daniel Goleman","Sigmund Freud","John Mayer və Peter Salovey","Howard Gardner"],a:3},
+{q:"Hansı faktor emosional zəkanın inkişafına kömək edir?",o:["Yalnız akademik müvəffəqiyyət","Emosiyaların tamamilə unutmaq","İnsanın sosial əlaqələri qurma qabiliyyəti","Yalnız intellektual oyunlar oynamaq","Tamamilə tək başına iş"],a:2},
+{q:"Emosiyalar bədən dilinə və üz hərəkətlərinə necə təsir edir?",o:["Tamamilə müstəqil şəkildə","Sadəcə mənfi emosiyalarda","Heç bir təsir etmir","Emosiyaların ifadəsini artıraraq","Yalnız müsbət emosiyalarda"],a:3},
+{q:"Emosional zəkanın tarixi inkişafında hansı tədqiqatçıların adı çəkilir?",o:["John Mayer və Peter Salovey","Albert Einstein","Sigmund Freud","Carl Jung","Edward Thorndike"],a:0},
+{q:"Hansı hiss emosional zəkanın mərkəzindədir?",o:["Hipokampus","Prefrontal lob","Neokorteks","Talamus","Amigdala"],a:4},
+{q:"Emosional zəka və intellektual zəka arasındakı fərq nədir?",o:["İntellektual zəka yalnız akademik mühitlə bağlıdır","İntellektual zəka yalnız riyazi bacarıqlarla bağlıdır","Hər ikisi eyni anlayışlardır","Emosional zəka iş həyatında daha çox uğur üçün vacibdir","Emosional zəka yalnız şəxsi həyata aiddir"],a:3},
+{q:"Daniel Goleman emosional zəkanı necə tərif edir?",o:["Sadəcə düşüncə və məntiq ilə hərəkət etmək","Sosial münasibətlərin tamamilə unudulması","Duyğuların tamamilə idarə olunmaması","Öz duyğularımızı və başqalarının duyğularını tanımaq və anlamaq","Yalnız başqalarının duyğularını anlamaq"],a:3},
+{q:"Emosional beyin hansı hissəni əhatə edir?",o:["Neokorteks","Talamus","Amigdala","Limbik sistem","Prefrontal lob"],a:3},
+{q:"RIASEC modelinə görə yaradıcı insan tipinə aid deyil.",o:["müğənni","Rəssam","rəqqas","aktyor","bioloq"],a:4},
+{q:"RIASEC modelinə görə araşdırmaçı insan tipinə aid deyil.",o:["Bioloq","Sosioloq","İqtisadçı","Müğənni","Alim"],a:3},
+{q:"Aşağıdakılardan hansı vizyon bəyanatıdır?",o:["SOCAR — qabaqcıl enerji şirkəti olmaq","IKEA — bir çox insan üçün daha yaxşı həyat","Tələbə Krediti Fondu — əlçatan təhsilə nail olmaq","UNEC — 100 yaşında ən yaxşı 500 universitetdən biri olmaq","hər biri"],a:4},
+{q:"Siz yeni layihə rəhbərisiniz, öz bacarıqlarınızı çox yüksək qiymətləndirirsiniz. Hansı fenomenə məruz qalmış ola bilərsiniz?",o:["İşçilərin az təcrübəsi","Saxlama mərhələsi","Məqsədlərin təyin olunması","Dunning-Kruger effekti","Saxtakar sindromu"],a:3},
+{q:"Dunning-Kruger effekti nəyi izah edir?",o:["Aşağı səviyyəli işçilərin öz bacarıqlarını çox yüksək qiymətləndirməməsi","Yüksək səviyyəli işçilərin öz bacarıqlarını reallığa uyğun qiymətləndirməsi","Yüksək ixtisaslı insanların öz bacarıqlarını həddən artıq dəyərləndirməsi","Aşağı səviyyəli işçilərin öz bacarıqlarını az qiymətləndirməsi","Aşağı ixtisaslı insanların öz bacarıqlarını həddindən artıq şişirtməsi və səhvlərini dərk edə bilməməsi"],a:4},
+{q:"60 yaşında bir menecersiniz və işçilərinizə öz təcrübənizi ötürürsünüz. Bu proses hansı mərhələyə uyğun gəlir?",o:["Saxlama mərhələsi","Təşəkkül mərhələsi","İrəliləyiş mərhələsi","Tamamlama mərhələsi","Keçid mərhələsi"],a:3},
+{q:"35 yaşında bir işçi karyera irəliləyişinə diqqət yetirir. Hansı göstəricilər irəliləməyi təmin edə bilər?",o:["Karyera planlaması etməmək","Yalnız əvvəlki iş təcrübələri","Mövcud vəzifədə qalmaq","Yeni vərdişlər və peşəkar təcrübələr qazanmaq","Digər sahələrə keçid etməmək"],a:3},
+{q:"İşgüzar karyeranın planlaşdırılması nədən ibarətdir?",o:["İşçi sadəcə öz qısa müddətli məqsədlərini nəzərə alır","Qısamüddətli hədəflərini müəyyən edir","İşçi həm qısa, həm də uzunmüddətli məqsədlərini bilir və işdə irəliləməsi üçün göstəricilər müəyyən edir","İşçi gələcəyini planlamır","Yalnız uzunmüddətli məqsədlər üzərində düşünür"],a:2},
+{q:"Emosional zəkanın əsas funksiyalarından biri hansıdır?",o:["Sadəcə sosial münasibətləri tənzimləmək","İnsanın tək başına işləməsini təşviq etmək","Duyğuları tamamilə unutmaq","İnsanı fəaliyyətə hazırlamaq","Yalnız məntiqi qərar qəbul etmək"],a:3},
+{q:"Emosiya nədir?",o:["İnsanın öyrənmə qabiliyyətidir","İnsanların düşüncə prosesidir","Sosial münasibətlərin tənzimlənməsi üçün istifadə olunan bir vasitədir","Daxili və xarici mühitdən gələn qıcıqların ağrı və ya həzz təəssüratı yaratmasıdır","Yalnız müsbət hisslərin toplusudur"],a:3},
+{q:"Aşağıdakılardan hansı işçilər üçün əsas bazar dəyəri komponentidir?",o:["Coğrafi yer","Sosial media","Ailə əlaqələri","Dostluq əlaqələri","Brend təqdimatı"],a:4},
+{q:"Ənənəvi bir iş axtarışı prosesi olaraq nə qədər vaxt apara bilər?",o:["1-2 ay","3-6 ay","Bir ildən çox","10-15 gün","6-12 ay"],a:1},
+{q:"Aşağıdakılardan hansı iş axtaranlar üçün vacib olan dörd xüsusiyyətdən biri DEYİL?",o:["Məqsədinizi bilmək","Hədəfini bilmək","Bacarıqlı olmaq","Əvvəlki iş təcrübəsinin olması","Səbrli olmaq"],a:3},
+{q:"Düşüncə tərzinin iki əsas növü hansılardır?",o:["Analitik və yaradıcı düşüncə","Yanlış və doğru düşüncə","Müsbət və mənfi düşüncə","Strateji və taktiki düşüncə","Reaktiv və proaktiv düşüncə"],a:4},
+{q:"Müsahibəyə nə gətirməlisiniz?",o:["Yalnız tərcümeyi-hal","Yalnız şəxsi uçot vərəqi","Yalnız CV-niz","Heç bir şey","CV və müvafiq sənədlərin əlavə surətləri"],a:4},
+{q:"Qrup müsahibəsi zamanı ən yaxşı yanaşma hansıdır?",o:["Tam səssiz qalın","Digər namizədləri tənqid edin","Tez-tez başqalarının söhbətinə müdaxilə edin","Başqalarına hörmət edərək iştirak edin","Sizə söz verilməsini gözləmədən müzakirəyə qatılın"],a:3},
+{q:"Stress müsahibəsinin əsas məqsədi nədir?",o:["Təhsil biliklərini yoxlamaq üçün","Dil biliklərini yoxlamaq üçün","Texniki bilikləri qiymətləndirmək","Stressə dözümlülük və uyğunlaşma qabiliyyətini qiymətləndirmək","Ünsiyyət bacarığını yoxlamaq"],a:3},
+{q:"Strukturlaşdırılmış müsahibənin əsas məqsədi nədir?",o:["Yalnız psixoloji hazırlığını yoxlamaq","CV detallarını yoxlamaq və peşəkar bacarıqları qiymətləndirmək","Yalnız texniki bacarıqları yoxlamaq üçün","Namizədlə təsadüfi söhbət yaratmaq","Əmək haqqı gözləntilərini müzakirə etmək"],a:1},
+{q:"Müsahibə sualını başa düşmürsənsə, nə etməli?",o:["Sualı eşitməmiş kimi davran","Cavabı təxmin et","Suala cavab verməkdən yayın","Sualı dəyişməsini de","Aydınlaşdırma xahiş edin"],a:4},
+{q:"Davranış müsahibələrində STAR modeli nə üçün istifadə olunur?",o:["Texniki bacarıqların qiymətləndirilməsi","Yazı bacarıqlarının yoxlanılması","Dil biliyinin yoxlanılması","Vəziyyətin, Tapşırıqın, Fəaliyyətin və Nəticənin təhlili","Keçmiş nailiyyətlərin qiymətləndirilməsi"],a:3},
+{q:"İş müsahibəsinə nə qədər tez gəlmək lazımdır?",o:["Vaxtında","5-10 dəqiqə gecikmək olar","30-45 dəqiqə əvvəl","10-15 dəqiqə əvvəl","1 saat əvvəl"],a:3},
+{q:"Müsahibə üçün əsas rəng kimi hansı rəng tövsiyə olunur?",o:["Sarı","Qırmızı","Narıncı","Boz","Yaşıl"],a:3},
+{q:"Panel müsahibəsi zamanı tövsiyə olunan yanaşma hansıdır?",o:["Yalnız ən yaşlı müsahibəçiyə diqqət yetirin","Qarşıdakının söhbətinə tez-tez müdaxilə edə bilərsiniz","Bütün məqamları əhatə etmək üçün tez danışın","Söhbət zamanı qeydlər aparın","Panel üzvləri ilə göz təmasından çəkinin"],a:3},
+{q:"Bunlardan hansı müsahibə zamanı müsbət bədən dili siqnalı DEYİL?",o:["Diqqətlə dinləmək","Müzakirə zamanı qeydlər etmək","Oturarkən bir az irəli əyilmək","Kresloda irəli-geri yellənmək","Müvafiq göz təmasını saxlamaq"],a:3},
+{q:"Bir sosial işçi: \"Mənim işim yalnız insanlara yardım etmək deyil, həm də cəmiyyətin daha yaxşı bir yer olmasına töhfə verməkdir.\" Bu, Dilts piramidasının hansı səviyyəsinə aiddir?",o:["Kimlik","Missiya","Ətraf mühit","Davranış","İnanclar və dəyərlər"],a:1},
+{q:"Aysel yaradıcı yazılar yazır, yeni ideyalar tapmaqdan zövq alır və rənglərlə işləməyi sevir. Hansı şəxsiyyət tipinə və peşəyə uyğun gəlir?",o:["Konvensional; mühasib","Təşəbbüskar; vəkil","Realist; mühəndis","Bədii; moda dizayneri","Araşdırıcı; alim"],a:3},
+{q:"Bir mühəndis: \"Mən təkcə texniki məsələləri həll edən biri deyiləm, həm də komanda lideriyəm.\" Bu, Dilts piramidasının hansı səviyyəsinə aiddir?",o:["Missiya","Qabiliyyətlər","Kimlik","Ətraf mühit","Davranış"],a:2},
+{q:"Elvin iş mühitində tez-tez özünü rəhbər kimi aparır, problemləri həll etməkdə bacarıqlıdır. Ona uyğun şəxsiyyət növü və peşə seçimi hansıdır?",o:["Konvensional; mühasib","Təşəbbüskar; baş icraçı","Realist; mühəndis","Araşdırıcı; psixoloq","Bədii; rəssam"],a:1},
+{q:"Bir təşkilatın CEO-su: \"Bizim məqsədimiz yalnız bazarda lider olmaq deyil, həm də cəmiyyətə müsbət təsir etməkdir.\" Bu hansı anlayışı ifadə edir?",o:["Taktiki addım","Strategiya","Vizyon","Qısa müddətli fəaliyyət planı","Missiya"],a:4},
+{q:"Bir müəllim deyir: \"Bu inancım mənim həyatımın bütün sahələrində mənə rəhbərlik edir.\" Bu hansı səviyyəyə aiddir?",o:["Ətraf mühit","Kimlik","Davranış","Qabiliyyət","İnanclar və dəyərlər"],a:4},
+{q:"Sevil şəxsi ünsiyyətdən zövq alır, başqalarına kömək etməyi sevir. Onun üçün ən uyğun peşə seçimi hansıdır?",o:["Vəkil","Mühasib","Pilot","Kimyaçı","Sosial işçi"],a:4},
+{q:"Bir işçi müdirindən tapşırıqların gecikdirilməsi ilə bağlı şikayət alır. Vaxtını necə planladığını və hansı bacarıqları istifadə etdiyini təhlil edir. Bu yanaşma hansı səviyyəyə aiddir?",o:["İnanclar və dəyərlər","Davranış","Ətraf mühit","Qabiliyyətlər","Kimlik"],a:3},
+{q:"Bir layihə meneceri vizyonunda \"Beynəlxalq səviyyədə tanınan layihələrdə liderlik etmək\" qeyd edir. Aşağıdakı addımlardan hansı daha effektiv olar?",o:["Yeni liderlik təlimlərinə qatılmaq","Mövcud iş mühitini təhlil etmək","Uzunmüddətli məqsədlərə uyğun kiçik hədəflər təyin etmək","Komandasının bacarıqlarını inkişaf etdirmək","Layihə ilə bağlı mövcud problemləri araşdırmaq"],a:2},
+{q:"Banu \"Maliyyə analitikası sahəsində beynəlxalq səviyyədə tanınmaq istəyirəm\" yazır. Vizyonunda hansı əlavə ona daha konkret yol xəritəsi çəkməyə kömək edər?",o:["Şəxsi dəyərlərin təsvir olunması","Qısa müddətli maliyyə hədəflərinin müəyyən edilməsi","Səriştələrinin və bacarıqlarının təhlil edilməsi","Bu sahədə liderlərin təcrübəsini öyrənmək","Tələbəlik dövründəki nailiyyətlərinin qeyd edilməsi"],a:2},
+{q:"Bir karyera məsləhətçisi gənc mütəxəssislərə vizyon və missiya yazmağı öyrədir. Vizyon və missiya arasında fərq düzgün ifadə olunan variantı seçin.",o:["Missiya emosional motivasiya yaradır, vizyon praktiki nailiyyətlər üzərindədir.","Vizyon qısamüddətli məqsədləri, missiya şəxsi dəyərləri əhatə edir.","Missiya şəxsi xüsusiyyətlərə, vizyon fəaliyyət istiqamətlərinə fokuslanır.","Vizyon gələcək üçün ümumi istiqamət müəyyən edir, missiya isə konkret fəaliyyət planıdır.","Vizyon şəxsi maraqlara, missiya sosial məsuliyyətə əsaslanır."],a:3},
+{q:"Xədicə vizyon bəyanatına \"Texnologiya sahəsində innovativ həllər təklif edən lider olmaq\" yazır. Bunu rezumeyə necə inteqrasiya etməlidir?",o:["Şəxsi məlumatlar bölməsinə qısa qeyd əlavə edə bilər","Təhsil bölməsində akademik nailiyyətləri ilə əlaqələndirə bilər","İş təcrübələri bölməsinə yazaraq aydınlaşdıra bilər","Hədəflər bölməsinə əlavə edərək potensial işəgötürənə göstərə bilər","Peşəkar bacarıqlar siyahısında bir sətir əlavə edə bilər"],a:3},
+{q:"Əsma öz karyera vizyonunu hazırlayır. Bu vizyonun hansı elementi çatışmır?",o:["Qısa müddətli fəaliyyət planı","Karyera hədəfinin dəqiq təsviri","Səriştə və bacarıqların təhlili","Missiya bəyanatının əlavə edilməsi","Şəxsi dəyərlərin müəyyən edilməsi"],a:1},
+{q:"Tamara Kaizen texnikası əsasında karyera planı hazırlamaq istəyir. Onun ilk addımı nə olmalıdır?",o:["Komanda üzvlərinin tövsiyələrini tamamilə nəzərə almamaq","Uzunmüddətli planlardan imtina edərək yalnız ani nailiyyətlərə fokuslanmaq","Problemin mövcudluğunu qəbul etmək və həlli üçün kiçik addımlar planlamaq","Yalnız yüksək xərclər tələb edən həll yollarına yönəlmək","Hədəflərinə dərhal çatmağa çalışmaq"],a:2},
+{q:"Aytən özünü dərk etməyə çalışır. Hansı yanaşmanı tətbiq edərək daha effektiv nəticələr əldə edə bilər?",o:["Gələcək planlarına fokuslanmadan keçmiş uğursuzluqlarını təhlil etmək","Özünü yalnız sosial rolu ilə məhdudlaşdırmaq","Yalnız hazırkı vəziyyətini nəzərə almaq","Özünün \"Mən-ideal\" tərəfini nəzərə almamaq","Özünü tənqid etmədən və tərifləmədən, faktlara əsaslanmaq"],a:4},
+{q:"Elşən \"Kaizen fəlsəfəsi\"ni şəxsi inkişafında tətbiq etmək istəyir. Hansı yanaşma məqsədinə uyğundur?",o:["Komanda üzvlərinin fikirlərini nəzərə almamaq","Yalnız iqtisadi mənfəəti əsas meyar kimi götürmək","Problemləri həll etmədən yalnız böyük nailiyyətlərə fokuslanmaq","Fəaliyyətdə yalnız böyük xərclər tələb edən planlara üstünlük vermək","Davamlı inkişaf üçün kiçik addımlar atmaq"],a:4},
+{q:"Lalə karyera planlamasına başlamadan öncə öz məqsədlərini və mövcud vəziyyətini təhlil etmək istəyir. Hansı addım bu prosesə düzgün başlanğıc sayılır?",o:["Maliyyə resurslarını dərhal sərf etmək","Təhsilini artırmadan dərhal fəaliyyət planı hazırlamaq","Qısamüddətli hədəfləri nəzərə almamaq","Öz potensialını SWOT analizi vasitəsilə qiymətləndirmək","Əmək bazarını araşdırmadan fəaliyyətə başlamaq"],a:3},
+{q:"Jalə \"Dəyərlər və İnanc\" səviyyəsində Robert Dilts modeli üzrə problemlər yaşayır. İlk addım nə olmalıdır?",o:["Davranış səviyyəsində dərhal dəyişikliklər etmək","Kimlik səviyyəsinə keçmədən problemi həll etməyə çalışmaq","Dəyərlərin şəxsi həyatı ilə əlaqəsi olmadığını qəbul etmək","Öz inanclarını və həyat dəyərlərini təhlil etmək","Ətraf mühit faktorlarını tamamilə gözardı etmək"],a:3},
+{q:"Süleyman maraqlarına uyğun sahəni seçmək istəyir, lakin maraqlarını dəqiq müəyyən edə bilmir. Ona hansı sual kömək edə bilər?",o:["Hansı qərarlar sizin üçün əhəmiyyətsizdir?","Həyatda əsas məqsədiniz nədir?","Başqaları sizi necə qiymətləndirir?","Hansı sahələrdə uğur əldə etməmisiniz?","Hansı işlər sizdə həyəcana səbəb olur və xoşbəxt edir?"],a:4},
+{q:"Xəyyam Robert Dilts modelinə əsaslanaraq davranış səviyyəsində problemlər yaşayır. Hansı strategiya ona kömək edər?",o:["Yalnız inanclar səviyyəsinə diqqət yetirmək","Ətraf mühitin problemlərlə heç bir əlaqəsi olmadığını düşünmək","Bacarıq səviyyəsinə fokuslanmadan problemə həll axtarmaq","Mövcud davranışı dəyişmədən davam etmək","Ətraf mühiti dəyişərək davranışına təsir etmək"],a:4},
+{q:"Sona RIASEC modelinə görə bədii şəxsiyyət tipinə malikdir. Hədəfinə uyğun peşə seçmək üçün hansı sahə daha uyğun olar?",o:["Moda dizayneri","Mühasib","Mühəndis","Tibb bacısı","Psixoloq"],a:0},
+{q:"Cavid əmək bazarında öz dəyərini yüksəltmək istəyir. Hansı yollardan istifadəsi daha məqsədəuyğun olar?",o:["İşəgötürənlərin tələblərini tamamilə nəzərə almamaq","Mövcud dəyəri ilə kifayətlənmək","Heç bir fəaliyyətə qatılmadan iş axtarmaq","Könüllülük fəaliyyətləri və təcrübə proqramlarında iştirak etmək","Bacarıqlarını artırmadan yalnız təhsil səviyyəsinə fokuslanmaq"],a:3},
+{q:"Əzizə iş imkanlarının artdığı bir sahəyə yönəlmək istəyir. Bu sahəni necə araşdıra bilər?",o:["Sadəcə tanışlarının tövsiyələrinə əsaslanmaq","Sahə ilə bağlı heç bir araşdırma etmədən qərar vermək","Araşdırma aparmadan hər hansı bir sahəni seçmək","İş imkanlarını nəzərə almadan başqa sahəyə keçmək","İqtisadi trendləri və sahənin inkişaf perspektivlərini araşdırmaq"],a:4},
+{q:"Bir şirkət soft skills-i hard skills-dən üstün tutur. İş axtaran şəxs bu tələblərə necə cavab verə bilər?",o:["Soft skills tələb etməyən işlərə müraciət etmək","Yalnız texniki bacarıqlara fokuslanmaq","Soft skills-i gözardı edib yalnız texniki bilikləri artırmaq","Şirkətin bu tələblərini nəzərə almamaq","Peşəkar kommunikasiya və komanda ilə işləmə bacarıqlarını inkişaf etdirmək"],a:4},
+{q:"Bir namizəd yalnız CV göndərməklə kifayətlənir və nəticə ala bilmir. Hansı məsləhət uyğundur?",o:["İş elanlarını izləmədən təsadüfi müraciətlər etmək","Müraciət etdiyi şirkətlərlə əlaqəni kəsmək","Yalnız tanış vasitəsilə iş tapmağa çalışmaq","Mövcud üsulları dəyişmədən tətbiq etmək","Bir neçə iş axtarışı alətindən paralel istifadə etmək"],a:4},
+{q:"Nihad uzun müddət iş tapmaqda çətinlik çəkir və motivasiyasını itirir. Ona hansı xüsusiyyətlər kömək edə bilər?",o:["Yalnız qısa müddətli işlərə müraciət etmək","İş axtarışına bircə üsulla davam etmək","Mövcud vəziyyətə uyğunlaşmadan gözləmək","Aktiv olmaq, səbirli davranmaq və yenilikçi yanaşma tətbiq etmək","İş axtarışını müvəqqəti dayandırmaq"],a:3},
+{q:"Əli əmək bazarının əsas iştirakçılarını və onların funksiyalarını bilmədiyinə görə düzgün qərarlar verə bilmir. Hansı yanaşma daha uyğun olar?",o:["Əmək bazarının tələblərini tamamilə nəzərə almamaq","Sadəcə işəgötürənlərə fokuslanaraq iş axtarmaq","Təhsil sisteminin fəaliyyətini araşdırmadan bazara daxil olmaq","Əmək bazarının iştirakçılarını və onların məqsədlərini öyrənmək","Şəxsi maraqlarını nəzərə almadan işə müraciət etmək"],a:3},
+{q:"Leyla karyerasında mentor seçmək istəyir, lakin doğru seçim olub-olmadığını müəyyən edə bilmir. Hansı yanaşma kömək edər?",o:["Mentorun karyerasını nəzərə almadan dərhal qəbul etmək","Mentor seçimində yalnız onun sosial nüfuzuna fokuslanmaq","Mentor seçimini başqa birinə həvalə etmək","Mentorun sahədə təcrübəsinə və sizin ehtiyaclarınıza uyğunluğunu analiz etmək","Mentor seçmədən öz karyerasını davam etdirmək"],a:3},
+{q:"Nicat həyat balansı çarxı üzrə bəzi sahələrdə nəticələrin çox aşağı olduğunu müəyyən edir. Həyat balansını bərpa etmək üçün hansı addım daha təsirli olar?",o:["Həyat çarxında bütün sahələrə eyni resurs ayırmaq","Balı yüksək olan sahələr üzərində işləməyə davam etmək","Həyat balansını yenidən təyin etməmək","Daha aşağı nəticə göstərən sahələrə fokuslanmaq","Həyat çarxını tamamilə ləğv etmək"],a:3},
+{q:"Ayan uzunmüddətli məqsəd təyin edir, lakin kiçik addımları təyin etməyib. Bu çatışmazlığı necə aradan qaldıra olar?",o:["Məqsədə çatmaq üçün təkcə motivasiyaya güvənmək","Uzunmüddətli məqsədləri təxirə salmaq","Məqsədləri dəyişdirmədən davam etmək","Məqsədləri daha kiçik və idarə edilə bilən tapşırıqlara bölmək","Məqsəd təyin etmədən fəaliyyətə başlamaq"],a:3},
+{q:"Elvin karyera hədəflərinə çatmaq üçün plan hazırlayır, lakin bu plan hesabatlı deyil. Bu vəziyyətdə hansı addımı atması daha məqsədəuyğundur?",o:["Hesabatlılığı tamamilə gözardı etmək","Hesabatlılığı vacib hesab etmədən davam etmək","İrəliləyiş üçün nəticələri mütəmadi ölçmək və qiymətləndirmək","Planın tətbiqini başqalarına həvalə etmək","Yalnız son nəticəyə fokuslanmaq"],a:2},
+{q:"Aysel özünə reallıqdan kənar hədəflər seçdiyi üçün motivasiyasını itirir. Məqsədlərini daha realistik etmək üçün hansı addım uyğun olar?",o:["Mövcud resurslara əsaslanan hədəflər müəyyənləşdirmək","Motivasiya problemlərini gözardı edərək işə davam etmək","Mövcud vəziyyəti nəzərə almadan böyük hədəflərə fokuslanmaq","Hədəfləri daha abstrakt şəkildə saxlamaq","Planı və hədəfləri bir anda ləğv etmək"],a:0},
+{q:"Bir tələbə şəxsi şəbəkəsini genişləndirmək istəyir, lakin çəkinir. Ona hansı məsləhəti vermək olar?",o:["Mövcud əlaqələri istifadə etmədən prosesə davam etmək","Şəbəkələşməni tamamilə rədd etmək","Şəbəkəni genişləndirmədən iş elanlarına fokuslanmaq","Kiçik tədbirlərdə iştirak edərək özünü rahat ifadə etməyi öyrənmək","Tanımadığı insanlarla ünsiyyətdən qaçmaq"],a:3},
+{q:"Bir şəxs karyera məqsədi təyin edir, lakin resursları düzgün analiz etməyib. Bu çatışmazlığı aradan qaldırmaq üçün hansı addım uyğundur?",o:["Yalnız mövcud resurslarla kifayətlənmək","Resursları nəzərə almadan işə başlamaq","Məqsədləri təxirə salaraq resurslar barədə düşünməmək","Lazımi resursların siyahısını hazırlamaq və uyğun vasitələri müəyyənləşdirmək","Resursların çatışmazlığını qəbul edib fəaliyyətə başlamamaq"],a:3},
+{q:"Bir tələbə SMART prinsipinə əsaslanaraq məqsədini təyin etmək istəyir. Lakin məqsədi qeyri-müəyyəndir. Daha təsirli olması üçün nə edilməlidir?",o:["Məqsədi daha abstrakt saxlamaq","Daha çox məqsəd təyin etməyə çalışmaq","Mövcud məqsədini olduğu kimi saxlamaq","Məqsədini uzunmüddətli olaraq təyin etməkdən çəkinmək","Konkretlik və ölçülə bilən hədəflər əlavə etmək"],a:4},
+{q:"Bir tələbə iş müraciətindən əvvəl karyera məqsədlərini təyin edir. Bu prosesdə hansı sualı özünə verməlidir?",o:["İş tapmaq üçün nə qədər vaxtım var?","Hansı vakansiya ən asandır?","Bu iş mənim hansı uzunmüddətli məqsədlərimə uyğun gəlir?","Yalnız tanış vasitəsilə necə iş tapmaq olar?","Karyera planlarımı gələcəkdə təxirə sala bilərəmmi?"],a:2},
+{q:"Bir işçi fərdi karyera planlaması prosesinə başlayır. İlk addımda nə etməlidir?",o:["Mövcud bacarıqlarını və dəyərlərini analiz etmək","İşə düzəlmə agentlikləri ilə əməkdaşlıq qurmaq","Yalnız maraqlı olan işlərə müraciət etmək","Təhsilini artırmağa fokuslanmaq","Mühitə uyğunlaşma yollarını axtarmaq"],a:0},
+{q:"Nigar gələcək karyera məqsədlərini təyin etməkdə çətinlik çəkir. GROW modelindən istifadə edərək hansı sualı vermək məqsədəuyğun olar?",o:["Karyera planlarınız üçün kimdən dəstək ala bilərsiniz?","Uzunmüddətli karyera məqsədləriniz nələrdir?","Mövcud vəziyyətinizi necə dəyişə bilərsiniz?","Hazırda hansı problemlərlə qarşılaşırsınız?","Alternativ olaraq hansı sahəyə keçə bilərsiniz?"],a:1},
+{q:"Camal öz bacarıqlarının müraciət etdiyi vəzifələrə uyğun olmadığını düşünür. Hansı addım ona daha çox fayda verər?",o:["Şirkətlərin sosial şəbəkələrdəki elanlarını izləmək","Mövcud bacarıqları ilə iş axtarışını davam etdirmək","İş axtarışını bir müddət dayandırmaq","Öz bacarıq və biliklərini inkişaf etdirmək üçün fəaliyyət planı hazırlamaq","Daha az məsuliyyətli işlərə müraciət etmək"],a:3},
+{q:"Aydan komfort zonasından çıxmaqda çətinlik çəkir, lakin karyerasında ciddi dəyişikliklər etmək istəyir. Hansı yanaşma daha uyğun olar?",o:["Yalnız texniki bilikləri artıraraq vəziyyəti dəyişdirməyə çalışmaq","Komfort zonasını qoruyub yeni bacarıqlardan imtina etmək","Mövcud bacarıqları ilə kifayətlənib yeni sahələrdən çəkinmək","Bütün komfort zonasından birdəfəlik çıxaraq yeni sahələrə keçid etmək","Komfort zonasını tədricən genişləndirərək yeni təcrübələr əldə etmək"],a:4},
+{q:"Nərmin sosial əlaqələrdə çəkinən biridir, lakin şəbəkələşməyə başlamaq istəyir. Hansı strategiyanı tövsiyə edərdiniz?",o:["Şəbəkələşməni tamamilə rədd edib yalnız təlimlərə fokuslanmaq","Şəbəkələşməni yalnız iş elanlarına müraciətlə məhdudlaşdırmaq","Sosial şəbəkələrdə şəxsi brendini inkişaf etdirməkdən çəkinmək","Böyük tədbirlərdə iştiraka məcbur edərək özünü sınamağa məcbur etmək","Daha kiçik sosial tədbirlərdə iştirak edərək ünsiyyət bacarıqlarını inkişaf etdirmək"],a:4},
+{q:"Rəşid mentor seçmək istəyir, lakin potensial mentorunun uyğun olub-olmadığına qərar verə bilmir. Hansı addımı atması daha uyğundur?",o:["Mentora birbaşa müraciət edərək dəstək istəyini bildirmək","Mentor seçimini yalnız mentorun statusuna əsaslanaraq etmək","Mentorun sosial statusuna fokuslanaraq qərar vermək","Öz hədəflərini müəyyənləşdirərək ehtiyaclarını analiz etmək","Mentorun işlədiyi təşkilat haqqında məlumat toplamaq"],a:3},
+{q:"Bir işçi liderlik bacarıqlarının zəif olduğunu qəbul edir. Bu çatışmazlığı aradan qaldırmaq üçün hansı addım daha təsirli ola bilər?",o:["Yalnız yeni vəzifələr üçün müraciətlər etmək","Yalnız texniki bilikləri artırmağa fokuslanmaq","Öz rəhbərindən birbaşa tənqid almağı xahiş etmək","Rəhbərlərinin davranışlarını müşahidə edərək öyrənmək","Bacarıqlarını təkmilləşdirmək üçün yalnız öz üzərində işləmək"],a:3},
+{q:"Bir gənc iş həyatında mənfi düşüncələrə meyilli olduğunu müşahidə edirsiniz. Hansı strategiyanı tövsiyə etmək daha uyğun olar?",o:["Yalnız mənfi düşüncələrdən uzaqlaşmaq üçün meditasiya etmək","Televiziya izləməyi artırmaqla yanaşı yeni bir hobbi tapmaq","Sosial mühitdən uzaqlaşıb yalnız özünü inkişaf etdirməyə fokuslanmaq","Kitab oxumağı vərdiş halına gətirmək və müsbət düşüncələri təşviq etmək","Hər həftə bir pis vərdişi tərk etmək barədə vəd vermək"],a:3},
+{q:"Bir iş axtaran namizəd öz bacarıqlarının əmək bazarına uyğun olmadığını düşünür. Hansı strategiya tövsiyə olunmalıdır?",o:["Şəbəkələşmə ilə məşğul olmaq və dostlarının dəstəyinə güvənmək","İş axtarışını tamamilə dayandırmaq","İş axtarışı ilə bağlı rəqabət aparmaqdan çəkinmək","Bacarıqlarını inkişaf etdirmək üçün təlim və kurslarda iştirak etmək","Aşağı tələblərə malik işlərə müraciət etmək"],a:3},
+{q:"Bir şəxs iş axtarışında reaktiv düşüncə tərzinə malikdir. Hansı addımları tövsiyə etmək olar?",o:["Özünü proaktiv düşüncə tərzinə uyğunlaşdırmaq üçün öz uğursuzluqlarını analiz etmək","Problemi həll etmədən iş axtarışını dayandırmaq","Digər ölkələrdə iş axtarışına başlamaq","Təhsilini genişləndirmək üçün yeni kurslara yazılmaq","İşə qəbul prosesini daha asan keçmək üçün yaxınlarına etibar etmək"],a:0},
+{q:"Bir iş axtaran bazarda öz dəyərini aşağı qiymətləndirir. Bazar dəyərini doğru qiymətləndirməsi üçün hansı yanaşmanı tövsiyə edərsiniz?",o:["Şirkətlərin ona təklif etdikləri maaşlarla razılaşmasını tövsiyə etmək","Daha yüksək maaş təklif edən vakansiyalarla maraqlanmasını tövsiyə etmək","Sosial şəbəkələrdə maaş gözləntisini açıq şəkildə qeyd etmək","Könüllülük və təcrübə proqramlarında iştirak etməklə öz bazar dəyərini artırmaq","Yalnız rekrutinqlərdən alınan təkliflərə fokuslanmaq"],a:3},
+{q:"Bir namizəd proaktiv düşüncəyə sahib olduğunu iddia edir, lakin konkret addımlar atmır. Hansı məsləhəti vermək daha doğru olar?",o:["Onu passiv düşüncə tərzinə uyğun işlərə yönləndirmək","İş axtarışını yalnız onlayn platformalarla məhdudlaşdırmaq","CV-sini bütün vakansiyalara göndərməsini məsləhət görmək","Sosial şəbəkələrdə şəbəkələşmə strategiyası qurmasını tövsiyə etmək","Yalnız rekrutinqlərlə əməkdaşlığı davam etdirmək"],a:3},
+{q:"Bir iş axtaran iş elanlarına müraciət etməsinə baxmayaraq heç bir cavab ala bilmir. Problemi həll etmək üçün hansı addımı atmalısınız?",o:["Namizədin CV-sini və təqdimatını yenidən nəzərdən keçirmək","Daha çox vakansiyaya müraciət etməyi məsləhət görmək","Namizədə iş axtarmağı dayandırmağı tövsiyə etmək","İşə qəbul mütəxəssisləri ilə əlaqə yaratmasını məsləhət görmək","Onu könüllülük proqramlarına yönləndirmək"],a:0},
+{q:"Bir namizəd öz bacarıqlarını qeyri-kafi hesab etdiyinə görə müraciətlərdən çəkinir. Hansı tövsiyəni verməlisiniz?",o:["Sosial şəbəkələrdə iş axtarışı ilə bağlı elan verməsini tövsiyə etmək","Bacarıqlarının kifayət qədər olmadığını qəbul edib fərqli sahələrdə iş axtarmağı məsləhət görmək","Hazırda sahib olduğu bacarıqlarla istənilən işə müraciət etməsi üçün onu inandırmaq","Bacarıqlarını inkişaf etdirmək üçün təhsil almaq və eyni zamanda müraciətlər etməyə davam etmək","İş axtarışını dayandırıb şəxsi iş qurmağı tövsiyə etmək"],a:3},
+{q:"Bir şirkət təcrübəsi olmayan namizədləri qəbul etmək istəyir, şəxsiyyət xüsusiyyətlərini və ünsiyyət bacarıqlarını qiymətləndirmək niyyətindədir. Hansı müsahibə növü bu vəziyyətə ən yaxşı uyğundur?",o:["İnformasiya məqsədli müsahibə","Strukturlaşdırılmış müsahibə","Stress müsahibəsi","Davranışa əsaslanmış müsahibə","Qrup müsahibəsi"],a:4},
+{q:"Bir şirkət peşəkar səriştələri yoxlamaq üçün bir neçə mütəxəssis cəlb etmək istəyir. Hansı müsahibə növü bu məqsədə uyğun gəlir?",o:["Strukturlaşdırılmış müsahibə","Qrup müsahibəsi","Davranışa əsaslanmış müsahibə","Panel müsahibəsi","Heç biri doğru deyil"],a:3},
+{q:"Bir namizədin keçmiş iş təcrübələrində ziddiyyətli məlumatlar mövcuddur. Hansı müsahibə növü daha məqsədəuyğundur?",o:["İnformasiya məqsədli müsahibə","Panel müsahibəsi","Strukturlaşdırılmamış müsahibə","Stress müsahibəsi","Qrup müsahibəsi"],a:3},
+{q:"Bir namizəd texniki biliklərə malikdir, lakin keçmiş işində davranış problemləri olub. Şirkət, bu namizədin gələcək davranışını öyrənmək üçün hansı müsahibə üsulunu seçməlidir?",o:["İnformasiya məqsədli müsahibə","Stress müsahibəsi","Panel müsahibə","Davranışa əsaslanmış müsahibə","Qrup müsahibəsi"],a:3},
+{q:"Bir şirkət stressə davamlılıq, ünsiyyət bacarıqları və komanda ilə iş qabiliyyətini yoxlamaq istəyir. Hansı müsahibə növü tətbiq edilməlidir?",o:["Davranışa əsaslanmış müsahibə","Panel müsahibə","Strukturlaşdırılmış müsahibə","Qrup müsahibəsi","Stress müsahibəsi"],a:3},
+{q:"Müsahibə əsnasında bir neçə çətin sualla qarşılaşırsınız. Hansı strategiya daha məqsədəuyğundur?",o:["Sualı tam cavablandıra bilmədiyinizi etiraf etmək","Cavab vermək əvəzinə digər mövzulara fokuslanmaq","Fikirləşmək üçün vaxt istəmək və cavabınızda real misallar göstərmək","Cavab verməmək üçün mövzunu dəyişmək","Çətin suallardan qaçmaq"],a:2},
+{q:"Müsahibədə \"Niyə sizi seçməliyik?\" sualı verildikdə hansı cavab daha inandırıcıdır?",o:["Digər namizədlərdən daha çalışqan olduğum üçün","Bu işə çox ehtiyacım olduğu üçün","İstənilən işlə məşğul ola biləcəyim üçün","Yüksək təhsil aldığım üçün","Bu sahədə təcrübəm və bacarıqlarım şirkətinizin ehtiyaclarına uyğundur"],a:4},
+{q:"Siz HR mütəxəssisisiniz. Namizəd telefonla müsahibə təyin edərkən sizdən hansı məlumatları soruşmalıdır?",o:["HR şöbəsinin rəhbərinin tərcümeyi-halı","İş haqqında tam məlumat","Şirkətin digər vakansiyaları haqqında məlumat","Müsahibənin vaxtı, məkanı və əlaqə məlumatları","İşçinin əvvəlki vəzifə maaşını"],a:3},
+{q:"Müsahibədə özgüvənli davranış nümayiş etdirmək üçün hansı yanaşma daha doğrudur?",o:["Sual verməkdən çəkinmək","Müsahibəyə bir tərəfli seçim prosesi kimi yanaşmaq","Çətin suallardan qaçmağa çalışmaq","Öz güclü və zəif tərəfləriniz barədə səmimi məlumat vermək və qarşı tərəfi də qiymətləndirmək","Müdafiə mövqeyi tutaraq müsahibəni tez bitirmək"],a:3},
+{q:"Müsahibədə \"Niyə məhz bu şirkətdə işləmək istəyirsiniz?\" sualına ən uyğun cavab hansı ola bilər?",o:["İşə qəbul prosesinizin sadəliyinə görə","Bu sahədə başqa bir iş tapa bilmədiyim üçün","Şirkətinizin bazarda uğurlu mövqeyini bəyəndiyim və peşəkar inkişaf üçün imkanlar təklif etdiyiniz üçün","Məsuliyyətlərin az olması mənim üçün rahatdır","Yüksək maaş təklif etdiyiniz üçün"],a:2},
+{q:"E-mail vasitəsilə yalnız seçilmiş şəxslərin ünvanlarını göstərmək istəyirsiniz. Hansı bölmədən istifadə etməlisiniz?",o:["Reply All","Forward","Bcc","To","Cc"],a:2},
+{q:"Təşkilatda gizli məlumatların sızması problemi yaşanır. Gizliliyi təmin etmək üçün hansı addımı atmalısınız?",o:["Məlumat sızdıran işçiləri dərhal cəzalandırmaq","İşçilərə ciddi xəbərdarlıq etmək","Gizli məlumatlara giriş hüququnu hər kəsə açıq saxlamaq","Məlumat sızmasını müşahidə etmək və gözləmək","Gizlilik haqqında əlavə təlimatlar keçirmək"],a:4},
+{q:"Bir işçi təşkilatın dəyərlərini qəbul edə bilmir və komanda daxilində gərginliyə səbəb olur. Hansı strategiya tətbiq edilməlidir?",o:["İşçini təşkilatın dəyərləri ilə tanış etmək və uyğunlaşması üçün dəstək vermək","İşçiyə yeni tapşırıqlar vermək","İşçini başqa şöbəyə transfer etmək","Həmkarlarını işçi ilə mübahisələrdən çəkinməyə çağırmaq","İşçini dərhal işdən uzaqlaşdırmaq"],a:0},
+{q:"İşgüzar yazışmalarda \"To\", \"Cc\" və \"Bcc\" bölmələrindən necə istifadə edilməlidir?",o:["\"To\" birbaşa ünvanlanan şəxslər, \"Cc\" əlaqəli şəxslər, \"Bcc\" gizli qalmasını istədiyiniz şəxslər üçün","Bu bölmələrin istifadəsi iş mühitində əhəmiyyətli deyil","\"Bcc\" ümumiyyətlə istifadə edilmir","\"Cc\" yalnız rəhbərlər üçün istifadə olunur","\"To\" hər kəsin ünvanı üçün istifadə edilir"],a:0},
+{q:"Korporativ mədəniyyətin əsasını təşkil edən komponentlərdən biri hansıdır?",o:["Müştərilərin tələb və şikayətləri","Rəhbərlərin tənqidləri","Geyim tərzi qaydaları","Təşkilatın vizyon və missiyası","İşçilərin fərdi maraqları"],a:3},
+{q:"Normativ etik dəyərlər iş mühitində nə üçün vacibdir?",o:["İdarəçilərin avtoritar idarəetmə qabiliyyətini artırmaq üçün","Təşkilatın maddi gəlirlərini artırmaq üçün","İşçilərin yalnız fərdi inkişafını təmin etmək üçün","Ədalətli, dürüst və məsuliyyətli iş mühiti yaratmaq üçün","Müştəri bazasını genişləndirmək üçün"],a:3},
+{q:"Bir iş yoldaşınız stressli hallarda emosiyalarına nəzarət edə bilmir. Ona emosional zəkanın gücləndirilməsi üçün hansı təkliflər vermək daha doğru olar?",o:["Öz duyğularını dərk etmək və idarə etmə yollarını öyrənməsini təklif etmək","İşdən uzaqlaşdırılmasını tövsiyə etmək","Onu diqqətsiz davranışlarına görə tənqid etmək","Bütün variantlar doğrudur","Daha az məsuliyyətli işlərdə çalışmasını təmin etmək"],a:0},
+{q:"Bir işçi fövqəladə vəziyyətdə stressə qapılır. Beynin hansı hissəsi bu vəziyyətdə daha tez işə düşür?",o:["Neokorteks","Hipokampus","Prefrontal lob","Talamus","Limbik sistem"],a:4},
+{q:"İrəliləyiş mərhələsinin əsas xüsusiyyəti nədir?",o:["Təhsil dövrünün başlaması","İşdən ayrılma mərhələsi","İşçinin yeni vərdişlər və təcrübələr qazanması","İşçinin peşəkar müstəqilliyinin azalması","Yeni karyera başlanğıcı"],a:2},
+{q:"Siz 30 yaşında bir işçisiniz və karyera irəliləyişinə fokuslanmaq istəyirsiniz. Hansı mərhələdəsiniz?",o:["Tamamlama mərhələsi","Təşəkkül mərhələsi","İlkin mərhələ","İrəliləyiş mərhələsi","Başlanğıc mərhələsi"],a:3},
+{q:"Karyera quruculuğunda ilkin mərhələ hansı yaş dövrünü əhatə edir?",o:["30-45 yaş","25-30 yaş","25 yaşa qədər","45-60 yaş","15-65 yaş"],a:2},
+{q:"Bir şirkət daxilində karyera inkişafınızın bir müddət dayanmasına baxmayaraq yenidən irəliləmək istəyirsiniz. Hansı strategiyanı izləmək daha məqsədəuyğundur?",o:["Karyera planlamasından imtina etmək","Hard skills inkişaf etdirmək","Həmişə mövcud vəzifədə qalmaq","İrəliləməni tamamilə dayandırmaq","Yeni bacarıqlar əldə etmək və üfüqi inkişafı hədəfləmək"],a:4},
+{q:"Təşkilat daxili karyera hansı istiqamətlər üzrə reallaşdırılır?",o:["Yalnız üfüqi və şaquli","Şaquli, üfüqi və mərkəzə sövq edən","Şaquli və üfüqi","Kənara sövq edən","Yalnız şaquli və mərkəzə sövq edən"],a:1},
+{q:"İş yerində rəhbər vəzifəyə təyin olunmusunuz. Hansı bacarıqlar bu prosesi dəstəkləyər?",o:["Fiziki bacarıqlar","Hard skills","Texniki biliklər","Təqdimat bacarıqları","Soft skills"],a:4},
+{q:"Soft skills bacarıqları necə inkişaf etdirilə bilər?",o:["Kurslarda iştirak etmədən","Yalnız təhsil proqramları ilə","Müstəqil şəkildə və peşəkar mühitdə təcrübə yolu ilə","İş təcrübəsi əldə etməklə","Ancaq texniki təlimlər vasitəsilə"],a:2},
+{q:"Bir müəssisədə müxtəlif iş sahələrində vəzifə dəyişdirmək istəyirsiniz. Bu hansı karyera istiqamətinə uyğun gəlir?",o:["Şaquli karyera","Kənara sövq edən","Fərdi inkişaf karyerası","Üfüqi karyera","Mərkəzə sövq edən karyera"],a:3},
+{q:"Siz tabeçiliyinizdə olan işçilərlə effektiv ünsiyyət qurmaq və onları motivasiya etmək istəyirsiniz. Hansı növ bacarıqlar bu məqsədə xidmət edir?",o:["Peşəkar bacarıqlar","Hard skills","Texniki bacarıqlar","Soft skills","Dil bilikləri"],a:3},
+{q:"Mühəndissiniz və şirkətinizdə şaquli karyera irəliləyişi istəyirsiniz. Hansı addımlar atmaqla bu irəliləyişi təmin edə bilərsiniz?",o:["Texniki bacarıqları artırmaqla","Yalnız mükafat tələb etməklə","İşdən kənar fəaliyyətlərlə məşğul olmaqla","Daha yüksək vəzifələrə müraciət edərək","Həmişə mövcud vəzifənizdə qalmaqla"],a:3},
+{q:"Karyera irəliləməsi ilə bağlı \"mərkəzə sövq edən\" istiqamət nəyi ifadə edir?",o:["Fərdi layihələr həyata keçirmək","Başqa funksiya sahəsinə keçmək","Şirkət rəhbərliyinə yaxınlaşmaq və qeyri-formal əlaqələr yaratmaq","Şaquli yüksəlişin əksinə hərəkət etmək","Komanda ilə daha sıx əlaqələr qurmaq"],a:2},
+{q:"İş yerində birgə çalışdığınız komandada fərqli insanlarla necə uğurla işləmək olar?",o:["Yalnız texniki biliklərə əsaslanmaq","Texniki bacarıqları təkmilləşdirmək","Fərqli şəxslərlə ünsiyyət və uyğunlaşmaq bacarığını inkişaf etdirmək","Şəxsi maraqlara yönəlmək","Komanda üzvlərinin fikirləri ilə maraqlanmamaq"],a:2},
+{q:"Hard skills nədir?",o:["Təqdimat bacarıqları","Ünsiyyət bacarıqları","Dəstək verən sosial bacarıqlar","Motivasiya təlimləri","Texniki biliklər və bacarıqlar"],a:4},
+{q:"Peşə nədir?",o:["Müxtəlif maraq dairələri üzrə fəaliyyətlər","heç biri","Təsadüfi görülən işlər","İnsanların öz fiziki və mənəvi güclərini tətbiq etdiyi fəaliyyət","Gündəlik həyatdakı sosial görüşlər"],a:3},
+{q:"Bir şirkət rəhbəri işçilərinin komanda işini yaxşılaşdırmaq istəyir. Bir işçinin emosional olaraq komanda ilə uyğunlaşmadığını bildirən şikayətlər alır. Rəhbər hansı addımı atmalıdır?",o:["İşçini dərhal işdən çıxarmalıdır","İşçilər arasında rəqabəti artırmalıdır","Şikayətləri qulaqardına vurmalıdır","İşçilərə emosional zəka təlimləri təşkil etməlidir","İşçini başqa bir şöbəyə göndərməlidir"],a:3},
+{q:"Emosional zəkanın iş həyatında uğura təsiri nə qədərdir?",o:["1","0.80","0.20","0.40","0.60"],a:1},
+{q:"Amigdala beyində hansı rolu oynayır?",o:["Beynin dil funksiyalarını idarə edir","Rasional qərarların əsasını təşkil edir","Sadəcə xatirələri yadda saxlayır","Beyni qoruyucu reflekslərlə təmin edir","Emosional reaksiyaların yaranmasına cavabdehdir"],a:4},
+{q:"Daniel Golemanın fikrincə, emosional zəka nədir?",o:["Sadəcə liderlik bacarığını təkmilləşdirmək","Bioloji proseslərin idarə olunması","Yalnız duyğuları tanıma qabiliyyəti","Öz duyğularını və başqalarının duyğularını idarə etmək bacarığı","İnsanların fikirlərinə təsir göstərmək bacarığı"],a:3},
+{q:"Limbik sistem beyində hansı funksiyanı yerinə yetirir?",o:["Sadəcə xatirələri saxlayır","Məntiqi düşüncəni idarə edir","Hərəkət koordinasiyasına cavabdehdir","Nitqin formalaşmasını təmin edir","Emosiyaları idarə edir və instinktləri tənzimləyir"],a:4},
+{q:"Emosiyanın əsas funksiyalarından biri nədir?",o:["Emosiyalar həmişə müsbət olur","Beynin rasional hissələrini inkişaf etdirmək","İnsanları sosial fəaliyyətlərdən uzaqlaşdırmaq","Gələcək davranışların formalaşdırılması","Yalnız bioloji proseslərə təsir etmək"],a:3},
+{q:"Mobbinq ilə bullinq arasındakı əsas fərq nədir?",o:["Mobbinq hüquqi məsuliyyət doğurur, bullinq isə yox.","Mobbinq yalnız qadınlara, bullinq kişilərə qarşı tətbiq edilir.","Bullinq yalnız iş mühitində, mobbinq şəxsi mühitdə baş verir.","Mobbinq bir qrupun, bullinq isə bir şəxsin zorakılıq tətbiq etməsidir.","Mobbinq bir şəxsin, bullinq isə bir qrupun tətbiq etdiyi zorakılıqdır."],a:3},
+{q:"Korporativ mədəniyyətin formalaşmasına təsir edən əsas amillərdən biri hansıdır",o:["İşçilərin şəxsi həyatları ilə bağlı problemlər.","Şirkətin günlük gəliri.","İşçilərin şəxsi maraqları.","İşçilərin geyim seçimi.","Şirkətin yerləşdiyi coğrafi yer."],a:4},
+{q:"Rəhbər tabeçiliyindəki işçiyə mobbinq tətbiq edir. İşçi necə davranmalıdır?",o:["İşini itirməmək üçün vəziyyəti qəbul etməlidir.","Məsələni dərhal hüquq-mühafizə orqanlarına çatdırmalıdır.","Mobbinq edən şəxslə danışmalı və rəhbərinə məlumat verməlidir.","Heç bir tədbir görmədən gözləməlidir.","Digər işçilərlə mobbinq edən şəxsə qarşı qrup yaratmalıdır."],a:2},
+{q:"İşgüzar yazışma zamanı elektron məktubda diqqət edilməli əsas məqam nədir?",o:["Böyük hərflərlə yazmaq.","Məktubu 48 saat ərzində cavablandırmaq.","Mövzu sətrinin boş buraxılması.","Rəngarəng şriftlərdən istifadə etmək.","Peşəkar elektron imzanın əlavə olunması."],a:4},
+{q:"X şirkətində avtoritar idarəetmə tərzi tətbiq edilir. Bu idarəetmə tərzinin mənfi təsiri nə ola bilər?",o:["Şirkət gəlirlərinin azalması.","İşçilərin təşəbbüskarlığının azalması və mənəvi iqlimin zəifləməsi.","İşçilərin məsuliyyət hissinin artması.","Rəhbər və işçi arasında güclü kommunikasiya qurulması.","İşçilərin iş vaxtını dəqiq bölüşdürməsi."],a:1},
+{q:"Korporativ mədəniyyət nədir?",o:["Şirkətin hər il dəyişən davranış qaydalarıdır.","Şirkət işçilərinin geyim qaydalarını tənzimləyən normativlərdir.","Şirkət rəhbərlərinin hazırladığı hərtərəfli iş planıdır","Şirkətin əməkdaşları arasında bölüşən dəyər, simvol və inanc sistemidir.","İşçilərin şəxsi həyatlarına təsir edən sosial qaydalar toplusudur"],a:3},
+{q:"Karyera irəliləyişi istiqamətlərindən biridir",o:["Üfüqi","Hamısı","Şaquli","Kənara sövq edən","Mərkəzə sövq edən"],a:1},
+{q:"Peşəkar karyera hansı mərhələləri əhatə edir?",o:["Müxtəlif maraq dairələri üzrə mərhələlər","Müvəqqəti işlər və işdən kənar fəaliyyətlər","Tətil planları və təlimlər","Ailə və dostlarla vaxt keçirmək","Təhsil, işə girmə, peşəkar inkişaf, təqaüdə çıxma"],a:4},
+{q:"Karyera nədir?",o:["Məqsədlər və hədəflər toplusu","İstirahət zamanı görülən fəaliyyətlər","İşdənkənar sosial fəaliyyətlər","Qısa müddətli iş layihələri","Bir insanın iş həyatı boyunca əldə etdiyi uğurlar və təcrübələr"],a:4},
+{q:"Siz yeni bir sahəyə keçmək istəyirsiniz, ancaq güclü tərəflərinizin o sahəyə uyğun olmadığını düşünürsünüz. Hansı mərhələni tətbiq etməlisiniz?",o:["Güclü tərəflərin yenidən nəzərdən keçirilməsi və uyğunlaşdırılması","Məqsədlərin müəyyən edilməsi","Yalnız yeni bacarıqların öyrənilməsi","Vizyonun dəyişdirilməsi","Əmək bazarının analizi"],a:0},
+{q:"Holland metoduna görə realist şəxsiyyət növünə hansı peşə uyğun gələ bilər?",o:["Mühəndis","Tərcüməçi","Sosial işçi","Yazıçı","Hüquqşünas"],a:0},
+{q:"Robert Dilts-in məntiqi səviyyələrində \"Kimlik\" səviyyəsi hansı sosial rolu izah edir?",o:["Davranış strategiyaları","Ətraf mühitlə əlaqə","Şəxsi münasibətləri","Peşəkar və şəxsi rollar","Qısa müddətli məqsədlər"],a:3},
+{q:"Sizin dəyərləriniz çevikliyi və inovasiyanı əks etdirir. Şirkətinizdə hansı addımlar atılmalıdır ki, bu dəyərlərə uyğun bir missiya yaradılsın?",o:["İdarəetmə dəyişməz qalmalıdır","Qısa müddətli nəticələrə fokuslanmalıdır","Uzunmüddətli planlar hazırlamaq","Rəhbərlik innovativ yanaşmalar üçün strategiya inkişaf etdirməlidir","Ənənəvi metodları tətbiq etmək üçün fokuslanmalıdır"],a:3},
+{q:"Bir təşkilatda lider kimi böyümək vizyonunuz var. Vizyon bəyanatınız necə bir sənəd olmalıdır?",o:["Peşəkar təcrübələr artdıqca yenilənməlidir","Bacarıqlar zəiflədikdə","Karyera başlanğıcında","Heç bir zaman","Yalnız yeni işə başlayanda"],a:0},
+{q:"Robert Dilts'in məntiqi səviyyələr modelində \"İnanclar və dəyərlər\" səviyyəsində hansı sual soruşulur?",o:["Mən haradayam?","Hansı dəyərlərim var?","Mənim güclü tərəflərim nədir?","Mən nə üçün bunu edirəm?","Mən kiməm?"],a:4},
+{q:"İşlədiyiniz qurumda lider olaraq böyümək istəyirsiniz. Bu aşağıdakı hansı mərhələyə uyğundur?",o:["Əsas dəyərlərin müəyyən edilməsi","Məqsədlərin müəyyən edilməsi","Vizyonun həyata keçirilməsi","Güclü tərəflərin müəyyənləşdirilməsi","Missiya bəyanatının yazılması"],a:4},
+{q:"Holland metodu ilə şəxsiyyət tipi seçərək karyera istiqaməti necə müəyyən edilir?",o:["Şəxsin güclü tərəflərinə əsaslanaraq","Şəxsi maraqlara və peşə təsnifatlarına əsaslanaraq","Ailə maraqlarına əsaslanaraq","Gələcək planlara əsaslanaraq","Əmək bazarının tələblərinə əsaslanaraq"],a:1},
+{q:"Vizyon bəyanatının rezumeyə daxil edilməsinin əsas səbəbi nədir?",o:["Gələcək planları müəyyən etmək","İşəgötürənin gözləntilərini idarə etmək","Yalnız keçmiş iş təcrübələrini göstərmək","Şəxsi maraqları bildirmək","Namizədin gələcək ambisiyalarını işəgötürənə izah etmək"],a:4},
+{q:"İşlədiyiniz şirkətdə dəyərlərinizi əks etdirən bir missiya bəyanatı hazırlamaq istəyirsiniz. Hansı sual sizə kömək edə bilər?",o:["Hansı ortaq dəyərlərimiz var?","Şirkətim üçün nə vacibdir?","Mən bu işdə necə böyüyə bilərəm?","Mən bu missiyanı necə icra edəcəyəm?","İşəgötürənlərim məni necə görmək istəyir?"],a:3},
+{q:"Siz mühəndissiniz. İşlədiyiniz şirkətdə rəhbər olmaq kimi bir vizyonunuz var. Bu hansı səviyyədə vizyon məqsədi ola bilər?",o:["Biznes","Qısa müddətli","Fərdi","Uzunmüddətli","Sosial"],a:3},
+{q:"Emosional zəka modelində ən aşağı səviyyə nəyi ifadə edir?",o:["Öz emosiyalarını düzgün şəkildə idarə etmək.","Başqalarının emosiyalarını anlamaq.","Emosiyanı qavramaq və ifadə etmək kimi sadə bacarıqlar.","Özünü motivasiya etmək və uğursuzluğa qarşı pozitiv qalmaq.","Duyğuların daha intensiv və şüurlu şəkildə idarə olunması."],a:2},
+{q:"Aşağıdakılardan hansı emosional zəkanın xüsusiyyətlərindən biridir?",o:["Sosial münasibətlərin formalaşdırılması ilə əlaqəsiz olması.","Başqalarının duyğularını başa düşmək və öz emosiyalarını idarə etmək bacarığı.","Hissləri yalnız şüurlu şəkildə idarə etmək.","Yalnız bədən dili ilə əlaqəli olması.","İnsanların yalnız intellektual bacarıqları ilə ölçülməsi."],a:1},
+{q:"Emosional zəkanın liderlər üçün vacib bir xüsusiyyəti hansıdır?",o:["Başqalarının hisslərinə biganə olmaq","Yalnız öz maraqlarını güdmək","Komandaya sərt davranmaq","Yalnız fərdi qərar qəbul etmək","Münaqişələri həll etmək və əməkdaşlığı artırmaq"],a:4},
+{q:"Emosional zəkanın intellektual zəkadan üstün olduğu əsas sahə hansıdır?",o:["Texniki bilikləri öyrənmək","Yüksək akademik nailiyyətlər qazanmaq","Elmi tədqiqatlar aparmaq","Məntiqi qərarlar qəbul etmək","Şəxsi və iş münasibətlərini idarə etmək"],a:4},
+{q:"Professor Cəmil Dadaşov stresli vəziyyətdə nitqini tamamlaya bilmir. Emosional zəkanın hansı xüsusiyyətində zəiflik nümayiş etdirir?",o:["Münasibətləri idarə edə bilməmək","Özünü motivasiya edə bilməmək","Özünü idarə edə bilməmək","Empatiya qurmaqda çətinlik","Özünü dərk etməmək"],a:2},
+{q:"Emosional zəka ilə bağlı ilk termini kim təqdim etmişdir?",o:["John Mayer və Peter Salovey","Reuven Bar-On","Daniel Goleman","Edward Thorndike","Howard Gardner"],a:0},
+{q:"Akif komandası ilə müzakirə etmədən qərar qəbul edir. Daniel Golemanın emosional zəka modelinə əsasən, Akifdə hansı zəka zəifliyi var?",o:["Empatiya qurmaqda çətinlik çəkmək","Münasibətləri idarə edə bilməmək","Özünü idarə edə bilməmək","Özünü motivasiya edə bilməmək","Özünü dərk etməmək"],a:1},
+{q:"Emosional zəkanın əsas funksiyalarından biri hansıdır?",o:["İnsanları qorxuya salmaq","Duyğuları gizlətmək","Sosial münasibətlərin tənzimlənməsi","Məqsədsiz fəaliyyətə təkan vermək","İnsanların fikirlərini dəyişmək"],a:2},
+{q:"Nə üçün müsahibə zamanı jarqonlardan istifadə edilməməlidir?",o:["Söhbəti daha maraqlı etmək üçün jarqon vacibdir.","Jarqonlar müsahibənin nəticəsini yaxşılaşdırır.","Jarqon istifadə etməmək üçün xüsusi bir səbəb yoxdur.","Jarqonlardan istifadə peşəkarlıq təəssüratı yaratmır.","Jarqonlar işəgötürənin diqqətini yayındıra bilər."],a:3},
+{q:"Sizə iş müsahibəsi üçün uyğun olmayan bir vaxt təklif edilir. Bu halda necə davranmalısınız?",o:["Heç bir reaksiya verməmək","Zəng edən şəxsin təkidini gözləmək","Təklif edilən vaxtı qəbul edərək iş görüşünə getmək","Müsahibədən imtina etmək","Uyğun olmadığını bildirərək alternativ vaxt təklif etmək"],a:4},
+{q:"Güclü namizədin xüsusiyyətlərindən biri hansıdır?",o:["Göz kontaktından qaçmaq.","Özgüvənli olmaq, bacarıqlarını nümayiş etdirmək.","Müsahibəyə həddindən artıq emosional yanaşmaq.","Sadəcə çox yüksək maaş tələb etmək.","Çətin suallardan qaçmaq."],a:1},
+{q:"İşə qəbul üçün keçirilən panel müsahibə zamanı namizəd aşağıdakı hərəkətlərdən hansını etməməlidir?",o:["Digər iştirakçılardan daha tez cavab vermək üçün tələsmək","Özünü rahat, amma ciddi şəkildə aparmaq","Cavablarını konkret misallarla dəstəkləmək","Öz növbəsini gözləmək və dinləmək","Verilən suala uyğun olmayan hekayələr danışmaq"],a:4},
+{q:"Müsahibəyə hazırlığın mərhələləri hansılardır?",o:["Şirkət haqqında məlumat toplamaq, özünüzü təqdim etməyə hazırlaşmaq.","Şirkətin dəyərlərini əzbərləmək, natiqlik bacarıqlarını nümayiş etdirmək.","Qorxularınızı aradan qaldırmaq və özünüzə inam yaratmaq.","Hazırlıq (40%), müsahibənin özü (40%), əks-hücum (20%).","Müsahibə ilə bağlı heç bir hazırlıq görməmək."],a:3},
+{q:"Telefon müsahibəsinə hazırlaşırsınız. Hansı məqamları diqqətdə saxlamaq tələb olunur?",o:["Sadəcə bir neçə cavab variantı hazırlamaq.","Yüksək səslə danışmaq.","Veriləcək bütün sualları əzbərləmək.","Danışacağınız yerin sakit olduğuna əmin olmaq.","Telefonu səsli rejimə qoymaq."],a:3},
+{q:"Səriştələr karyera problemlərinin həllində necə istifadə oluna bilər?",o:["Peşəkar inkişafı nəzərə almamaqla","Qısa müddətli tapşırıqları idarə etməklə","Gündəlik işləri yönləndirməklə","Güclü tərəfləri tətbiq etməklə peşəkar problemlərin həlli üçün","Motivasiya artırmaqla"],a:3},
+{q:"Əsas dəyərlərin karyera vizyonunda rolu nədir?",o:["Hədəfləri təyin etmir","Çoxlu təcrübə əldə etmək","Peşə seçimini dəyişir","İş bazarını müəyyən edir","Uğur qazanmaq üçün şəxsi motivasiya yaradır"],a:4},
+{q:"Karyera planlamasında vizyon necə dəstək verir?",o:["Dəyərləri araşdıraraq","Heç bir təsir etmədən","Qısa müddətli işlərə fokuslanaraq","Uzunmüddətli hədəfləri təyin etməyə kömək edərək","Yalnız maliyyə strategiyalarını təmin edərək"],a:3},
+{q:"Bir şəxs güclü tərəflərini tapmaq üçün hansı yolu izləməlidir?",o:["Əmək bazarını araşdırmaq","Yalnız təhsil sahəsindəki biliklərini analiz etmək","İş təcrübəsini qiymətləndirməmək","Maraqlarına uyğun bacarıqları sadalamaq","Ailə ilə bağlı planları nəzərə almaq"],a:3},
+{q:"Güclü tərəfləri müəyyən etməyin ikinci addımı hansıdır?",o:["Səriştə və bacarıqları sadalamaq","Çoxlu təcrübə əldə etmək","Əmək bazarını analiz etmək","Təşkilatda işə başlamaq","Dəyərləri araşdırmaq"],a:2},
+{q:"Vizyon bəyanatı nə qədər qısa olmalıdır?",o:["4-5 cümlə","5-6 cümlə","1-2 cümlə","10 cümlə","7-8 cümlə"],a:2},
+{q:"Karyera vizyonu nəyə istiqamət verir?",o:["Qısa müddətli tapşırıqlara","Şəxsi məqsədlərə","Həyatdakı mühüm qərarlara","Yalnız tətil planlarına","Maliyyə seçimlərinə"],a:2},
+{q:"Missiya nədir?",o:["Ailə planları","Yalnız qısa müddətli hədəfləri izah edən sənəd","Gündəlik fəaliyyət planı","Peşəkar səriştələrin siyahısı","Şəxsin həyatda məqsədini və uzunmüddətli hədəflərini izah edən bir təsvirdir"],a:4},
+{q:"Güclü tərəfləri müəyyən etməyin ilk addımı hansıdır?",o:["Əmək bazarını analiz etmək","Səriştə və bacarıqları sadalamaq","Çoxlu təcrübə əldə etmək","Təşkilatda işə başlamaq","Dəyərləri araşdırmaq"],a:1},
+{q:"Vizyon ifadəsi yazılarkən ortalama neçə dəyər və ya xüsusiyyət seçilməlidir?",o:["1 və 2","Heç biri doğru deyil","2-3","5 və 6","4 və 5"],a:3},
+{q:"Vizyon bəyanatının əsas komponentlərindən biri hansıdır?",o:["Gündəlik planlar","Heç biri doğru deyil","Maliyyə məqsədi","Uzunmüddətli hədəf","Qısamüddətli qərar vermə mexanizmi"],a:3},
+{q:"Vizyon nədir?",o:["Ailə planları","Gündəlik planlar","Uzunmüddətli hədəf və həyat istiqaməti","Maliyyə məqsədi","Qısamüddətli qərar vermə mexanizmi"],a:2},
+{q:"Anar işdə yüksək vəzifəyə qalxmaq üçün hər gün bir az çalışır, lakin hansı bacarıqları artırmalı olduğunu bilmir. Məqsədi hansı xüsusiyyətə malik deyil?",o:["Uyğun","Səbəbsiz məqsəd","Konkret plan","Ölçülə bilən","Vaxt çərçivəsində"],a:3},
+{q:"Aytac hər həftə müəyyən bir kitab oxumağı hədəfləyir, lakin həftəlik plan hazırlamayıb. Məqsədinə çatmaq üçün əsas addımı nədir?",o:["Daha çox vaxt ayırmaq","Səbəbsiz məqsəd","Resursları düzgün bölmək","Məqsədi kiçik hissələrə bölmək","Motivasiya artırmaq"],a:3},
+{q:"Elgün hər gün idman etməyi qərarlaşdırıb. Lakin bir neçə həftədən sonra maneələrlə qarşılaşır. Məqsədi hansı prinsipə uyğun deyil?",o:["Məqsəd spesifik deyil","Resursları yetərsizdir","Hədəfləri düzgün bölməyib","Qətiyyət yoxdur","Məqsəd ölçülə bilən deyil"],a:2},
+{q:"Nərmin xarici dil öyrənmək istəyir, lakin dəqiq bir planı və son tarixi yoxdur. Məqsədə çatmamasının əsas səbəbi nədir?",o:["Səbəbsiz məqsəd","Zamanın düzgün idarə edilməməsi","Resurs çatışmazlığı","Motivasiya azlığı","Spesifik olmayan məqsəd"],a:4},
+{q:"Daniel Goleman emosional zəka haqqında hansı fikri irəli sürmüşdür?",o:["Emosional zəka yalnız iş həyatında əhəmiyyətlidir.","Emosional zəka yalnız təbii olaraq insanlara verilən bir qabiliyyətdir.","Emosional zəka insanın intellektual zəka ilə əlaqəli olmadığı bir sahədir.","Emosional zəka insanların öz duyğularını və başqalarının duyğularını tanımaq və idarə etmək bacarığıdır.","Emosional zəka başqalarının duyğularını başa düşməkdən ibarətdir."],a:3},
+{q:"Emosional zəka nədir?",o:["Hissləri idarə etmə bacarığı yalnız şəxsi həyatda əhəmiyyətlidir.","İnsanların həyatında uğur qazanmaq üçün yalnız intellektual zəka tələb olunur.","Emosional zəka yalnız xarici mühitin təsiri ilə inkişaf edir.","Öz duyğularını və başqalarının duyğularını tanımaq və idarə etmək bacarığıdır.","Əsasən bədən dilinin və üz ifadələrinin düzgün istifadəsi ilə əlaqəlidir."],a:3},
+{q:"Emosiya nədir?",o:["İnsanların yalnız şüurlu şəkildə hiss etdiyi təbiət hadisələrinə bağlı olan reaksiya.","İnsanın sosial və əxlaqi dəyərləri ilə əlaqəli olan hisslər toplusu.","Fərdin məqsədlərinə çatmasına təsir edən intellektual güclər toplusu.","Fərdin daxilindən və ya xarici mühitdən gələn qıcıqlara qarşı ifadə, duruş və davranışın təsiri ilə özünü göstərən hisslər toplusu.","Qeyri-iradi olaraq baş verən idrak hadisələri."],a:3},
+{q:"Mobbing nədir?",o:["Şirkət daxilində işçilərin inkişafına kömək edən təlim proqramı","İşçilərin geyim tərzinin tənzimlənməsi","Şirkət daxilində qrup halında bir işçiyə psixoloji təzyiq göstərilməsi","Şirkətin sosial media siyasəti","Rəhbər işçilərin maaşlarının artırılması"],a:2},
+{q:"Subordinasiya nəyi ifadə edir?",o:["İdarəetmədə yalnız rəhbərin qərarlarının tətbiqi","Müştərilərlə münasibətlərin qurulması","İşçilərin geyim tərzi ilə bağlı qaydalar","Müxtəlif idarəetmə səviyyələrində olan şəxslər arasında tabeçilik qaydalarının mövcudluğu","İşçilərin bir-birinə qarşı rəqabətini artırmaq"],a:3},
+{q:"Aşağıdakılardan hansısı demokratik korporativ mədəniyyətin xüsusiyyətidir?",o:["İşçilərin azad qərar vermə imkanı olmaması","Rəhbərlərin bütün qərarları təkbaşına qəbul etməsi","İşçilərin təşəbbüskarlığının qarşısının alınması","Əsas qərarların kollegial qəbulu və ikitərəfli əks əlaqənin olması","Mərkəzləşdirilmiş idarəetmə və ciddi nəzarət"],a:3},
+{q:"Korporativ mədəniyyətin formalaşmasına təsir edən amillərdən biri hansıdır?",o:["Yalnız əməkdaşların geyim tərzi","İşçilərin şəxsi həyatı","Yalnız rəhbərlik tərzi","Vizyon, dəyərlər və təcrübələr","İdarəetmənin iyerarxik quruluşu"],a:3},
+{q:"İşgüzar etika nəyi ifadə edir?",o:["Şirkət daxilində yalnız rəhbər işçilərin fəaliyyətini","Yalnız iş görüşmələrini peşəkar şəkildə aparmağı","İdarəetmədə mühafizəkarlığı artırmağı","İnsanın davranışlarını etik standartlara uyğun tənzimləməyi","Yalnız peşəkar bacarıqları artırmağı"],a:3},
+{q:"Karyera yol xəritəsinin tərtibində \"Reality\" mərhələsi nəyi əhatə edir?",o:["Hazırda həyatında baş verən vəziyyəti qiymətləndirməyi","Mentor seçimini","Uzunmüddətli hədəflərin təyin edilməsini","Şəbəkə qurma prosesini","Yalnız təhsil sahəsindəki uğurları qeyd etməyi"],a:0},
+{q:"Karyerada boşluqların analizi nə üçün vacibdir?",o:["Yalnız akademik bilikləri artırmaq üçün","Şəbəkə qurma qabiliyyətini gücləndirmək üçün","Yalnız rəhbərlik bacarıqlarını inkişaf etdirmək üçün","Təhsil sahəsində uğur qazanmaq üçün","Çatışmazlıqları müəyyən edib onları aradan qaldırmaq üçün fəaliyyət planı hazırlamaq üçün"],a:4},
+{q:"Müsahibə nədir?",o:["Şirkətin gələcək planlarını öyrənmək üçün bir prosesdir.","Yalnız işçinin bacarıqlarını dəyərləndirən testdir.","Namizədin psixoloji vəziyyətini yoxlama üsuludur.","Vakansiyaya uyğunluğunuzu və işə marağınızı dəyərləndirən prosesdir.","İşə qəbul menecerinin şəxsi görüşlər keçirmə üsuludur."],a:3},
+{q:"Bir dostunuz yeni işə qəbul olmaq üçün sizinlə məsləhətləşir. Ona hansı məsləhəti verərdiniz?",o:["Sadəcə ona yaxın olan işlərə müraciət etsin","İş tapmaq üçün bir neçə ay gözləsin","Yalnız öz peşəsinə uyğun işlərə müraciət etsin","Təkcə dost-tanış vasitəsilə iş tapsın","Bir neçə iş axtarışı alətindən istifadə etsin"],a:4},
+{q:"Bir şirkətdə \"top management\" vəzifəsi üçün vakansiya açılsa və konfidensial saxlanılsa, nə etməli?",o:["Tanışlar vasitəsilə məlumat almaq","İşəgötürənlə birbaşa əlaqə qurmaq","İş elanlarını izləmək","Sosial şəbəkələrdə paylaşım etmək","Şirkətə birbaşa müraciət etmək"],a:4},
+{q:"Sosial şəbəkələr vasitəsilə iş axtarmağın mənfi tərəfi nədir?",o:["İnformasiyanın az olması","Şəbəkələşmənin effektiv olmaması","İş elanlarının keyfiyyətsiz olması","Reklamların çoxluğu","Rəqabətin çoxluğu və məlumatların qarışıqlığı"],a:4},
+{q:"İş axtarışı zamanı \"bazar dəyərinin artırılması\" hansı vasitələrlə həyata keçirilə bilər?",o:["Yuxarıdakıların hamısı ilə","Təcrübə proqramları və şəbəkələşmə ilə","Yalnız yüksək maaşlı işlərlə","Sahə üzrə təcrübə və araşdırmalarla","Yalnız könüllülük fəaliyyəti ilə"],a:0},
+{q:"Bir namizəd bir neçə şirkətdən rədd cavabı alır. Onun növbəti addımı nə olmalıdır?",o:["Daha az uyğun olan işlərə müraciət etmək","Sosial mediada şikayət etmək","Yeni bacarıqlar öyrənmək və CV-ni yeniləmək","Yalnız yüksək maaşlı işlərə müraciət etmək","İş axtarışını tamamilə dayandırmaq"],a:2},
+{q:"Bir işəgötürən kimi hansı namizədə üstünlük verərdiniz?",o:["Şirkətin tələblərinə uyğun sertifikatı olan namizəd","Yalnız təcrübəli namizəd","Yuxarıda qeyd olunan bütün şərtləri qismən ödəyən namizəd","Müsahibədə özünü yaxşı təqdim edən namizəd","Komandada işləmək bacarığı olan namizəd"],a:2},
+{q:"İş axtarışı strategiyasında ən çox rast gəlinən əfsanələrdən biri hansıdır?",o:["İş elanları yalnız şirkətlərin saytlarında mövcuddur","İşə qəbul üçün yalnız şəbəkə faydalıdır","Bütün namizədlər eyni şərtlərlə qiymətləndirilir","Əsas göstərici namizədin iş təcrübəsidir","Hər iş elanına tez cavab gəlir"],a:4},
+{q:"İş axtarışında onlayn alətlərin mənfi tərəfi hansıdır?",o:["Universallıq","Rəqiblərin çoxluğu","Hər yaş qrupu üçün uyğunsuzluq","Yavaş internet sürəti","Məlumatların istifadəyə yararsız olması"],a:1},
+{q:"Bir işəgötürən müsahibə zamanı \"Niyə məhz bizim şirkətə qoşulmaq istəyirsiniz?\" sualını verir. Effektiv cavab nə ola bilər?",o:["Şirkətiniz haqqında heç bir məlumatım yoxdur.","Yüksək maaş təklif etdiyinizi eşitdim.","Şirkətinizin innovativ yanaşması və dəyərləri mənə ilham verir.","Bura yaxın olduğuna görə müraciət etdim.","Sadəcə iş axtarıram, fərqi yoxdur harada."],a:2},
+{q:"Yeni məzun bir tələbəsiniz. Sosial şəbəkələrdə hansı addımı atmaq daha effektiv olar?",o:["Sadəcə şəxsi profilinizdə paylaşım etmək","Peşəkar iş elanları səhifələrini izləmək","Yalnız dostlarınızla iş axtardığınızı bölüşmək","Heç bir paylaşım etməmək","Vakansiya qruplarına qoşulub paylaşım izləmək"],a:4},
+{q:"Cavid iki il ərzində öz biznesini genişləndirmək istəyir. Lakin plan qurmağı unudub. Məqsədinə çatmamasının əsas səbəbi nə ola bilər?",o:["Resursları yetərsizdir","İradəsi zəifdir","Məqsədi spesifik deyil","Vaxtı düzgün təyin etməyib","Planı yoxdur"],a:4},
+{q:"Fərdin qarşısına hədəf qoymasının faydalarından deyildir:",o:["Uzunmüddətli layihələrin başa çatması üçün motivasiya verir.","Hədəf sizə nəyin önəmli olduğunu göstərir.","Məqsədlərə çatmaq üçün davranışınızı müsbət yönəldir.","Hədəf ancaq karyera ilə əlaqəli ola bilər","Hədəf sizi həyatda sahib olmaq istədiyiniz yerə istiqamətləndirir."],a:3},
+{q:"SMART-la bağlı aşağıdakı fikirlərdən hansı yanlışdır?",o:["SMART hədəfi təyin edərkən hansı aspektdən hədəf təyin oluna biləcəyi konkretləşdirilməlidir.","SMART hədəflər çox yönlüdür.","SMART hədəfləri 30 ildən artıqdır ki, mövcuddur.","SMART hədəf anlayışı 1978-ci il Nils Bord-un adı ilə bağlıdır.","Geniş bir hədəf spesifik bir SMART hədəfə uyğunlaşdırıla bilər."],a:3},
+{q:"Hansı hədəf SMART prinsipinə uyğun təyin edilib?",o:["Hamısı uyğundur","Komputer biliklərimi inkişaf etdirəcəyəm","01.01.2025-03.31.2025 tarixləri arasında şəxsi inkişafla əlaqəli 10 kitab oxuyacağam.","Dünya turuna çıxacağam","Universiteti bitirənə kimi özümü inkişaf etdirəcəyəm"],a:2},
+{q:"Hansı hədəf SMART prinsipinə uyğun təyin edilib?",o:["Əmək bazarına daxil ola bilmək","01.02.2025 tarixindən başlamaqla 6 ay ərzində 91+ göstərici ilə TOEFL sertifikatı əldə etmək","Karyera inkişafı yollarını öyrənmək","İELTS sertifikatının əldə etmək","Hamısı uyğundur"],a:1},
+{q:"Nümunədə boşluqları ardıcıl doldurun: \"1 il ərzində (...), 2-3 otel tapa bilmək üçün (...), B2 səviyyəsində İtalyanca öyrənmək istəyirəm (...). Buna italyanca öyrənə biləcəyim kurs axtarmaqla başlayıram (...)\"",o:["Ölçülə bilən, müvafiq, vaxt məhdudiyyətli, spesifik","Ölçülə bilən, müvafiq, spesifik, vaxt məhdudiyyətli","Vaxt məhdudiyyətli, ölçülə bilən, spesifik, müvafiq","Vaxt məhdudiyyətli, ölçülə bilən, müvafiq, spesifik","Ölçülə bilən, vaxt məhdudiyyətli, müvafiq, spesifik"],a:2},
+{q:"AAA şirkəti növbəti bir il ərzində satışları 60% artırmağı qarşısına hədəf olaraq qoyur. Qeyd olunan hədəfdə SMART prinsipinin hansı elementi əksikdir?",o:["Vaxt məhdudiyyətli","Uyğun","Spesifiklik","Əldə ediləbilən","Ölçülə bilən"],a:3},
+{q:"Hansı hədəf SMART prinsipinə uyğun təyin edilib?",o:["Xaricdə təhsil almaq","Əmək bazarının tələblərini öyrənmək","Sahəmlə əlaqəli iş yerlərinin siyahısını hazırlamaq","01.11.2024-cü il tarixindən başlayaraq 3 ay müddətində MS Excel proqramını aktiv istifadəçi səviyyəsində öyrənmək","İş axtarma alətlərini öyrənmək"],a:3},
+{q:"Hansı hədəf SMART prinsipinə uyğun təyin edilib?",o:["UNEC karyera mərkəzindən faydalanmaq","Heç biri","Təhsili başa vurmaq","Növbəti bir il müddətində Harvard Biznes məktəbinə \"Liderlik və Menecment\" ixtisası üzrə magistratura pilləsinə qəbul olmaq","İxtisasımla bağlı iş yerlərinin siyahısını hazırlamaq"],a:3},
+{q:"Hansı hədəf SMART-dır?",o:["3-cü modulun sonuna TOEFL sertifikatı almaq","Heç biri","3-cü modulun sonuna CV hazırlamaq","3-cü modulun sonuna ingilis və Azərbaycan dilində, klassik və müasir üslubda iki CV hazırlamaq","3-cü modulun sonuna iki dildə CV hazırlamaq"],a:3},
+{q:"GROW modeli ilə bağlı doğru ifadəni seçin:",o:["Karyera yolunu təyin etmədən fəaliyyətə keçməyi təşviq edir.","Yalnız akademik nailiyyətlərə fokuslanır.","Karyera planlamasında yalnız şəxsi bacarıqların inkişafını əhatə edir.","Mövcud vəziyyəti və alternativləri real perspektivdə göstərərək planlama aparmağa kömək edir.","Təkcə qısamüddətli hədəfləri müəyyənləşdirir."],a:3},
+{q:"Fərdi karyera planlamasının ilk mərhələsi nədir?",o:["Networkinqin qurulması","Fürsətlərin qiymətləndirilməsi","Məqsəd və hədəflərin müəyyən olunması","Özü-özünü qiymətləndirmə","Planlama və fəaliyyət"],a:3},
+{q:"Karyera yol xəritəsi nəyi ifadə edir?",o:["İş görüşmələrində istifadə olunan sənədləri","Yalnız iş təcrübələrinin siyahısını","Tələbənin universitet illərindəki fəaliyyətlərini","A nöqtəsindən B nöqtəsinə gedən karyera planlama yolunu","Yalnız təhsil prosesini"],a:3},
+{q:"Şəxsi inkişafın tərkib hissələrindən biri olmayan variant hansıdır?",o:["Özünü tanımaq və nöqsanları düzəltmək","Yeni hobbilər yaratmaq","Mənfi insanlarla daha çox zaman keçirmək","Müntəzəm kitab oxumaq","Yeni bacarıqlar öyrənmək"],a:2},
+{q:"Karyera inkişafı üçün vacib olan strategiyalardan biri hansıdır?",o:["Televizor izləməklə yeni biliklər qazanmaq","Yalnız öz bacarıqlarına güvənmək","Heç bir plan qurmayaraq inkişaf etməyə çalışmaq","Tək başına çalışmaq","Şəbəkə (Networking) qurmaq və genişləndirmək"],a:4},
+{q:"Mentorun əsas funksiyası nədir?",o:["Tələbəyə peşəkar inkişaf üçün yollar göstərmək","Yalnız kommunikasiya bacarıqlarını inkişaf etdirmək","Şəxsin maliyyə problemlərini həll etmək","İdman təlimləri keçirmək","Yalnız təhsil sahəsində kömək etmək"],a:0},
+{q:"Karyera strategiyası nəyi ifadə edir?",o:["Sosial şəbəkələrdə daha aktiv olmağı","Yalnız şəxsi bacarıqları artırmağı","Təkcə təhsil almağı","Şəxsin karyera məqsədlərinə çatması üçün planlanmış davranış və fəaliyyətlər toplusunu","Yalnız iş görüşmələrinə hazırlaşmağı"],a:3},
+{q:"Şəxsi inkişafın əsas məqsədi nədir?",o:["Televizor izləməkdən uzaq durmaq","Yalnız peşəkar bacarıqları artırmaq","Başqaları ilə daha yaxşı münasibət qurmaq","Mənfi duyğu və düşüncələri müsbətə çevirmək və xoşbəxtliyə çatmaq","İdman bacarıqlarını inkişaf etdirmək"],a:3},
+{q:"STAR modelinin komponentləri hansılardır?",o:["Subject, Time, Action, Result","Subject, Task, Action, Reaction","Situation, Time, Action, Result","Situation, Task, Action, Result","Situation, Task, Answer, Result"],a:3},
+{q:"Davranışa əsaslanan iş müsahibəsində hansı prinsip tətbiq olunur?",o:["Namizədin yalnız təhsilini nəzərə almaq.","Namizədin stresə reaksiyasını yoxlamaq","Namizədin gələcək hədəflərini müəyyənləşdirmək","Namizədin yalnız texniki bacarıqlarını yoxlamaq.","Keçmiş davranışların gələcək davranışların göstəricisi olduğu prinsipi"],a:4},
+{q:"Panel müsahibəsinin əsas üstünlüyü nədir?",o:["Müsahibə zamanı namizəd rahatlıq hiss edir.","Namizədin stres altında qalmasının qarşısını alır.","Yalnız bir müsahibə aparanın iştirakı","Namizədin bir neçə müxtəlif aspektinin eyni zamanda qiymətləndirilməsi","Namizədin özünü rahat hiss etməsini təmin etmir."],a:3},
+{q:"Qrup müsahibəsi hansı hallarda tətbiq olunur?",o:["Stressə davamlılıq bacarıqlarının əhəmiyyətsiz olduğu hallarda.","Yalnız uzun illər iş təcrübəsi olan namizədlər üçün.","Komanda ilə iş bacarıqlarının əhəmiyyətsiz olduğu hallarda.","Qısa müddətə işçi tapmaq, oxşar keyfiyyətlərə malik namizədlər çox olduqda və komanda ilə iş bacarıqlarının yoxlanılması üçün.","Namizədlər arasından seçim etmək üçün vaxt çox olduqda."],a:3},
+{q:"İşçinin bazar dəyərini artırmaq üçün hansı fəaliyyətlər effektiv sayılır?",o:["Yalnız bir iş axtarışı alətindən istifadə etmək","Yalnız yüksək maaşlı işlərə müraciət etmək","Yalnız təhsilini artırmaq","Şəbəkəni genişləndirmək və sosial mediada aktiv olmaq","Könüllülük fəaliyyəti və sahə təcrübələri"],a:4},
+{q:"İş axtarışında uğur qazanmaq üçün istifadə olunan \"Şəbəkə\" anlayışı hansı mənanı ifadə etmir?",o:["Qeyri-formal əlaqələrlə iş tapmaq","Yaxın dost-tanışlardan yardım istəmək","Şirkətə birbaşa müraciət etmək","Rekrutinq şirkətlərinə müraciət etmək","Sosial şəbəkələrdə iş elanları paylaşmaq"],a:3},
+{q:"Mentor, kouç və məsləhətçinin fərqini hansı ifadə daha yaxşı təsvir edir?",o:["Məsləhətçi karyera üçün təlimatlar verir, kouç isə bələdçilik edir","Mentor yalnız sual verir, kouç isə məsləhət verir","Məsləhətçi şəxsi inkişaf mövzusunda məlumat verir, mentor isə təcrübə paylaşır","Mentor təcrübəsini paylaşır, kouç sual verir, məsləhətçi isə strategiya təqdim edir","Mentor peşəkar suallar verir, kouç isə fəaliyyət planı hazırlayır"],a:3},
+{q:"Şəxsi inkişaf qaydalarından biri hansıdır?",o:["Həftəlik büdcə planı hazırlamaq","İşgüzar təcrübələrdən uzaq durmaq","Yalnız müsbət tərəflərə fokuslanmaq","Pis bir vərdişi hər ay tərk etmək","Keçmiş səhvləri təkrar etmək"],a:3},
+{q:"Karyera strategiyasında hansı yanaşma məsləhət görülmür?",o:["Hədəfləri başqasına tapşırmaq","Komfort zonasından çıxmaq","Təhsili artırmaq","Mənfi insanlardan uzaqlaşmaq","Təcrübəli mentorla çalışmaq"],a:0},
+{q:"Mentor kimdir?",o:["Karyera qurmaq istəyən şəxs","Peşəkar qərarlar və məsləhətlər verən şəxs","Təşkilatın rəhbəri","Karyera planlaması mövzusunda kitab yazarı","Tələbələrə dərs deyən müəllim"],a:1},
+{q:"Şəxsi inkişaf nəyi məqsəd qoyur?",o:["Həftəlik idman rejimi qurmaq","Liderlik bacarıqlarını artırmaq","İnsanların peşəkar şəbəkəsini genişləndirmək","Yeni iş yerləri açmaq","İnsanların mənfi duyğu və inanclarını müsbətə çevirmək"],a:4},
+{q:"Fərdi karyera planlama zamanı hansı mənbələrdən istifadə etmək olmaz?",o:["Mentorluq proqramları","Seminarlar və konfranslar","Oxumalar (kitablar, bloglar)","Ən son dəb meylləri","Sertifikat proqramları"],a:3},
+{q:"Karyerada boşluqların analizi zamanı hansı fəaliyyət planı tərtib olunmalıdır?",o:["Zaman cədvəli","Əmək haqqı hesablaması","Növbəti təhsil addımları","Fəaliyyət planı","Tətil planı"],a:3},
+{q:"GROW modelinin \"Reality\" mərhələsində hansı sual verilmir?",o:["Bu mövzu ilə bağlı indiyə qədər nə etmisiniz?","Hazırda nə baş verir?","Həyatınızda nə eksikdir?","Nəyi yaxşı edə bilərəm?","Problemləriniz nələrdir?"],a:3},
+{q:"Fərdi karyera planlaması neçə mərhələdən ibarətdir?",o:["2","4","6","7","3"],a:1},
+{q:"Karyera yol xəritəsi nədir?",o:["Müəyyən bir ixtisas üzrə təhsil planı","İş yerindəki ofis dizaynı","Fərdin A nöqtəsindən B nöqtəsinə qədər olan planı","Fərdin işə qəbul formu","Tələbənin dərs planı"],a:2},
+{q:"Karyera planlamasının sonuncu mərhələsi hansıdır?",o:["Fəaliyyət planı hazırlamaq","Əmək bazarını araşdırmaq","Karyera məqsədlərini müəyyənləşdirmək","Öz potensialını dərk etmək","Gedişatı davamlı olaraq qiymətləndirmək"],a:4},
+{q:"Karyera planlamasında əmək bazarının analizi hansı məqsədə xidmət edir?",o:["Daha geniş sosial əlaqələr qurmaq üçün","Fərqli karyera yollarını sınamaq üçün","Sektorun tələblərinə uyğun peşəkar bacarıqları təyin etmək üçün","Hər zaman ən yüksək maaşı təmin etmək üçün","Təhsil imkanlarını artırmaq üçün"],a:2},
+{q:"Hansı metod/alət/nəzəriyyədən hədəf təyin edilərkən istifadə olunur?",o:["SMART yanaşması","Həyat balans çarxı","Eyzenhauer matrisi","Kaizen fəlsəfəsi","Dunning-Kruger effekti"],a:0},
+{q:"SMART prinsipinin məqsədi nədir?",o:["Hədəf müəyyənləşdirərkən nəticəni ölçə bilməliyik","Hədəf müəyyənləşdirərkən imkanlarımıza diqqət etməliyik","Heç biri","Hədəf müəyyənləşdirərkən nələrə diqqət etməliyik","Hədəf müəyyənləşdirərkən vaxta diqqət etməliyik"],a:3},
+{q:"SMART məqsəd nədir?",o:["Spesifik, Ölçüləbilən, Çatılabilən, Real, Müddətli","Heç biri","Üstün, Ölçüləbilən, Çatılabilən, Əlaqədar, Müddətli","Spesifik, Ölçüləbilən, Çatılabilən, Əlaqədar, Müddətsiz","Spesifik, Ölçüləbilən, Çatılabilən, Əlaqədar, Müddətli (Specific, Measurable, Achievable, Relevant, Time Bound)"],a:4},
+{q:"Aşağıdakılardan hansı məqsədlərimizə çata bilməmə səbəblərimizdən biri deyil?",o:["\"Niyə?\"-miz dəqiq və güclü deyil","Hesabatlılıq sistemimiz yoxdur","Məqsədimiz ağıllı (smart) deyil","Xəyal qurmağı bacarmırıq","Fili bölə bilmirik"],a:3},
+{q:"Hansı səbəblərə görə məqsədlərə çata bilmirik?",o:["Məqsədimiz ağıllı (smart) deyil","Həvəsdən düşürük","Hamsı","Hesabatlılıq sistemimiz yoxdur","Məqsədlərə çatmaq üçün planımız yoxdur"],a:2},
+{q:"Niyə qarşımıza məqsəd qoymalıyıq?",o:["Həyatımıza yön verir","Xoşbəxtlik hissini artırır","Hamsı","Məhsuldarlıq (productivity) artır","Enerjimiz artır"],a:2},
+{q:"Məqsəd necə yaranır?",o:["Məqsəd hər zaman bədahətən yaranır","Heç biri","Məqsəd hər zaman düşüncə prosesi nəticəsində yaranır","Məqsəd xarici stimula və ya daxili impulsa cavab olaraq yaranır","Məqsəd hər zaman xarici stimula cavab olaraq yaranır"],a:3},
+{q:"Aşağıdakılardan hansı Məqsəd ilə GPS arasındakı oxşarlıqlardan biri deyil?",o:["Hər ikisi yolda olan potensial problemləri göstərir","Alternativlər olsa da hər ikisi ən uzun yolu göstərir","Hər ikisi son tarixlərlə (deadline) işləməyi təşviq edir","Hər ikisi səbəb əsaslı çalışmağı təşviq edir","Hər ikisi hara getdiyinizi (son nöqtəni) göstərir"],a:1},
+{q:"Aşağıdakılardan hansı Məqsəd ilə GPS arasındakı oxşarlıqlardır?",o:["Hər ikisi yolda olan potensial problemləri göstərir","Alternativlər olsa da ən qısa yolu göstərir","Hər ikisi son tarixlərlə işləməyi təşviq edir","Hamsı","Hər ikisi hara getdiyinizi göstərir"],a:3},
+{q:"Arzu/xəyal və Məqsəd arasındakı fərqlər nələrdir?",o:["Xəyallar vaxt, əziyyət və qurban tələb edir, məqsəd isə tələb etmir.","Heç biri","Məqsədlər pulsuzdur. Arzu/xəyalların isə qiyməti var","Xəyallar düşüncə əsaslıdır, məqsədlər isə fəaliyyət.","Arzu/xəyal fəaliyyət planı tələb edir, məqsəd isə tələb etmir."],a:3},
+{q:"Arzu/xəyal və Məqsəd arasındakı fərqlər nələrdir?",o:["Arzu/xəyal fəaliyyət planı tələb edir, məqsəd isə tələb etmir.","Xəyallar pulsuzdur, məqsədlər isə vaxt, əziyyət və qurbanlar tələb edir.","Hər ikisi nəticə yönümlüdür","Hamsı","Məqsədlər düşüncə əsaslıdır, xəyallar isə fəaliyyət"],a:1},
+{q:"Arzu/xəyal nədir?",o:["Məqsədlər həyatda əldə etmək istədiklərinizə fokus olma gücünüzdür.","Xəyallar fəaliyyət planı tələb edir.","Heç biri","Xəyallar düşüncə əsaslıdır.","Xəyallar vaxt, əziyyət və qurban tələb edir."],a:3},
+{q:"Məqsəd nədir?",o:["Məqsəd fəaliyyət planı tələb etmir.","Məqsəd nəticə yönümlü deyil.","Məqsədlər həyatda əldə etmək istədiklərinizə fokus olma gücünüzdür.","Məqsəd xəyallarla eynidi","Heç biri"],a:2}
+];
+
+// ═══════════════════════════════════════════════
+//  QUIZ STATE
+// ═══════════════════════════════════════════════
+let questions = [];
+let userAnswers = [];
+let currentQ = 0;
+let timerInterval = null;
+let secondsLeft = 50 * 60;
+
+const LETTERS = ['A','B','C','D','E'];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  // Pick 50 random questions
+  questions = shuffle(ALL_QUESTIONS).slice(0, 50);
+  userAnswers = new Array(50).fill(null);
+  currentQ = 0;
+  secondsLeft = 50 * 60;
+
+  document.getElementById('start-screen').classList.remove('active');
+  document.getElementById('quiz-screen').classList.add('active');
+
+  buildDots();
+  renderQuestion();
+  startTimer();
+}
+
+function buildDots() {
+  const wrap = document.getElementById('q-nav-dots');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 50; i++) {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i === 0 ? ' current' : '');
+    d.textContent = i + 1;
+    d.onclick = () => jumpTo(i);
+    wrap.appendChild(d);
+  }
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll('.q-dot');
+  dots.forEach((d, i) => {
+    d.className = 'q-dot';
+    if (i === currentQ) d.classList.add('current');
+    else if (userAnswers[i] !== null) d.classList.add('answered');
+  });
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const answered = userAnswers[currentQ];
+
+  document.getElementById('q-num').textContent = currentQ + 1;
+  document.getElementById('q-label').textContent = `Sual ${currentQ + 1} / 50`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const pct = ((currentQ + 1) / 50 * 100).toFixed(1);
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Re-animate
+  const wrap = document.getElementById('question-wrap');
+  wrap.style.animation = 'none';
+  wrap.offsetHeight;
+  wrap.style.animation = '';
+
+  // Options
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.o.forEach((opt, idx) => {
+    const li = document.createElement('li');
+    li.className = 'option-item' + (answered !== null ? ' locked' : '');
+    if (answered !== null) {
+      if (idx === q.a) li.classList.add('correct');
+      else if (idx === answered) li.classList.add('wrong');
+    } else if (idx === answered) {
+      li.classList.add('selected');
+    }
+
+    li.innerHTML = `
+      <div class="option-letter">${LETTERS[idx]}</div>
+      <div class="option-text">${opt}</div>
+    `;
+
+    if (answered === null) {
+      li.onclick = () => selectAnswer(idx);
+    }
+    list.appendChild(li);
+  });
+
+  // Nav buttons
+  document.getElementById('btn-prev').style.display = currentQ === 0 ? 'none' : '';
+  const isLast = currentQ === 49;
+  document.getElementById('btn-next').style.display = isLast ? 'none' : '';
+  document.getElementById('btn-finish').style.display = isLast ? '' : 'none';
+
+  updateDots();
+}
+
+function selectAnswer(idx) {
+  if (userAnswers[currentQ] !== null) return;
+  userAnswers[currentQ] = idx;
+  renderQuestion();
+}
+
+function goQuestion(dir) {
+  currentQ = Math.max(0, Math.min(49, currentQ + dir));
+  renderQuestion();
+}
+
+function jumpTo(idx) {
+  currentQ = idx;
+  renderQuestion();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerDisplay();
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      finishQuiz();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  const el = document.getElementById('timer-display');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = secondsLeft <= 300 ? 'warning' : '';
+}
+
+function finishQuiz() {
+  clearInterval(timerInterval);
+
+  let correct = 0, wrong = 0, skip = 0;
+  questions.forEach((q, i) => {
+    const ua = userAnswers[i];
+    if (ua === null) skip++;
+    else if (ua === q.a) correct++;
+    else wrong++;
+  });
+
+  const score = correct;
+  const pct = score / 50;
+
+  document.getElementById('quiz-screen').classList.remove('active');
+  document.getElementById('result-screen').classList.add('active');
+
+  // Score ring animation
+  const arc = document.getElementById('score-arc');
+  const circumference = 364.4;
+  const offset = circumference - pct * circumference;
+  setTimeout(() => { arc.style.transition = 'stroke-dashoffset 1.2s ease'; arc.style.strokeDashoffset = offset; }, 100);
+
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('stat-correct').textContent = `${correct} düzgün`;
+  document.getElementById('stat-wrong').textContent = `${wrong} səhv`;
+  document.getElementById('stat-skip').textContent = `${skip} boş`;
+
+  // Grade
+  let grade, msg;
+  const p = score / 50 * 100;
+  if (p >= 91) { grade = '🏆 Əla'; msg = 'Mükəmməl nəticə! Siz bu mövzunu çox yaxşı mənimsəmisiniz.'; }
+  else if (p >= 81) { grade = '✨ Çox Yaxşı'; msg = 'Əla nəticə! Bir neçə mövzuya diqqət yetirin.'; }
+  else if (p >= 71) { grade = '👍 Yaxşı'; msg = 'Yaxşı nəticə. Zəif mövzuları gözden keçirin.'; }
+  else if (p >= 61) { grade = '📚 Kafi'; msg = 'Orta nəticə. Daha çox məşq tələb olunur.'; }
+  else { grade = '💪 Çalışın'; msg = 'Zəif nəticə. Mövzuları yenidən oxumağı tövsiyə edirik.'; }
+
+  document.getElementById('result-grade').textContent = grade;
+  document.getElementById('result-msg').textContent = msg;
+
+  // Review list
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+  questions.forEach((q, i) => {
+    const ua = userAnswers[i];
+    const isCorrect = ua === q.a;
+    const isSkip = ua === null;
+
+    const item = document.createElement('div');
+    item.className = 'review-item ' + (isSkip ? 'r-skip' : isCorrect ? 'r-correct' : 'r-wrong');
+
+    let ansHtml = '';
+    if (isSkip) {
+      ansHtml = `<span class="r-label r-correct-text">Düzgün cavab:</span>${q.o[q.a]}`;
+    } else if (isCorrect) {
+      ansHtml = `<span class="r-label r-correct-text">✓ Düzgün:</span>${q.o[q.a]}`;
+    } else {
+      ansHtml = `<span class="r-label r-wrong-text">✗ Sizin:</span>${q.o[ua]} &nbsp;|&nbsp; <span class="r-label r-correct-text">Düzgün:</span>${q.o[q.a]}`;
+    }
+
+    item.innerHTML = `
+      <div class="review-q">${i + 1}. ${q.q}</div>
+      <div class="review-ans">${ansHtml}</div>
+    `;
+    reviewList.appendChild(item);
+  });
+}
+
+function restartQuiz() {
+  document.getElementById('result-screen').classList.remove('active');
+  document.getElementById('start-screen').classList.add('active');
+  // Reset arc
+  document.getElementById('score-arc').style.transition = 'none';
+  document.getElementById('score-arc').style.strokeDashoffset = '364.4';
+}
+</script>
+</body>
+</html>

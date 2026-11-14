@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNEC Finance | Forrest Gump Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; max-width: 700px; margin: 0 auto; }
+        .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .option { display: block; margin: 8px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+        .option:hover { background-color: #eef; }
+        .correct { background-color: #d4edda !important; border-color: #c3e6cb; }
+        .incorrect { background-color: #f8d7da !important; border-color: #f5c6cb; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:hover { background: #0056b3; }
+        #score-board { font-size: 18px; font-weight: bold; text-align: center; }
+
+        .hero { margin-top: 30px; background: linear-gradient(135deg, #0b3d91, #1d6fd1); color: #fff; border-radius: 12px; padding: 40px 28px; text-align: center; box-shadow: 0 4px 14px rgba(11,61,145,0.3); }
+        .badge { display: inline-block; background: rgba(255,255,255,0.18); padding: 6px 16px; border-radius: 20px; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; }
+        .hero h1 { margin: 18px 0 6px; font-size: 40px; }
+        .hero .subtitle { margin: 0 0 24px; font-size: 18px; opacity: 0.92; }
+        .stats { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+        .stats div { background: rgba(255,255,255,0.14); border-radius: 8px; padding: 12px 18px; min-width: 100px; }
+        .stats strong { display: block; font-size: 24px; }
+        .stats span { font-size: 12px; opacity: 0.85; }
+        .hero .note { font-size: 14px; opacity: 0.85; margin: 0 0 8px; }
+        .hero button { background: #fff; color: #0b3d91; font-weight: bold; padding: 12px 36px; font-size: 17px; }
+        .hero button:hover { background: #e8f0ff; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div class="hero">
+        <div class="badge">UNEC &middot; Finance</div>
+        <h1>Forrest Gump</h1>
+        <p class="subtitle">30 random questions from 500 questions</p>
+        <div class="stats">
+            <div><strong>30</strong><span>questions per test</span></div>
+            <div><strong>500</strong><span>questions in the bank</span></div>
+            <div><strong>5</strong><span>options, reshuffled</span></div>
+        </div>
+        <p class="note">Every attempt gives you a different set of questions and a different order of answers.</p>
+        <button onclick="startQuiz()">Start Test</button>
+    </div>
+</div>
+
+<script>
+// AŞAĞIDAKİ "allQuestions" MASSİVİNİN İÇİNİ ÖZ JSON FAYLINIZLA ƏVƏZ EDİN:
+const allQuestions = [
+{"q":"Where was Forrest Gump born?","o":["Mobile, Alabama","Atlanta, Georgia","Houston, Texas","San Francisco, California","Boston, Massachusetts"],"a":0},
+{"q":"What caused the death of Forrest's father?","o":["He was killed in action during a war","He was involved in a severe car accident","A large box of bananas fell on him while working on a ship","A kitchen explosion at work","He fell overboard during a storm"],"a":2},
+{"q":"In what form did Forrest enjoy eating bananas?","o":["Dried bananas","Banana cake","Banana ice cream","Freshly picked bananas","Banana juice"],"a":1},
+{"q":"How did girls react when young Forrest wanted to play with them?","o":["They played with him enthusiastically","They ran away from him","They hit him with stones","They complained to the teacher","They invited him to their homes"],"a":1},
+{"q":"Who was the only girl at the ordinary school who did not run away from Forrest and walked home with him?","o":["Miss Henderson","Jenny Curran","Raquel Welch","Sue","Ann"],"a":1},
+{"q":"How many years did Forrest stay at the special 'idiot school'?","o":["1–2 years","3–4 years","5–6 years","8 years","10 years"],"a":2},
+{"q":"What dramatic physical change happened to Forrest when he turned 13?","o":["He grew six inches in six months","He grew one foot in two months","He grew two inches in one year","His height remained unchanged","He grew four inches in three months"],"a":0},
+{"q":"Where did Coach Fellers put Forrest's belongings when taking him to the new high school?","o":["In a red backpack","In a brown paper bag","In a wooden crate","In a black suitcase","In a plastic bag"],"a":1},
+{"q":"What did Coach Fellers make Forrest do 20 times to check his equipment?","o":["Put on and take off his football uniform","Run around the field","Throw a football","Jump up and down","Weigh himself on a scale"],"a":0},
+{"q":"Who was the kind teacher that taught Forrest how to read at high school?","o":["Miss Henderson","Mr. Tribble","Coach Bryant","Colonel Gooch","Miss Curran"],"a":0},
+{"q":"What did a boy in the school cafeteria throw at Forrest after teasing him?","o":["An apple","Water","Milk","Soup","A banana"],"a":2},
+{"q":"How many players did it take to stop and tackle Forrest when he ran with the ball?","o":["Two players","Four players","Six players","Eight players","Ten players"],"a":3},
+{"q":"What was Jenny wearing when she went to the movies with Forrest?","o":["A white dress with a pink flower in her hair","Black jeans and a t-shirt","A red evening gown","A blue tracksuit","A green skirt"],"a":0},
+{"q":"Which movie were Forrest and Jenny watching at the cinema?","o":["Titanic","Bonnie and Clyde","Star Wars","Casablanca","Gone with the Wind"],"a":1},
+{"q":"What happened after Forrest inadvertently tore Jenny's dress at the cinema?","o":["Jenny thanked him","Two men and four policemen took Forrest to the police station","The movie was stopped and everyone left","Forrest ran away immediately","Jenny slapped him"],"a":1},
+{"q":"What saved Forrest from being sent to prison after the cinema incident?","o":["An acceptance letter from the university to play football","His mother paying a heavy fine","Jenny telling the police the truth","Coach Fellers standing bail for him","Forrest offering a formal apology"],"a":0},
+{"q":"How did Coach Bryant intimidate the players on his first day at university?","o":["'The last person to reach the practice field will be riding on my shoe!'","'You will run 100 laps as punishment!'","'You will all be kicked off the team!'","'You will go without food!'","'You will pay a fine!'"],"a":0},
+{"q":"What did Forrest's university roommate Curtis say about Forrest's hometown of Mobile?","o":["That it was a stupid town","That it was a beautiful coastal city","That he wanted to visit it","That it was a massive metropolis","That it was a quiet resort"],"a":0},
+{"q":"After what helpful act did Forrest tell Curtis: 'I may be an idiot, but I'm not stupid'?","o":["Playing a game of chess","Helping him change a flat tire on his car","Cleaning up their dorm room","Cooking a meal for him","Explaining a course lecture"],"a":1},
+{"q":"Why was Bubba unable to play in the first university football game?","o":["Because he broke his foot during practice","Because he fell ill","Because he was suspended","Because he visited his family","Because he quit football"],"a":0},
+{"q":"How did Forrest learn to play the mouth harmonica?","o":["From a teacher at a music school","He didn't take lessons; he picked up Bubba's harmonica and played it himself","Jenny taught him","His mother taught him","Coach Bryant taught him"],"a":1},
+{"q":"How much did Jenny pay Forrest every Friday for playing in her band at the Student Center?","o":["10 dollars","25 dollars","50 dollars","100 dollars","15 dollars"],"a":1},
+{"q":"What did Coach Bryant tell Forrest to do when the opposing team was leading 28-7 at the Orange Bowl?","o":["'Run like a wild animal!'","'Stay strictly on defense!'","'Pass the ball immediately!'","'Leave the field!'","'Waste as much time as possible!'"],"a":0},
+{"q":"Who was the kicker that scored the field goal bringing the score to 28-24 in the Orange Bowl?","o":["Gwinn","Weasel","Curtis","Bubba","Forrest"],"a":1},
+{"q":"Why did Forrest have to leave the university?","o":["Because he was not smart/capable enough in his academic classes","Because he got into a fight","Because he suffered a career-ending injury","Because he couldn't afford tuition","Because he ran away with Jenny"],"a":0},
+{"q":"Why was Forrest's mother crying when he returned home from university?","o":["Because his army draft letter had arrived","Because Forrest's team lost","Because their house was sold","Because she fell ill","Because Jenny left town"],"a":0},
+{"q":"How long was Forrest's bus ride to Fort Benning army base in Georgia?","o":["10 hours","24 hours","About a hundred hours","50 hours","5 hours"],"a":2},
+{"q":"In what vessel did Forrest cook the army food when the cook fell ill?","o":["In a six-foot water boiler/vat","In a small frying pan","In a bucket","In an electric oven","Over an open campfire"],"a":0},
+{"q":"What happened after Forrest cooked the food in the large water boiler for about an hour?","o":["The boiler shook violently and exploded, covering everyone in food","The food burned to ashes","The food turned out delicious","The water completely evaporated","The kitchen caught fire"],"a":0},
+{"q":"How many consecutive nights did enemy soldiers try to blow up Forrest's platoon's shower hole in Vietnam?","o":["1 night","3 nights","5 nights","10 nights","2 nights"],"a":2},
+{"q":"Which old friend did Forrest unexpectedly run into in the jungles of Vietnam?","o":["Curtis","Bubba","Coach Fellers","Mr. Tribble","Rudolph"],"a":1},
+{"q":"What news did Bubba share with Forrest about Jenny Curran?","o":["That she left school and joined an anti-war protest group","That she got married","That she became a doctor","That she became a famous movie actress","That she returned home"],"a":0},
+{"q":"During the valley combat in the jungle, how many meters left of the big tree was the machine gun placed?","o":["10 meters","25 meters","50 meters","100 meters","5 meters"],"a":2},
+{"q":"Which soldier was shot in the head after killing 10 to 15 enemy soldiers with the machine gun?","o":["Bones","Doyle","Bubba","Forrest","Curtis"],"a":0},
+{"q":"Which wounded soldier did Forrest rescue by carrying him over his shoulder up the hill?","o":["Bones","Doyle","Bubba","Curtis","Mike"],"a":1},
+{"q":"When monsoon rains started in Vietnam, for how long did it rain non-stop?","o":["1 week","1 month","Two months","5 months","3 weeks"],"a":2},
+{"q":"Where was Bubba hit when he was shot in the rice paddy?","o":["In his arm","Twice in his stomach","In his head","In his leg","In his shoulder"],"a":1},
+{"q":"What did Bubba ask Forrest to do for him right before he died?","o":["To play a song on the harmonica","To write a letter to his mother","To start the shrimp business","To give him some water","To run away from the war"],"a":0},
+{"q":"What was the very last word Bubba whispered softly as he passed away?","o":["'Jenny'","'Home'","'Forrest'","'Goodbye'","'Mother'"],"a":1},
+{"q":"Where was Forrest wounded during the battle in Vietnam?","o":["In his arm","In his stomach","In his head","In the back of his leg","In his shoulder"],"a":3},
+{"q":"In which city's hospital was Forrest treated for two months after being wounded?","o":["Da Nang","Ho Chi Minh City","Hanoi","Saigon","Hue"],"a":0},
+{"q":"Who taught Forrest how to catch shrimp with a net at the Da Nang hospital?","o":["Mr. Chi","Colonel Gooch","Big Sam","Mr. Tribble","Mike"],"a":0},
+{"q":"Which officer escorted Forrest from Vietnam back to America to meet the President?","o":["Coach Fellers","Colonel Gooch","Mr. Tribble","General Smith","Coach Bryant"],"a":1},
+{"q":"What did a protester throw at Colonel Gooch's face at San Francisco airport?","o":["An apple","A tomato","An egg","Water","A stone"],"a":1},
+{"q":"Where did Forrest hide for about an hour to escape the hostile crowd at the airport?","o":["Locked inside a bathroom","Inside an airplane","Inside a car","In a cafeteria","In a trash bin"],"a":0},
+{"q":"What did the President do when Forrest's stomach growled loudly after receiving his medal?","o":["Invited him to have breakfast together","Gave him a glass of water","Scolded him","Called a doctor","Laughed at him"],"a":0},
+{"q":"What did Forrest and the President of the United States do together during breakfast?","o":["Played chess","Watched TV","Discussed football","Listened to music","Read newspapers"],"a":1},
+{"q":"What happened after Forrest pulled down his pants to show the President his wound?","o":["Photographers took pictures and it was published on the front page of the newspaper","The President had him arrested","The Colonel thanked him","Nobody paid attention","It was broadcast live on TV"],"a":0},
+{"q":"Which club did Forrest go to in Boston in search of Jenny?","o":["Hodaddy Club","Student Club","Harvard Bar","Orange Club","Mobile Club"],"a":0},
+{"q":"What did Jenny tell Forrest about her boyfriend Rudolph in Boston, and how did Rudolph look?","o":["He was a small student sitting on the floor with his eyes shut","He was a big athlete","He was a wealthy businessman","He was a band leader","He was an angry teacher"],"a":0},
+{"q":"While at Da Nang hospital, what music group did Forrest learn Jenny was playing in from her letter?","o":["The Rolling Stones","The Broken Eggs","The Harvard Boys","The Orange Birds","The Country Stars"],"a":1},
+{"q":"Where did Jenny's music group perform two nights a week near Harvard University?","o":["Harvard Club","Boston Bar","Hodaddy Club","Orange Club","Student Center"],"a":2},
+{"q":"How long did Forrest sit at the bar waiting for Jenny after arriving at the club in Boston?","o":["1 hour","2–3 hours","5–6 hours","All night","Half an hour"],"a":2},
+{"q":"What strange accessory was Jenny wearing when she took the stage in Boston?","o":["A red hat and coat","Sunglasses at night","A short wig","A tracksuit","A military uniform"],"a":1},
+{"q":"Why was Jenny expelled from her college?","o":["Because she failed her classes","Because a boy was found in her dorm room one night","Because she argued with professors","Because she skipped classes for concerts","Because she couldn't pay tuition"],"a":1},
+{"q":"What was Jenny's boyfriend Rudolph doing inside her Boston apartment?","o":["Playing guitar","Sitting on the floor with his eyes shut","Studying for exams","Cooking food","Sleeping on the couch"],"a":1},
+{"q":"What incident caused Forrest to part ways with Jenny again in Boston?","o":["Jenny saw Forrest sitting and kissing another girl outside the club","Forrest broke a musical instrument","A physical fight with Rudolph","Forrest getting arrested by police","Jenny moving out of town"],"a":0},
+{"q":"To which city did Jenny go after arguing with Forrest to participate in anti-war activities?","o":["New York","Washington, D.C.","Chicago","Indianapolis","Los Angeles"],"a":1},
+{"q":"How did Jenny get out of jail after Forrest went to her house in Washington and learned she was arrested?","o":["Forrest paid her bail fine","Her friends managed to get her released after she spent the night there","The police realized they arrested the wrong person","She was released on parole","Her teacher intervened"],"a":1},
+{"q":"What did Jenny and her friends ask Forrest to do at the anti-war protest rally?","o":["Play his harmonica","Give a political speech","Wear his military uniform and throw his Vietnam medal in front of the crowd","Block the police force","Hold a banner at the front"],"a":2},
+{"q":"What happened when Forrest threw his Vietnam medal, leading to his arrest?","o":["The medal fell into the river","The medal hit one of the President's men","The medal got lost in the crowd","Forrest hit a journalist","Police refused to let him retrieve it"],"a":1},
+{"q":"Where was Forrest sent after the authorities realized he was an idiot following his arrest?","o":["Back home to Alabama","To a special hospital for idiots","Back into active army duty","To university","To Boston"],"a":1},
+{"q":"Which government facility did doctors decide to transfer Forrest to from the special hospital?","o":["NASA (Houston, Texas)","A Military Academy","A Sports Complex","A Chess Club","A Hollywood Studio"],"a":0},
+{"q":"Who accompanied Forrest on NASA's space mission into space?","o":["Two military pilots","A female astronaut and a male ape named Sue","Coach Bryant and Sue","A doctor and an engineer","Only Colonel Gooch and Sue"],"a":1},
+{"q":"Where did the spacecraft crash land instead of landing in the ocean?","o":["In a desert","In a dense jungle","On a mountain ridge","In a city center","In the middle of the sea"],"a":1},
+{"q":"How many years later did NASA officials finally find Forrest and the ape Sue in the jungle?","o":["1 year","2 years","4 years","5 years","6 months"],"a":2},
+{"q":"Who taught Forrest how to play chess while they were living in the jungle?","o":["Big Sam","Sue the ape","Mr. Tribble","Mr. Chi","Colonel Gooch"],"a":0},
+{"q":"At which factory in Indianapolis did Forrest learn Jenny was working after returning from space?","o":["A banana factory","The Temperer factory","An automobile plant","A clothing factory","A canning factory"],"a":1},
+{"q":"How did Forrest start earning money while waiting for Jenny in an Indianapolis bar?","o":["Playing harmonica","Arm-wrestling patrons for bets","Playing chess for money","Cooking in the kitchen","Playing card games"],"a":1},
+{"q":"Approximately how much money did Forrest earn per week from arm-wrestling?","o":["50 dollars","100 dollars","200 dollars","500 dollars","1000 dollars"],"a":2},
+{"q":"Who offered to coach Forrest and turn him into a professional wrestler?","o":["Mike","Curtis","Moses","Big Sam","Rudolph"],"a":0},
+{"q":"Why did Jenny become upset with Forrest and leave him a farewell note?","o":["Because Forrest stopped talking to her","Because Forrest dishonestly bet money on himself to lose a fight","Because Forrest moved to another city","Because Forrest preferred playing chess","Because Forrest changed careers"],"a":1},
+{"q":"What realization did Forrest come to about himself after reading Jenny's departure letter?","o":["That he was very wealthy","That he realized for the first time he was a real idiot","That he was extremely lucky","That he was a great athlete","That he was a talented musician"],"a":1},
+{"q":"What event did Forrest encounter inside a hotel when his bus stopped in Nashville on his way home?","o":["A music concert","A chess tournament","An arm-wrestling match","A boxing bout","A movie filming"],"a":1},
+{"q":"Who was the old man playing chess against himself near the hotel doorway in Nashville?","o":["Mr. Tribble","Big Sam","Mr. Felder","Honest Ivan","Coach Fellers"],"a":0},
+{"q":"How long did it take Forrest to win his first chess game against Mr. Tribble?","o":["10 minutes","Half an hour","An hour","Two hours","Five minutes"],"a":2},
+{"q":"To which city did Mr. Tribble take Forrest to compete in a major chess tournament?","o":["New York","Los Angeles","Chicago","Miami","Washington"],"a":1},
+{"q":"Which famous movie star did director Mr. Felder invite Forrest to co-star with in a jungle movie in Los Angeles?","o":["Marilyn Monroe","Raquel Welch","Sally Field","Elizabeth Taylor","Audrey Hepburn"],"a":1},
+{"q":"What unexpected disruption occurred during the movie scene filming?","o":["Sue the ape suddenly appeared and created havoc","A live tiger escaped","Local natives protested","A bear attacked the set","Another actor walked off"],"a":0},
+{"q":"How quickly did Forrest win his first round match at the chess tournament in the Beverly Hills Hotel?","o":["1 minute","7 minutes","15 minutes","30 minutes","1 hour"],"a":1},
+{"q":"Who was the Russian world champion chess opponent Forrest faced in the tournament final?","o":["Honest Ivan","Big Boris","Captain Alex","Master Sergei","Vladimir"],"a":0},
+{"q":"What unexpected event interrupted the final match just as 'Honest Ivan' was about to win?","o":["Forrest delivered checkmate","Sue the ape escaped into the room and jumped onto the chessboard","Ivan resigned the game","Time ran out","The chessboard broke"],"a":1},
+{"q":"How much money did Mr. Tribble hand to Forrest from his tournament earnings?","o":["1,000 dollars","2,500 dollars","Almost five thousand dollars","10,000 dollars","500 dollars"],"a":2},
+{"q":"What advice did Mr. Tribble give Forrest after handing him the money?","o":["To stay in Hollywood as an actor","To take Sue and return to Alabama to start the shrimp business","To travel to Europe","To enter another chess tournament","To form a new music band"],"a":1},
+{"q":"At what time in the morning did Forrest and Sue arrive at Mobile train station?","o":["12:00 AM","6:00 AM","Three o'clock in the morning","9:00 PM","3:00 PM"],"a":2},
+{"q":"Where did Forrest and Sue spend their first night after arriving in Mobile?","o":["At his mother's house","At a hotel","In an empty building","On the train","On a park bench"],"a":2},
+{"q":"What breakfast food did Forrest buy for Sue the ape in the morning?","o":["Apples","Bananas","Bread","Shrimp","Milk"],"a":1},
+{"q":"Which town did Forrest and Sue travel to in order to meet Bubba's parents and start the shrimp business?","o":["Bayou La Batre","Fort Benning","Mobile","Savannah","Clear Point"],"a":0},
+{"q":"How long did it take to fully set up the shrimp business, purchase a boat, and acquire nets?","o":["One week","Two weeks","Almost a month","Six months","One year"],"a":2},
+{"q":"How much money was earned from the shrimp business at the end of the first year?","o":["10,000 dollars","30,000 dollars","50,000 dollars","75,000 dollars","100,000 dollars"],"a":1},
+{"q":"Who came to work for Forrest's expanding shrimp business after the first successful year?","o":["His mother, Mr. Tribble, Curtis, and Bubba's father","Only his mother","Coach Fellers and Miss Henderson","Colonel Gooch and Mike","Jenny and her brother-in-law"],"a":0},
+{"q":"What heartbreaking news did Forrest learn when visiting Jenny's mother's house to find her?","o":["That Jenny was critically ill","That Jenny had married two years ago and was living in North Carolina","That Jenny had moved abroad","That Jenny quit singing","That Jenny was in prison"],"a":1},
+{"q":"What was the total revenue of the shrimp business at the end of the second year?","o":["50,000 dollars","75,000 dollars","100,000 dollars","150,000 dollars","200,000 dollars"],"a":1},
+{"q":"Which city did Forrest travel to for a vacation on the ticket seller's recommendation?","o":["Savannah","Boston","Chicago","Miami","Atlanta"],"a":0},
+{"q":"What happened while Forrest was playing his harmonica in a Savannah park?","o":["Police chased him away","Passersby started dropping money into his coffee cup","His harmonica broke","He started playing chess","Children laughed at him"],"a":1},
+{"q":"How much money was Forrest making per day playing harmonica in the park after one week?","o":["2 dollars","5 dollars","10 dollars","25 dollars","50 dollars"],"a":2},
+{"q":"Who was the woman standing beside a young boy watching Forrest perform in the park?","o":["Jenny Curran","Miss Henderson","Jenny's mother","Raquel Welch","Mr. Tribble's wife"],"a":0},
+{"q":"What truth did Jenny reveal to Forrest in the park regarding young Little Forrest?","o":["That he didn't want to play sports","That Little Forrest was Forrest's son and was very smart, not an idiot","That he was adopted","That he was sick","That his name was Rudolph"],"a":1},
+{"q":"What did Little Forrest want to become when he grew up?","o":["A chess master","A football player","An astronaut","A musician","An actor"],"a":1},
+{"q":"To whom did Forrest instruct Mr. Tribble to give the remaining money from the shrimp business at the end?","o":["Only to his mother","To Jenny and Little Forrest","To Coach Bryant","To his jungle companions","To a military hospital"],"a":1},
+{"q":"How does Forrest describe himself in the opening lines of the book?","o":["As a born genius who was unlucky","As a born idiot, but smarter than people think","As a strong athlete, but a poor student","Only as a war hero","As a gentle, shy sailor"],"a":1},
+{"q":"When did Forrest say his mother named him 'Forrest'?","o":["When he turned 5 years old","As soon as he was born","When he started school","When he turned 13","A year after his father died"],"a":1},
+{"q":"What does Forrest state about his feelings toward bananas after his father's death?","o":["That he loved bananas very much","That he didn't like raw bananas, only banana cake","That he ate bananas every day","That he planted a banana tree","That he drank banana juice"],"a":1},
+{"q":"How was Forrest's physical size described when he reached 16 years of age?","o":["He was bigger and heavier than all the other boys at school","He was very thin and small","He was shorter than everyone else","He was completely unathletic","He looked sickly"],"a":0},
+{"q":"Where were Forrest's desk belongings packed when Coach Fellers took him to high school?","o":["In a black leather bag","In a brown paper bag","In a wooden box","In a plastic bag","In a military duffel"],"a":1},
+{"q":"How many times did Coach Fellers require Forrest to put on and take off his uniform to ensure he could do it easily?","o":["5 times","10 times","20 times","50 times","100 times"],"a":2},
+{"q":"What was the hair color of the grown-up Jenny Curran when Forrest saw her in the school cafeteria?","o":["Blonde","Black hair","Red","Brown","Gray"],"a":1},
+{"q":"During which scene of 'Bonnie and Clyde' at the cinema did Forrest laugh loudly?","o":["A comedy scene","Scenes where people were shooting and killing each other","A dancing scene","A lion chase scene","A romantic scene"],"a":1},
+{"q":"What was Forrest's mother doing at the police station following the cinema incident?","o":["Yelling at the police officers","Crying uncontrollably","Laughing","Writing out a fine slip","Waking up a sleeping Forrest"],"a":1},
+{"q":"What strict rule did Coach Bryant announce during his first meeting with the university players?","o":["The last person to reach practice will be riding on his shoe","Late arrivals will be expelled from the team","Late arrivals will pay a $50 fine","Losers will receive no food","Non-runners will clean the locker room"],"a":0},
+{"q":"What mistake did Forrest make during his very first university football practice?","o":["He dropped the ball","He ran in the wrong direction toward the wrong goal","He threw the ball at the coach","He refused to run","He ran out of bounds"],"a":1},
+{"q":"How did roommate Curtis react when Forrest helped him change his car's flat tire?","o":["He thanked him and gave him money","He snapped: 'If you're an idiot, how do you know how to do that?'","They became instant best friends","He gifted him the car","He said nothing at all"],"a":1},
+{"q":"Why was Bubba not playing in the match when Forrest first met him at university?","o":["Because he failed his academic classes","Because he broke his foot during practice","Because he was serving a suspension","Because he was on hospital duty","Because he played an instrument instead"],"a":1},
+{"q":"What did Bubba say after Forrest picked up his harmonica and played a tune?","o":["'Stop playing that!'","He said excitedly: 'Good, good, good!'","'That sounds terrible'","He snatched the harmonica back","He called the dorm supervisor"],"a":1},
+{"q":"What was Jenny wearing when she performed on stage at the Student Center?","o":["Shorts and a t-shirt","A long dress","A pantsuit","A military uniform","Jeans and a jacket"],"a":1},
+{"q":"How long after listening to Jenny's band at the Student Center did Forrest join in with his harmonica?","o":["After 5 minutes","After listening for about an hour","After the whole concert ended","Two days later","Immediately during the first song"],"a":1},
+{"q":"How did Forrest describe colliding with opposing players during the Orange Bowl game?","o":["Soft as silk","Like crashing into a group of big men (Crash!)","Like a light touch","Like jumping into water","Like the wind"],"a":1},
+{"q":"To which field line did Gwinn advance the ball after opposing defenders double-teamed Forrest?","o":["50-yard line","15-yard line","1-yard line","10-yard line","100-yard line"],"a":1},
+{"q":"How did Coach Bryant say goodbye when Forrest had to leave the university?","o":["He said they had never had a better year and wished him good luck","He scolded and dismissed him","He offered him money to stay","He called his mother to complain","He banned him from sports"],"a":0},
+{"q":"What was Forrest's opinion of the army food served at Fort Benning?","o":["It was delicious","It was terrible and bad","It was better than his mother's cooking","They only served fruit","There was no food at all"],"a":1},
+{"q":"What skills did military instructors teach Forrest at the army base?","o":["Playing chess and driving cars","Shooting weapons, throwing hand grenades, and crawling on his stomach","Cooking and sewing","Writing in English","Flying airplanes"],"a":1},
+{"q":"What instructions did another soldier give Forrest when the cook fell ill?","o":["'Throw everything you see in the cupboard into a big pot and cook it'","'Only cook tomato soup'","'Read the recipe book'","'Hand out bread and butter'","'Roast meat in the oven'"],"a":0},
+{"q":"How long after Forrest started cooking did the 6-foot metal boiler explode?","o":["After 10 minutes","After about an hour","After five hours","After one day","After two hours"],"a":1},
+{"q":"What was the 'shower' used by soldiers in Vietnam actually made of?","o":["A modern shower cubicle","A long hole dug in the ground","A wooden hut","A tent structure","An oil drum"],"a":1},
+{"q":"Whom did Forrest unexpectedly encounter when he found other soldiers in the jungle after a helicopter crash?","o":["Coach Fellers","Bubba","Curtis","Mr. Tribble","Jenny's father"],"a":1},
+{"q":"What did Forrest do after machine gunner Bones was hit during the valley battle?","o":["Dropped his weapon and ran","Picked up the gun and carried wounded Doyle over his shoulder up the hill","Hid behind a tree","Surrendered","Called for air support"],"a":1},
+{"q":"What frightened the enemy soldiers as Forrest ran up the hill carrying wounded Doyle?","o":["Forrest's heavy weapon","Forrest shouting and screaming at the top of his lungs","An approaching plane","Heavy fog","Approaching tanks"],"a":1},
+{"q":"How was Bubba hit when he was shot in the rice paddy after two months of non-stop rain?","o":["Twice in the stomach","Single bullet to the head","In the arm","With a knife","By shrapnel"],"a":0},
+{"q":"What comfort did Forrest provide to Bubba as Bubba lay dying in his arms?","o":["Read him a letter","Played a song on his mouth harmonica","Gave him water","Prayed for him","Bandaged his wound"],"a":1},
+{"q":"How long was Forrest treated at Da Nang military hospital after being wounded?","o":["1 week","Two months","Six months","One year","Three weeks"],"a":1},
+{"q":"What was the name of the local resident who taught Forrest how to catch shrimp with a net at Da Nang hospital?","o":["Mr. Chi","Big Sam","Honest Ivan","Moses","Rudolph"],"a":0},
+{"q":"Which officer accompanied Forrest from Vietnam to Washington to meet the President?","o":["Coach Bryant","Colonel Gooch","Mr. Tribble","General Smith","Coach Fellers"],"a":1},
+{"q":"Who were the 2,000 people waiting at San Francisco airport when Forrest landed?","o":["Forrest's sports fans","Anti-war protesters","Journalists","Military families","Athletes"],"a":1},
+{"q":"How long did Forrest hide in the bathroom at the airport to escape the protesters?","o":["10 minutes","Almost an hour","All night","5 minutes","Two hours"],"a":1},
+{"q":"What did a young girl insultingly ask Colonel Gooch and Forrest while sitting at a bar in Washington?","o":["'Buy me a drink!'","'How many babies did you kill today, you big ape?'","'You are very brave'","'Where are you from?'","'Pay for my drink!'"],"a":1},
+{"q":"Where did the President invite Forrest after hearing his stomach growl loudly at the White House?","o":["To have breakfast together","To walk in the garden","To the conference room","To a hospital","To play chess"],"a":0},
+{"q":"What did the President of the United States and Forrest do together during breakfast?","o":["They watched TV","Read books","Discussed newspapers","Played harmonica","Played football"],"a":0},
+{"q":"Where was the photograph published after Forrest pulled down his pants to show the President his wound?","o":["In a private military journal","On the front page of the newspaper","On the back page of a magazine","As a commercial on TV","In a school yearbook"],"a":1},
+{"q":"What was the name of the music band Jenny sang with in Boston?","o":["The Rolling Stones","The Broken Eggs","The Harvard Boys","The Orange Birds","The Country Stars"],"a":1},
+{"q":"What unusual accessory was Jenny wearing on stage at the Hodaddy Club in Boston?","o":["A red hat","Sunglasses at night","Leather gloves","A gold chain","A black mask"],"a":1},
+{"q":"How was Jenny's boyfriend Rudolph sitting inside her Boston apartment?","o":["Reading a book","Sitting on the floor with his eyes shut","Eating food","Playing harmonica","Sleeping"],"a":1},
+{"q":"What did Jenny say when she saw Forrest sitting with another girl outside the club in Boston?","o":["'You're just like the rest of them, all men are the same!'","'Congratulations!'","'Introduce her to me'","'I'm very glad'","'Get out of Boston!'"],"a":0},
+{"q":"Whom did Forrest's Vietnam medal hit when he threw it at the Washington protest rally?","o":["Jenny","One of the President's men","The police chief","It fell into water","The driver"],"a":1},
+{"q":"Why was the male ape sent into space with NASA named 'Sue'?","o":["Because it was a female ape","Because it was a male ape accidentally given a female name","Because Forrest named him","Because it was a Latin word","Named after a scientist"],"a":1},
+{"q":"Who taught Forrest how to play chess after their spacecraft crashed in the jungle?","o":["Big Sam","Mr. Chi","Mr. Tribble","Honest Ivan","Rudolph"],"a":0},
+{"q":"Which factory did Forrest go to in Indianapolis to search for Jenny after returning from space?","o":["A banana factory","The Temperer factory","An automobile plant","A canning factory","A textile mill"],"a":1},
+{"q":"Who coached Forrest and taught him professional wrestling in Indianapolis?","o":["Mike","Curtis","Moses","Big Sam","Rudolph"],"a":0},
+{"q":"What desire did Jenny express in her farewell letter when leaving Forrest in Indianapolis?","o":["That she wanted to be rich","That she wanted to live in an ordinary way","That she wanted to be a famous singer","That she wanted to go to war","That she wanted to move abroad"],"a":1},
+{"q":"How much was a ticket to watch the hotel chess tournament in Nashville?","o":["1 dollar","5 dollars","10 dollars","20 dollars","It was free"],"a":1},
+{"q":"Which movie star did director Mr. Felder pair Forrest with for the jungle film in Los Angeles?","o":["Marilyn Monroe","Raquel Welch","Elizabeth Taylor","Audrey Hepburn","Sally Field"],"a":1},
+{"q":"How long did Forrest's mother raise him alone after his father's death on the banana ship?","o":["Throughout his entire childhood","Only until he was 5","Until Forrest joined the army","Until Forrest graduated school","Until Coach Fellers arrived"],"a":0},
+{"q":"Which historical figure did Forrest's mother refer to when explaining his name 'Forrest'?","o":["A Vietnam war general","Civil War hero General Forrest","A famous football coach","The town mayor","A grandmaster chess player"],"a":1},
+{"q":"What did Forrest's mother do to afford new clothes for him when he grew rapidly at age 13?","o":["Applied to the city council","Worked extra jobs to save money","Sold house furniture","Took a bank loan","Asked Coach Fellers for help"],"a":1},
+{"q":"What did the school principal say about Forrest when Coach Fellers brought him to high school?","o":["'He will be the top student'","'He's an idiot, this isn't a special school'","'He could be great at sports'","'Take him to class immediately'","'He is a very quiet boy'"],"a":1},
+{"q":"What did Forrest do immediately after milk was thrown on him in the school cafeteria?","o":["Hit the boy and knocked him down","Picked up a chair and broke it","Got up from his chair and ran out of the cafeteria","Complained to the teacher","Cried quietly in the corner"],"a":2},
+{"q":"What did Forrest do after buying cinema tickets when going to the movies with Jenny?","o":["Bought popcorn and a soft drink for Jenny","Went straight into the hall and sat down","Presented flowers to Jenny","Called his mother","Invited his friends over"],"a":0},
+{"q":"What did Jenny do when police officers took Forrest to the station after the cinema incident?","o":["Followed them to the police station","Ran home crying out of fear","Shouted at the police to defend Forrest","Called the cinema manager","Took a taxi and left"],"a":1},
+{"q":"How did Forrest describe his feelings before his first university football game?","o":["Completely calm","Butterflies in his stomach and very nervous","Wanted to refuse to play","Scared of the coach","Thinking only about Jenny"],"a":1},
+{"q":"What did roommate Curtis do at night when sharing a room with Forrest?","o":["Helped Forrest study","Turned the radio on loudly and played rock music","Played chess","Went to sleep early","Cleaned the room"],"a":1},
+{"q":"What sound came out when Forrest first blew into Bubba's mouth harmonica?","o":["A terrible, harsh screeching sound","Beautiful, harmonious music","A loud train-whistle-like sound","No sound at all","The harmonica broke"],"a":2},
+{"q":"On which nights did Jenny's band 'The Broken Eggs' perform at the Student Center?","o":["Every night","Friday and Saturday nights","Only Sunday nights","Tuesday nights","Once a week on Wednesdays"],"a":1},
+{"q":"What did Coach Bryant tell his players in the locker room when trailing 28-7 at the Orange Bowl?","o":["'You've got to go out there and leave everything on the field!'","'We've already lost, take a rest'","'We are changing tactic completely'","'We will keep Forrest on the bench'","'Do not go onto the field'"],"a":0},
+{"q":"Which subjects did Forrest fail when he was academically failed at university?","o":["Mathematics and English","History and Geography","Physics and Chemistry","Physical Education","Music and Art"],"a":0},
+{"q":"Why was Forrest's mother worried when he received his army draft letter?","o":["Because there was a war in Vietnam and she feared he would be sent there","Because she didn't want him to quit sports","Because she would be left alone at home","Because they wouldn't earn money","Because army food was bad"],"a":0},
+{"q":"How did the sergeant wake up soldiers in the morning at Fort Benning?","o":["Ringing a bell","Yelling loudly and kicking beds with his boots","Blowing a whistle","Playing music","Splashing water"],"a":1},
+{"q":"What punishment did the captain assign Forrest after the kitchen boiler exploded?","o":["Cleaning all the army base latrines and the kitchen","Running 100 laps","Standing guard duty","Banning him from leaving base","Sending him home immediately"],"a":0},
+{"q":"How did Forrest feel about enemy soldiers on his first night in the Vietnam jungle?","o":["Scared that they could step out from behind the trees at any moment","Completely calm and slept well","Certain that enemies were far away","Waiting only for the rain to stop","Joking with Bubba"],"a":0},
+{"q":"What dream did Bubba and Forrest share while standing guard duty at night in Vietnam?","o":["Starting a shrimp business after the war ended","Returning to the football team","Eating home-cooked meals by their mothers","Going to Hollywood","Holding a chess tournament"],"a":0},
+{"q":"What did Forrest do when he carried wounded Doyle over his shoulder to the top of the hill?","o":["Placed him down and ran back to save others","Collapsed and fainted","Called for a medic","Started crying","Took his rifle and fired"],"a":0},
+{"q":"What were weather conditions like in the jungle after two months of non-stop monsoon rain?","o":["Extremely cold and freezing","Incredibly hot, humid, and infested with flies","Mild and foggy","It started snowing","Windy and stormy"],"a":1},
+{"q":"What advice did Mr. Chi give Forrest at Da Nang hospital while demonstrating shrimp net casting?","o":["'You must cast the net with your wrist, not your back'","'You need a huge ship for this'","'Shrimp are caught only at night'","'It's too difficult, you can't learn it'","'You must pay me money'"],"a":0},
+{"q":"What instruction did Colonel Gooch give Forrest on the flight to Washington?","o":["'Answer only when spoken to by the President, and say nothing extra'","'Tell journalists everything about Vietnam'","'Play harmonica for the President'","'Refuse to accept the medal'","'Don't leave my side'"],"a":0},
+{"q":"What did the President say after pinning the Medal of Honor on Forrest?","o":["'I'd like to see that wound with my own eyes'","'Have the doctors taken good care of it?'","'Is the wound very large?'","'You are a great hero'","'Do you feel pain?'"],"a":0},
+{"q":"What did Forrest do when the bouncer at Hodaddy Club refused to let him inside?","o":["Pushed the bouncer aside and walked right in","Bought a ticket","Called the police","Sat outside and waited","Left the city"],"a":0},
+{"q":"Which instruments made up Jenny's band 'The Broken Eggs' in Boston?","o":["Guitar, bass guitar, drums, and Forrest's harmonica","Piano, violin, and saxophone","Only guitar and drums","Accordion and flute","Only vocals"],"a":0},
+{"q":"How did Rudolph look at Forrest in Jenny's Boston apartment?","o":["Angrily and without uttering a word","With a warm smile","Standing up to throw him out","Asking who Forrest was","Offering Forrest a drink"],"a":0},
+{"q":"What did Forrest state when he approached the microphone at the Washington protest rally?","o":["That war was unnecessary and that his friend Bubba had died","That he loved the President","That he wanted to return to Alabama","That he was looking for Jenny","That he wanted to play football"],"a":0},
+{"q":"How did Forrest pass his free time at the special hospital for idiots?","o":["Playing ping-pong (table tennis)","Playing chess and reading books","Sleeping all day","Drawing pictures","Playing mouth harmonica"],"a":0},
+{"q":"Why did NASA scientists consider Forrest suitable for the space mission?","o":["Because he was unemotional and would not panic under stress","Because he was physically strong","Because he ran fast","Because he was a soldier","Because he was tall"],"a":0},
+{"q":"How did the female astronaut change her attitude toward Forrest after crashing in the jungle?","o":["She respected him after realizing she couldn't survive without his help","She refused to speak to him","She befriended Sue the ape","She ran to the local village","She protested against NASA"],"a":0},
+{"q":"How did Big Sam assist Forrest and the astronauts during their four years in the jungle?","o":["Provided local food, meat, and safe shelter","Provided only fish","Provided a chess set","Provided canned food from the US","Provided clothing"],"a":0},
+{"q":"What title did journalists give Forrest when he was rescued from the jungle and brought to the US?","o":["'The Space Hero Who Survived the Jungle'","'The Unlost Idiot'","'The Famous Athlete'","'The Vietnam Veteran'","'America's Best Chess Player'"],"a":0},
+{"q":"What job did Jenny do at the Temperer factory in Indianapolis?","o":["Inspecting metal parts and packing them into boxes","Working as an office secretary","Working in the cafeteria","Managing the factory","Carrying heavy loads"],"a":0},
+{"q":"How did patrons at the Indianapolis bar react whenever Forrest won an arm-wrestling bout?","o":["Cheered, threw money onto the table, and bought him drinks","Pushed him away from the table","Called the police","Watched silently","Left the bar"],"a":0},
+{"q":"What costume did Mike prepare for Forrest as a professional wrestler?","o":["A scary mask and a cape costume","Sports shorts","Military uniform","Astronaut suit","A standard suit"],"a":0},
+{"q":"Why did Jenny become sad when Forrest talked about math and making money?","o":["She felt Forrest was losing his honesty for the sake of money","She saw he had very little money","She wanted him to return to Alabama","She was afraid of Mike","She lost her job"],"a":0},
+{"q":"How did Mr. Tribble react when he first saw Forrest's chess move in Nashville?","o":["Stared in shock and took off his glasses","Stopped the game immediately","Started laughing","Scolded Forrest","Called police"],"a":0},
+{"q":"What did Sue the ape do during the tiger filming scene in Los Angeles?","o":["Jumped from a tree onto the tiger and frightened the director","Broke the camera","Ran away in fear","Attacked the actress","Started eating fruit"],"a":0},
+{"q":"What did Russian chess champion Honest Ivan tell the press about Forrest before their match?","o":["'He doesn't even know what chess is'","'He is a very strong opponent'","'I am afraid of him'","'It will be an interesting match'","'Let's postpone the match'"],"a":0},
+{"q":"What did Mr. Tribble do when Sue the ape jumped onto the chessboard in the final?","o":["Grabbed the ape, took him out, and apologized to everyone","Started laughing","Smashed the chessboard","Postponed the match","Fought with Ivan"],"a":0},
+{"q":"How did Mr. Tribble explain the envelope of money he gave Forrest after the tournament?","o":["'This is the fruit of your honest work, now go build your business'","'Give this money to your mother'","'Save it for the next tournament'","'Buy a new car with this'","'This is only half of it'"],"a":0},
+{"q":"What did Bubba's father say when he saw Forrest in Bayou La Batre?","o":["'My son wrote about you in his letters, welcome'","'I don't want to know you'","'We need help'","'Why did you come?'","'Shrimping is hard work'"],"a":0},
+{"q":"What color was Forrest's first purchased shrimp boat?","o":["Old white and blue","Red","Green","Black","Yellow"],"a":0},
+{"q":"What was the official name of Forrest's shrimp business?","o":["Bubba-Gump Shrimp Company","Forrest Shrimp Co.","Alabama Seafood","Mobile Shrimp Ltd.","Gump & Tribble Co."],"a":0},
+{"q":"What did Forrest's mother do upon learning that her son was making huge profits?","o":["Cried with pride and made a donation to the church","Moved out of town","Put all the money in the bank","Bought a new house","Became a business partner"],"a":0},
+{"q":"Which animal was accompanying Forrest in the Savannah park while he played harmonica?","o":["Sue the ape","A dog","A cat","A parrot","No animal was there"],"a":0},
+{"q":"What was Little Forrest holding when he approached Forrest in the park?","o":["A small toy football","A chocolate bar","A harmonica","A book","A banana"],"a":0},
+{"q":"Why did Jenny tell Forrest she lived alone in Savannah?","o":["To raise her son in a quiet, peaceful environment","Because she had too much work","Because she was waiting for Forrest","Because she argued with her family","Because she had no money"],"a":0},
+{"q":"How much of his million-dollar shrimp earnings did Forrest keep for himself?","o":["Just a small portion, enough to live simply and play harmonica","Half of the money","All of the money","100,000 dollars","Nothing at all"],"a":0},
+{"q":"What message does Forrest convey to the reader in the closing lines of the book?","o":["'Even if you're an idiot, you can still accomplish great things in life'","'Life is only about sports'","'Never trust anyone'","'I am no longer an idiot'","'War changes everything'"],"a":0},
+{"q":"What did Forrest's mother used to say about him during his school years?","o":["That he would become a great scientist","That Forrest was no different from other children and deserved his chance","That he should quit sports","That they should move to another town","That the doctors were right"],"a":1},
+{"q":"Where did Forrest run immediately after milk was dumped on him in the cafeteria?","o":["Home","To the nearby football field","To the teachers' room","To the restroom","To the school library"],"a":1},
+{"q":"What remark did Coach Fellers make upon seeing Forrest's running speed for the first time?","o":["'He runs like the wind!'","'This boy is a miracle!'","'I've never seen such speed'","'Give him a uniform immediately!'","'He will be team captain'"],"a":0},
+{"q":"What did Forrest's mother do when the police brought Forrest to the station after the cinema?","o":["Attacked the officers","Sat down and started crying","Called Jenny's father","Paid a fine and took Forrest home","Called Coach Fellers"],"a":1},
+{"q":"What physical feature of Forrest did Coach Bryant admire during their first meeting?","o":["His tall height and heavy weight","The size of his hands","His agility","His stamina","His eyesight"],"a":0},
+{"q":"What kind of music did roommate Curtis play loudly at night?","o":["Classical music","Loud Rock 'n' roll music","Jazz music","Folk songs","Religious songs"],"a":1},
+{"q":"What did Bubba say when he heard the first sound Forrest produced on his harmonica?","o":["'You must stop playing that immediately'","'Good, good, good!'","'You are already a professional'","'Teach me too'","'Give me back the harmonica'"],"a":1},
+{"q":"Which instrument did Forrest play along with Jenny's band at the Student Center?","o":["Guitar","Mouth harmonica","Drums","Piano","Saxophone"],"a":1},
+{"q":"What did Coach Bryant do in the locker room at half-time during the Orange Bowl game?","o":["Yelled furiously at the players","Calmly explained tactics","Took Forrest out of the game","Handed out water","Replaced the captain"],"a":0},
+{"q":"What did Forrest's mother say when he returned home after being failed at university?","o":["'You have ruined me'","'What are we going to do now, Forrest?'","'Go find another job'","'I knew this would happen'","'Go back to school'"],"a":1},
+{"q":"What did the sergeant think of Forrest as a soldier at Fort Benning?","o":["That he was the best soldier because he obeyed orders without question","That he should be sent home","That he was lazy","That he should be punished","That he was a coward"],"a":0},
+{"q":"Where was the army cook when the water boiler exploded in the kitchen?","o":["Standing in the kitchen","Lying sick in the hospital","Off base","Sleeping in barracks","Eating food"],"a":1},
+{"q":"Which facility did enemy soldiers target at night in Vietnam?","o":["The sleeping tents","The shower hole","The kitchen","The helipad","The ammo dump"],"a":1},
+{"q":"What favor did Bubba ask of Forrest if Forrest returned home from Vietnam?","o":["To visit his mother","To start the shrimp business","To form a music band","To continue playing football","To find Jenny"],"a":1},
+{"q":"Where did Forrest carry wounded Doyle over his shoulder during battle?","o":["Toward the river","Up the hill","Deep into the jungle","To headquarters","Toward the helicopter"],"a":1},
+{"q":"What was the condition of the soldiers' uniforms during two months of non-stop monsoon rain?","o":["Always wet and muddy","Dry and clean","Torn to shreds","Warm","Freshly changed"],"a":0},
+{"q":"How many times did Mr. Chi demonstrate net casting to Forrest at Da Nang hospital?","o":["Repeatedly, until Forrest mastered it completely","Only once","Three times","He didn't show, only explained","Twice"],"a":0},
+{"q":"What award did the President present to Forrest for his heroics in Vietnam?","o":["A gold watch","The Medal of Honor","A cash reward","A new car","A diplomatic rank"],"a":1},
+{"q":"What were protesters throwing at Colonel Gooch at the San Francisco airport?","o":["Tomatoes and apples","Eggs","Stones","Water","Paper"],"a":0},
+{"q":"What did the President ask Forrest during breakfast at the White House?","o":["How conditions were in Vietnam","Whether his stomach wound was hurting","How his mother was doing","Why he quit football","How old he was"],"a":1},
+{"q":"What did Jenny do when she saw Forrest at the Hodaddy Club in Boston?","o":["Hugged him instantly","Was surprised and came over to talk to him","Shouted and drove him away","Didn't leave the stage","Started crying"],"a":1},
+{"q":"What was Jenny's boyfriend Rudolph doing in Boston?","o":["Writing music","He was a student involved in protest movements","Working at a bar","Driving a cab","Painting art"],"a":1},
+{"q":"How did the crowd react when Forrest threw his Medal of Honor at the Washington rally?","o":["With cheers and loud shouts","In complete silence","With anger","They tried to catch it","With laughter"],"a":0},
+{"q":"Which game did Forrest play during his spare time at the special hospital?","o":["Football","Ping-pong","Volleyball","Basketball","Golf"],"a":1},
+{"q":"Why did NASA scientists believe Forrest was suitable as an astronaut?","o":["Because of his physical strength and straightforward nature","Because of his mathematical skills","Because of his piloting skills","Because he spoke English well","Because of high intelligence"],"a":0},
+{"q":"What did Sue the ape do after the spacecraft crashed in the jungle?","o":["Climbed up a tree","Stayed right beside Forrest","Ran away and got lost","Went to sleep","Attacked the astronauts"],"a":1},
+{"q":"How did Big Sam assist Forrest and the astronauts in the jungle?","o":["By giving them food and shelter","By taking them to his village","By calling the USA","By repairing their boat","By giving them a map"],"a":0},
+{"q":"What were Jenny's first words when she saw Forrest at the bar in Indianapolis?","o":["'Forrest! What are you doing here?'","'You shouldn't have come'","'Help me'","'Glad to see you'","'Go back'"],"a":0},
+{"q":"How did Forrest defeat his opponents in arm-wrestling matches at the bar?","o":["Slamming their hands down instantly with his massive physical strength","Using trickery","Tiring them out slowly","By opponents forfeiting","With the referee's help"],"a":0},
+{"q":"What costume did Mike dress Forrest in for professional wrestling?","o":["A scary mask and a special costume","Military uniform","Athletic shorts","School uniform","Plain clothing"],"a":0},
+{"q":"Where did Jenny leave her farewell letter for Forrest in Indianapolis?","o":["On top of the table","In Forrest's bag","On the bed","Under the door","In an envelope at the bar"],"a":0},
+{"q":"Where had Mr. Tribble set up his chessboard in Nashville?","o":["At the entrance/lobby of the hotel","In the park","In his hotel room","On the street","In a restaurant"],"a":0},
+{"q":"How did movie star Raquel Welch treat Forrest during film shooting in Los Angeles?","o":["Very kindly and politely","Coldly and arrogantly","Ignored him completely","Refused to talk to him","Scolded him"],"a":0},
+{"q":"How did Forrest defeat his opponents during the chess tournament at Beverly Hills Hotel?","o":["Playing very fast and calculating moves precisely","Purely by chance","Because opponents ran out of time","With Mr. Tribble's help","Because opponents withdrew"],"a":0},
+{"q":"How did Russian grandmaster Honest Ivan feel upon seeing Forrest's chess moves?","o":["Extremely surprised and tense","He laughed","Stopped the game","Congratulated Forrest","Didn't care"],"a":0},
+{"q":"What did Mr. Tribble advise Forrest to do after handing him his chess earnings?","o":["To return home and start a shrimp business","To enter another tournament","To stay in Hollywood","To travel to Europe","To deposit it in a bank"],"a":0},
+{"q":"How did Forrest and Sue stay inside the empty building in Mobile?","o":["Quietly, without being seen by anyone","Police discovered them","Keeping lights on","Talking to neighbors","Paying hotel rent"],"a":0},
+{"q":"How did Bubba's father welcome Forrest in Bayou La Batre?","o":["Very warmly, treating him like family","With anger","With suspicion","Didn't recognize him","Refused entry"],"a":0},
+{"q":"What was the shrimp catch like when Forrest first started shrimping?","o":["Very small at first, but gradually increased","Tons of shrimp from day one","No shrimp caught at all","Only a couple","Extremely huge"],"a":0},
+{"q":"How did Forrest's mother react upon learning her son's shrimp business was successful?","o":["Proud of Forrest and wept with joy","Demanded all the money","Left town","Refused to believe it","Interfered in business"],"a":0},
+{"q":"What did people place in front of Forrest while he played harmonica in Savannah park?","o":["A coffee cup to drop money into","A hat","A box","A bag","A ticket"],"a":0},
+{"q":"What was the appearance of Little Forrest?","o":["A bright, dark-haired young boy who looked just like Forrest","Very tall","Sickly looking","Blonde and weak","Looking nothing like Forrest"],"a":0},
+{"q":"What did Jenny tell Forrest about Little Forrest's school performance?","o":["That he was one of the smartest students at school","That he was failing","That he was an athlete","That he didn't attend school","That he argued with teachers"],"a":0},
+{"q":"To whom did Forrest hand over his shrimp company shares?","o":["To Bubba's family, his mother, and the workers","To Mr. Tribble","To Jenny","To the government","Only to his mother"],"a":0},
+{"q":"What does Forrest reflect about his life at the end of the book?","o":["That even as an idiot, he lived an interesting and stormy life","That everything turned out terrible","That he wants to start over","That he only wants to play football","That he regrets everything"],"a":0},
+{"q":"How did Coach Fellers treat Forrest during his school years?","o":["Always defended him and encouraged him in sports","Punished him","Tried to expel him","Ignored him","Scolded his mother"],"a":0},
+{"q":"What did Forrest feel when he was wounded in Vietnam combat?","o":["Sharp pain and burning in the back of his leg","Dizziness","Numbness in his arm","Felt nothing","Fainted instantly"],"a":0},
+{"q":"What chess advice did Big Sam teach Forrest in the jungle?","o":["To think patiently and make the right move","Always attack","Hide pieces","Rush through moves","Cheat"],"a":0},
+{"q":"What was Forrest's cheap room in Savannah like?","o":["Small, simple, and clean","Large and luxurious","Very dirty","Dark with no light","Windowless"],"a":0},
+{"q":"Who was the greatest love of Forrest's life?","o":["Jenny Curran","His mother","The shrimp business","Football","Music"],"a":0},
+{"q":"In which Alabama city was Forrest's mother's house located?","o":["Mobile","Montgomery","Birmingham","Huntsville","Tuscaloosa"],"a":0},
+{"q":"How did young Forrest spend his time when other children refused to play with him?","o":["Running alone in the woods and yard","Playing chess","Reading books","Watching TV only","Playing mouth harmonica"],"a":0},
+{"q":"In which sport did Coach Fellers predict Forrest would achieve great success?","o":["American football","Basketball","Baseball","Swimming","Track racing"],"a":0},
+{"q":"Why did Forrest's actions at the cinema during 'Bonnie and Clyde' disturb people?","o":["Because he laughed out loud at people getting shot","Because he talked loudly","Because he left the movie early","Because he jumped up and ran","Because he cried"],"a":0},
+{"q":"What claim did Jenny's father make to the police after the cinema incident?","o":["Claimed Forrest tried to harm his daughter","Said he knew Forrest and forgave him","Paid the fine himself","Blamed the cinema manager","Said nothing to police"],"a":0},
+{"q":"What did Forrest do when handed the ball at his first university practice?","o":["Grabbed the ball and ran all the way to the end zone, knocking down anyone in his way","Dropped the ball immediately","Threw the ball to reserves","Stood still and waited","Returned ball to coach"],"a":0},
+{"q":"Where did Forrest find the jack when helping Curtis change his flat tire?","o":["In the trunk of the car","From the garage","From their dorm room","From the street","Borrowed from a passerby"],"a":0},
+{"q":"What did Bubba say his family did for generations in Bayou La Batre?","o":["Shrimping and commercial fishing","Farming","Teaching","Construction work","Military service"],"a":0},
+{"q":"What style of music did Forrest accompany Jenny's band with on harmonica?","o":["Gentle folk songs sung by Jenny","Military marches","Jazz pieces","Heavy rock songs","Children's songs"],"a":0},
+{"q":"Who scored the crucial points that tied the game in the Orange Bowl?","o":["The team, thanks to Forrest's fast runs and passes","Curtis alone","Coach Bryant himself","An own-goal by opposing team","Bubba"],"a":0},
+{"q":"When did Forrest's mother inform him that his draft letter had arrived?","o":["On the first day he returned home","A week later","A month later","The day he left for service","After coach called"],"a":0},
+{"q":"Who was the military instructor teaching weapon usage at Fort Benning?","o":["The drill sergeant","Colonel Gooch","General Smith","Coach Fellers","Mr. Tribble"],"a":0},
+{"q":"How long did it take Forrest to clean the entire kitchen after the boiler explosion?","o":["Three days and nights of non-stop cleaning","One hour","One week","Half a day","Ten days"],"a":0},
+{"q":"How did soldiers stand night guard in the Vietnam jungle to prevent enemy attacks?","o":["Paired up, taking turns sleeping and staying alert","Whole squad slept together","Only sergeant stayed awake","Monitored from helicopter","Used guard dogs"],"a":0},
+{"q":"What obstacle did Forrest face carrying wounded Doyle over his shoulder up the hill?","o":["Dense brush and a muddy steep incline","A wide river","An enemy tank","A high wooden fence","Burning trees"],"a":0},
+{"q":"What was the most severe hardship soldiers suffered during two months of continuous rain?","o":["Everything rotting, clothing and skin decaying, swarms of flies and mud","Lack of drinking water","Freezing snow","Overabundance of food","Extremely dry air"],"a":0},
+{"q":"What was the first thing Mr. Chi taught Forrest about throwing a shrimp net at Da Nang hospital?","o":["Holding the net ropes correctly and throwing it in a circle","Driving a boat","Baiting fish","Swimming","Cooking shrimp"],"a":0},
+{"q":"Where did the ceremony take place when the President awarded Forrest his medal?","o":["Inside the White House hall/yard","At the military academy","In the Congress building","In a city park","At the airport"],"a":0},
+{"q":"Why were protesters at San Francisco airport angry when they saw Forrest?","o":["Because he was wearing a military uniform","Because he didn't talk to them","Because he didn't buy a ticket","Because he assisted police","Because he was very tall"],"a":0},
+{"q":"What was hanging on the walls inside Jenny's apartment in Boston?","o":["Anti-war posters and music pictures","Sports trophies","Chess diagrams","Soldier portraits","Nothing at all"],"a":0},
+{"q":"What did Forrest do when Jenny told him at the Hodaddy Club that he couldn't stay with her?","o":["Quietly left the apartment and walked the city streets","Created a loud scene","Called the police","Fought with Rudolph","Immediately returned to Alabama"],"a":0},
+{"q":"Whom did Forrest defeat in ping-pong matches at the special hospital?","o":["All other hospital patients and doctors","Only doctors","Only outside visitors","Could defeat no one","Only Sue the ape"],"a":0},
+{"q":"What did NASA officials instruct Forrest to do while inside the spacecraft?","o":["Just don't touch buttons and sit quietly","Pilot the craft","Play chess","Take photographs","Train the ape"],"a":0},
+{"q":"How did Big Sam and his local tribe treat Forrest after the spacecraft crashed?","o":["Initially hostile, but left him unharmed after seeing he could play chess","Arrested them immediately","Threw them into sea","Fled in fear","Attacked them"],"a":0},
+{"q":"What did men who lost arm-wrestling bets to Forrest do at the bar?","o":["Placed their bet money on the table","Fought with Forrest","Called police","Fled the bar","Gave him gifts"],"a":0},
+{"q":"What ring moniker did Mike give Forrest for professional wrestling?","o":["'The Dunce'","'The Giant'","'The Alabama Monster'","'The King'","'The Masked Hero'"],"a":0},
+{"q":"What did Jenny say when she discovered Forrest planned to throw a fight for money?","o":["'You are selling your honesty for money, I can't live like this'","'That's a great idea'","'Give the money to me'","'Keep working with Mike'","'I'm coming with you'"],"a":0},
+{"q":"How quickly did Mr. Tribble recognize Forrest's chess talent in Nashville?","o":["Immediately after his first few moves","An hour later","At tournament end","Two days later","Never recognized it"],"a":0},
+{"q":"What did director Mr. Felder want Forrest to do in the movie scene in Los Angeles?","o":["Yell and rescue the actress from a tiger","Jump from a tree","Play harmonica","Play chess","Swim in water"],"a":0},
+{"q":"What did Russian grandmaster Ivan do upon seeing Sue the ape at the Beverly Hills Hotel?","o":["Jumped back from the table in shock and fear","Laughed at ape","Continued playing","Hit the ape","Spoke to referee"],"a":0},
+{"q":"What did Mr. Tribble tell Forrest to do with his chess winnings?","o":["Invest it into his dream shrimp business with Bubba","Open a chess school","Buy a car","Make a movie in Hollywood","Put it in a high-interest bank"],"a":0},
+{"q":"Where was the empty building located where Forrest and Sue sheltered in Mobile?","o":["In an old warehouse building near the train station","In downtown center","By the seashore","Behind the school","Next to his mother's house"],"a":0},
+{"q":"From whom did Forrest buy his first shrimp boat in Bayou La Batre?","o":["From an old fisherman at a low price","From Bubba's father","From Mr. Tribble","From the government","From Coach Fellers"],"a":0},
+{"q":"How were the shrimp caught by Forrest's business cleaned and sold?","o":["Processed and packaged by Bubba's family and workers for markets","Sold only abroad","Cooked in a restaurant","Handed out free to schools","Thrown away as waste"],"a":0},
+{"q":"Why did Forrest's mother make a donation to the church upon his success?","o":["To give thanks for Forrest's safe return and prosperity","To wash away sins","To build a new church","At the priest's request","To avoid taxes"],"a":0},
+{"q":"Why did people throw money into Forrest's coffee cup in Savannah park?","o":["Because they loved his emotional harmonica playing","Because he was a beggar","Because they knew him","To punish him","Because he played chess"],"a":0},
+{"q":"What question did Little Forrest ask while sitting next to Forrest in the park?","o":["'How do you play the harmonica so beautifully?'","'What is your name?'","'Will you play football with me?'","'Do you know my mother?'","'Will you give me money?'"],"a":0},
+{"q":"Why did Jenny explain she couldn't return to Alabama with Forrest?","o":["Because she had her own quiet life and wanted Forrest to live freely","Because she didn't love Forrest","Because she wanted to move East","Because she had another job","Because her mother forbade it"],"a":0},
+{"q":"How did life change for Bubba's family after Forrest shared the company profits?","o":["They lived a prosperous and comfortable life","They moved out of town","They became unemployed","They sold the business","They became upset with Forrest"],"a":0},
+{"q":"Where does Forrest continue living at the end of the book with Sue the ape?","o":["Traveling from town to town, playing harmonica, living simply","In a grand palace","At his mother's house","At the military base","At the space center"],"a":0},
+{"q":"What was Forrest's greatest fear during his childhood?","o":["People calling him an idiot, laughing at him, and hurting him","Darkness","Falling into water","Dogs","Going to school"],"a":0},
+{"q":"What jersey did Coach Fellers give Forrest when joining the team?","o":["A standard high school football team jersey","Jersey #10","Jersey #1","Jersey #100","Played without jersey"],"a":0},
+{"q":"How did soldiers protect themselves from insects at night in the jungle?","o":["Applied special repellents and used netting","Lit bonfires","Got into water","Did nothing","Closed tents"],"a":0},
+{"q":"How long did Forrest spend time with Mr. Chi at Da Nang hospital?","o":["Throughout the two months he was hospitalized","One day","One week","Six months","Two days"],"a":0},
+{"q":"How many glasses of juice did Forrest drink during breakfast with the President?","o":["Several glasses until his stomach was completely full","One glass","Drank none","Ten glasses","Two glasses"],"a":0},
+{"q":"What genre of music did Jenny's group 'The Broken Eggs' play?","o":["Rock and folk music","Only classical","Jazz","Marches","Religious hymns"],"a":0},
+{"q":"Who came to watch Forrest play ping-pong at the special hospital?","o":["All the hospital staff and other patients","Only his mother","The President","Journalists","Coach Fellers"],"a":0},
+{"q":"What duties did Sue the ape perform inside the NASA spacecraft?","o":["Performed simple assigned movements trained for him","Piloted the craft","Cooked food","Slept","Broke control buttons"],"a":0},
+{"q":"How did Mike evaluate Forrest's physical strength upon seeing him at the bar?","o":["'This guy is a real gold mine!'","'He is too weak'","'He can't be an athlete'","'Send him home'","'He is too old'"],"a":0},
+{"q":"What core character trait remained unchanged in Forrest throughout his entire story?","o":["His sincerity, simplicity, and unwavering loyalty to friends","Desire to be rich","Desire to be famous","Anger","Revenge"],"a":0},
+{"q":"Where were Forrest's sports trophies and cups kept at his mother's house?","o":["In his mother's bedroom","On a special shelf in the living room","In the attic","In the basement","In the kitchen"],"a":1},
+{"q":"Which academic areas caused Forrest the most difficulty in school?","o":["Physical education and art","Reading, writing, and mathematics","Geography and history","Music and chemistry","Foreign languages"],"a":1},
+{"q":"What did Jenny Curran enjoy doing with Forrest when they were children?","o":["Riding bicycles","Walking home together from school","Playing chess","Swimming","Climbing trees"],"a":1},
+{"q":"How did other teachers react when Coach Fellers accepted Forrest onto the football team?","o":["Opposed his inclusion because he was failing academically","Agreed immediately","Gave him a cash prize","Elected him class president","Fired Coach Fellers"],"a":0},
+{"q":"How did Jenny's father react during the police incident at the cinema?","o":["Defended Forrest","Got angry at Forrest and forbade Jenny from seeing him","Paid the police money","Called Forrest's mother","Purchased the cinema"],"a":1},
+{"q":"What did university fans shout when Forrest ran during his first football game?","o":["'Run, Forrest, run!'","'Go, Alabama, go!'","'Score, Gump, score!'","'Win, team, win!'","'Fast, Forrest, fast!'"],"a":0},
+{"q":"Which tool could Curtis not find while trying to change his car tire?","o":["The jack","The wrench set","The pump","The lug nuts","The hammer"],"a":0},
+{"q":"What did Bubba say to Forrest when giving him his mouth harmonica?","o":["'This harmonica will bring you luck, keep it with you always'","'Sell it'","'Buy me a new one'","'Play it only at home'","'Show it to your music teacher'"],"a":0},
+{"q":"Who were the other musicians performing in Jenny's group at the Student Center?","o":["Fellow university students","School teachers","Professional musicians","Military personnel","Coaches"],"a":0},
+{"q":"What did opposing defenders do when Coach Bryant sent Forrest onto the field at the Orange Bowl?","o":["Swarmed him with multiple defenders to stop him","Fled the field","Ignored him completely","Defended with only one man","Stopped the game"],"a":0},
+{"q":"Where did Forrest's military draft notice arrive after he left university?","o":["In the mailbox at his mother's house","At his university address","At Jenny's house","At the coach's office","At city hall"],"a":0},
+{"q":"At what time were soldiers awakened in the morning at Fort Benning?","o":["At 5:00 AM","At 8:00 AM","At 9:00 AM","At 10:00 AM","At midnight"],"a":0},
+{"q":"How long was Forrest assigned kitchen cleanup duty after the boiler explosion?","o":["He cleaned for an entire week","One hour","One month","One day","Half an hour"],"a":0},
+{"q":"Where did soldiers try to sleep when it rained at night in Vietnam?","o":["In muddy dugouts and inside tents","In treetops","On boats","Inside houses","Inside helicopters"],"a":0},
+{"q":"What did Forrest do to rescue Bubba when he was shot in battle?","o":["Picked him up in his arms and carried him to safety","Waited for medics","Hid in the jungle","Left him there and ran","Surrendered to the enemy"],"a":0},
+{"q":"How did Forrest spend time with other wounded soldiers at Da Nang hospital?","o":["Playing harmonica for them and talking about shrimping","Sleeping all day","Sitting silently in the corner","Playing card games","Writing letters"],"a":0},
+{"q":"What question did the President ask Forrest after awarding him the medal?","o":["'What do you want to do in the future, son?'","'Do you want to stay in the army?'","'Will you play chess with me?'","'Where is your mother?'","'Can you play harmonica?'"],"a":0},
+{"q":"Why were protesters at San Francisco airport demonstrating against the war?","o":["Because young men were dying in Vietnam and the war was unjust","Because plane tickets were expensive","Because flight schedules were delayed","Because of the President","Because military service was long"],"a":0},
+{"q":"Where was Jenny's apartment located in Boston?","o":["On a cheap street in a popular student neighborhood","On the city's main avenue","By the seaside","Near the airport","Next to the military base"],"a":0},
+{"q":"Where did Rudolph prepare posters for protest rallies?","o":["Sitting on the floor inside Jenny's apartment","At a printing press","At school","On the street","In prison"],"a":0},
+{"q":"How did Forrest hit the ball while playing ping-pong at the special hospital?","o":["Very fast and accurately without taking his eyes off the ball","Slowly","Strictly on defense","Hitting the paddle on the floor","With random moves"],"a":0},
+{"q":"How long did NASA scientists train Forrest and Sue before placing them in the spacecraft?","o":["They underwent special training for several weeks","One hour","They did no training","One year","Six months"],"a":0},
+{"q":"Was local chief Big Sam able to defeat Forrest in chess in the jungle?","o":["He won occasionally at first, but Forrest soon surpassed him","He always lost","They never played","He always won","He didn't like chess"],"a":0},
+{"q":"Who was the strongest arm-wrestling opponent Forrest faced at the Indianapolis bar?","o":["A massive truck driver with enormous physical strength","A police officer","A soldier","A student","A sports teacher"],"a":0},
+{"q":"What did Mike instruct opponents to do when wrestling Forrest in the ring?","o":["To act terrified of Forrest's appearance and strength","To knock Forrest down immediately","To run away from the ring","To argue with the referee","To prolong the fight"],"a":0},
+{"q":"Where did Mr. Tribble first spot Forrest in Nashville?","o":["Playing chess near the hotel entrance","Eating in a restaurant","Walking in a park","On a bus","In a bar"],"a":0},
+{"q":"Where were the jungle movie scenes being filmed in Los Angeles?","o":["Inside a special set hall at a Hollywood studio","In a real jungle","In a park","On a beach","In the city center"],"a":0},
+{"q":"Whom did Forrest defeat in the semi-finals of the Beverly Hills chess tournament?","o":["An American chess master","Russian Ivan","Big Sam","Mr. Tribble","Rudolph"],"a":0},
+{"q":"How much money did Forrest have in his pocket upon returning to Mobile?","o":["Thousands of dollars remaining from his chess tournament","Only 5 dollars","He had no money at all","100 dollars","50 dollars"],"a":0},
+{"q":"What did Bubba's mother do when she saw Forrest in Bayou La Batre?","o":["Hugged him, cried, and spoke affectionately about Bubba","Drove him away from her house","Became angry at Forrest","Didn't open the door","Called the police"],"a":0},
+{"q":"What was caught on Forrest's first day out on his shrimp boat?","o":["A few old boots, trash, and a tiny amount of shrimp","Tons of shrimp","Large fish","Absolutely nothing caught","Sea turtles"],"a":0},
+{"q":"Where did Forrest open his company office after the shrimp business succeeded?","o":["In a small building on the shore of Bayou La Batre","In New York","In Washington","In downtown Mobile","In Los Angeles"],"a":0},
+{"q":"What was Forrest's mother's response when he offered to buy her a large new house?","o":["'I am happy in my home, I don't need a new house'","'Buy it immediately'","'I want to move out of town'","'Give all the money to me'","'Buy a car instead'"],"a":0},
+{"q":"How did the motel owner in Savannah treat Forrest during his stay?","o":["As a quiet, kind, and pleasant guest","Wanted to kick him out","Didn't recognize him","Demanded extra money","Reported him to police"],"a":0},
+{"q":"What sport/game did Jenny say Little Forrest played well?","o":["Youth football and running","Chess","Ping-pong","Arm-wrestling","Playing harmonica"],"a":0},
+{"q":"What did Forrest decide to do at the end of the book with Sue the ape and friends?","o":["Travel the country, play music, and live a simple life","Start another major business","Enter politics","Return to space","Open a school"],"a":0},
+{"q":"What dish did Forrest's mother love cooking for him during his childhood?","o":["Banana cake and Southern soups","Pizza","Hamburgers","Shrimp salad","Steak"],"a":0},
+{"q":"When did Coach Fellers give Forrest's mother good news about his sports progress?","o":["After Forrest scored his first touchdown for the high school team","The first day Forrest came to school","When Forrest graduated university","After the war","After the cinema incident"],"a":0},
+{"q":"What did soldiers eat in the Vietnam jungle when their food rations ran low?","o":["Army canned field rations and dry provisions","Fruit from wild trees","Fish","Meals from local villagers","Ate nothing at all"],"a":0},
+{"q":"What gift did Mr. Chi give Forrest at Da Nang hospital?","o":["A small hand net for catching shrimp","A mouth harmonica","A chessboard","A hat","A fishing hook"],"a":0},
+{"q":"What food/drinks did the President offer Forrest when his stomach growled at the White House?","o":["Sandwiches, coffee, and fruit juices","Shrimp","Banana cake","Soup","Ice cream"],"a":0},
+{"q":"How much money did Jenny's band 'The Broken Eggs' earn after a concert in Boston?","o":["A modest sum split among the band members","Thousands of dollars","Earned no money at all","10,000 dollars","500 dollars"],"a":0},
+{"q":"What did the sports instructor at the special hospital say about Forrest's ping-pong talent?","o":["'He is naturally suited for this game'","'He can't learn anything'","'He is too slow'","'He can't hold a paddle'","'He can only play football'"],"a":0},
+{"q":"How did NASA scientists discover that the spacecraft crashed in the jungle?","o":["Via satellite signals and the fact that it missed the ocean splashdown","Forrest called them","Jungle villagers reported it","Airplane pilots spotted it","Sue the ape signaled them"],"a":0},
+{"q":"How much money did Mike give Forrest after his first bar fight match in Indianapolis?","o":["His designated share from the winning bets","1 dollar","Gave no money","1000 dollars","Only bought a drink"],"a":0},
+{"q":"How much money did Mr. Tribble bet on his initial chess match against Forrest in Nashville?","o":["A small symbolic sum of money","10,000 dollars","Placed no bet","His car","His house"],"a":0},
+{"q":"What did movie star Raquel Welch do when she saw Sue the ape on the film set?","o":["Adored Sue and played warmly with the ape","Ran away in terror","Complained to the director","Refused to do the film","Gave Sue food"],"a":0},
+{"q":"Which chess piece did Russian champion Ivan open with in the final against Forrest?","o":["A pawn","A knight","A bishop","A rook","The queen"],"a":0},
+{"q":"Who were the first customers of Forrest's shrimp business in Bayou La Batre?","o":["Local fish markets and seafood restaurants","The government","Foreign corporations","Universities","School cafeterias"],"a":0},
+{"q":"What core emotion does the story of Forrest Gump convey to the reader?","o":["Hope, sincerity, humanity, and moral richness","Sadness and despair","Anger and revenge","Only sports enthusiasm","Greed for wealth"],"a":0},
+{"q":"Where was the banana ship coming from when Forrest's father died working on it?","o":["South America","Europe","Asia","Africa","Australia"],"a":0},
+{"q":"Where did Forrest live with his mother during his childhood in Alabama?","o":["On the outskirts of Mobile","In downtown Montgomery","In a village in Birmingham","In Huntsville town","Outside Tuscaloosa"],"a":0},
+{"q":"How long did Coach Fellers give Forrest to put on his sports uniform when accepting him?","o":["A few minutes, and Forrest put it on immediately","Half an hour","One hour","Two days","Gave no time"],"a":0},
+{"q":"What did the cinema manager do when Forrest tore Jenny's dress?","o":["Called the police","Beat Forrest","Gave Jenny money","Stopped the movie","Chased them outside"],"a":0},
+{"q":"At what time did Coach Bryant tell players morning practice would start on day one?","o":["At 6:00 AM in the morning","At 8:00 AM","At 9:00 AM","In the afternoon","At midnight"],"a":0},
+{"q":"What help did Curtis request from Forrest while working on his car tire?","o":["Holding the lug nuts and the jack","Driving the car","Filling gasoline","Washing the car","Opening the engine"],"a":0},
+{"q":"What main occupation did Bubba say people had in his hometown of Bayou La Batre?","o":["Shrimping and selling seafood","Picking cotton","Extracting oil","Repairing cars","Cutting timber"],"a":0},
+{"q":"Which songs did Forrest accompany on harmonica during Jenny's band performances?","o":["Gentle folk songs sung by Jenny","Military marches","Jazz pieces","Rock songs","Children's songs"],"a":0},
+{"q":"In which quarter of the Orange Bowl did Coach Bryant send Forrest onto the field?","o":["In the final (fourth) quarter of the game","In the first quarter","In the second quarter","Didn't send him at all","In the first minute"],"a":0},
+{"q":"What meal did Forrest's mother cook for him when he returned home from university?","o":["His favorite Southern dishes and cake","Pizza","Shrimp salad","Steak","Hamburgers"],"a":0},
+{"q":"How were soldiers instructed to make their beds every morning at Fort Benning?","o":["Neat, tight, and completely wrinkle-free","Hastily","Making beds was optional","Only the sergeant made beds","There were no beds"],"a":0},
+{"q":"What was splattered across the kitchen walls when the water boiler exploded?","o":["The food and soup Forrest was cooking","Paint","Water","Smoke","Mud"],"a":0},
+{"q":"What did Forrest do when rain began falling on his first night in the Vietnam jungle?","o":["Crawled under his rain poncho and huddled close to Bubba","Climbed a tree","Ran away","Built a tent","Slept exposed"],"a":0},
+{"q":"How deep was the water in the rice paddy as Forrest carried wounded Bubba?","o":["Up to his knees and waist","Completely dry","Over his head","Up to his ankles","Chest-deep"],"a":0},
+{"q":"What were other wounded soldiers doing in Forrest's ward at Da Nang hospital?","o":["Complaining of pain and writing letters home","Exercising","Playing chess","Dancing","Cooking meals"],"a":0},
+{"q":"How did Mr. Chi explain the shrimp net should hit the water when thrown?","o":["Opening up into a complete circle","In a straight line","Clumped in a knot","Very slowly","Thrown sideways"],"a":0},
+{"q":"Who was present when the President presented the medal to Forrest in Washington?","o":["Military officers and journalists","His mother","Jenny","Coach Bryant","Bubba"],"a":0},
+{"q":"Who was inside the airport bathroom with Forrest while he hid from protesters?","o":["Colonel Gooch","Nobody, he was alone","Sue the ape","Jenny","Journalists"],"a":1},
+{"q":"What topic was Rudolph talking about inside Jenny's Boston apartment?","o":["Politics and anti-war rally organizations","Sports","Chess","Money","Automobiles"],"a":0},
+{"q":"Did Jenny offer to dance with Forrest inside the Hodaddy Club?","o":["No, she only talked to him","Yes, they danced all night","Invited him on stage","Entered a dance contest","Forrest refused"],"a":0},
+{"q":"How did the crowd react when Forrest spoke into the microphone at the Washington rally?","o":["Listened attentively and cheered for him","Drove him away","Threw stones at him","Laughed at him","Dispersed"],"a":0},
+{"q":"Who taught Forrest how to play ping-pong at the special hospital?","o":["The hospital sports instructor","Colonel Gooch","Mr. Tribble","Jenny","Coach Fellers"],"a":0},
+{"q":"From which control center did NASA scientists manage the space flight?","o":["From the Houston, Texas center","From New York","From Washington","From Alabama","From Los Angeles"],"a":0},
+{"q":"What did Big Sam and his local tribe initially want to do upon meeting Forrest?","o":["Take him captive at first","Killed him immediately","Gave him gold","Taught him rules","Broke rules"],"a":0},
+{"q":"Who was the first person to place a bet on Forrest's arm-wrestling at the bar?","o":["One of the local patrons sitting at the bar","Mike","Jenny","Rudolph","Colonel Gooch"],"a":0},
+{"q":"Where was the arena located where Mike arranged Forrest's professional wrestling bouts?","o":["In the city sports arena/hall","In a school yard","In a park","Outdoors","On the street"],"a":0},
+{"q":"Where did Jenny place her departure letter when leaving Forrest in Indianapolis?","o":["On top of the table","On the bed","Inside his bag","On the door","On the window"],"a":0},
+{"q":"What was Mr. Tribble doing beside the chessboard in Nashville?","o":["Sitting quietly making moves by himself","Yelling","Eating food","Sleeping","Playing harmonica"],"a":0},
+{"q":"What role did Forrest play in the jungle movie in Los Angeles?","o":["The jungle man / local hero role","A soldier role","A chess player role","A doctor role","A driver role"],"a":0},
+{"q":"How long did it take Forrest to win his first-round match in the Beverly Hills tournament?","o":["Just a few minutes with very few moves","Played all day","Did not win","Opponent didn't show","Won on tie-break"],"a":0},
+{"q":"What did Russian grandmaster Honest Ivan do when he realized he was losing?","o":["Panicked and tried to stall his moves","Left the game immediately","Struck Forrest","Smashed the chess set","Started laughing"],"a":0},
+{"q":"In what kind of envelope did Mr. Tribble hand Forrest his tournament earnings?","o":["A plain white paper envelope","A red box","A bag","A leather wallet","Wrapped in newspaper"],"a":0},
+{"q":"What was the empty building like where Forrest and Sue sheltered in Mobile?","o":["A dark, quiet old building","A bright hotel","A clean house","A military building","A school hall"],"a":0},
+{"q":"Where did Bubba's father show Forrest to find his first shrimp boat?","o":["At the old fishing port on the shore","In New York","In a store","At a factory","At the military base"],"a":0},
+{"q":"Who processed and cleaned the shrimp caught on Forrest's first boat?","o":["Forrest, Sue, and Bubba's family","Only Jenny","Coach Bryant","Nobody","Factory workers"],"a":0},
+{"q":"What was the first thing Forrest's mother bought when he sent her money?","o":["Items needed for household chores and donated to church","A new car","A grand mansion","Gold jewelry","An airplane ticket"],"a":0},
+{"q":"Who dropped the first coin into Forrest's coffee cup in Savannah park?","o":["A female passerby","Jenny","Little Forrest","A policeman","Mr. Tribble"],"a":0},
+{"q":"How old was Little Forrest when he listened to Forrest playing harmonica in the park?","o":["A young young boy of school age","An infant","15 years old","20 years old","An adult"],"a":0},
+{"q":"What did Jenny say Little Forrest wanted to become when he grew up?","o":["A smart and successful athlete / student","An astronaut","A soldier","A chess player","An actor"],"a":0},
+{"q":"Where did Forrest go with Mr. Tribble after handing over his shrimp company shares?","o":["Traveling from town to town, living a simple life","To Europe","Into space","To a military base","To New York"],"a":0},
+{"q":"Who was the only child who allowed Forrest to sit next to her on the school bus?","o":["Jenny Curran","Curtis","Bubba","Mike","Rudolph"],"a":0},
+{"q":"What animal did Coach Fellers compare Forrest to when seeing him run?","o":["A hound / deer or wild animal","A lion","A bear","A horse","A bird"],"a":0},
+{"q":"What did soldiers wear to protect themselves from rain at night in Vietnam?","o":["Waterproof military rain ponchos","Ordinary jackets","Wool sweaters","Leather jackets","Wore nothing extra"],"a":0},
+{"q":"What did doctors at Da Nang hospital do for Forrest's leg wound?","o":["Cleaned it and dressed it with bandages","Did not operate","Discharged him immediately","Placed it in a cast","Treated it incorrectly"],"a":0},
+{"q":"Why did the President tell Forrest: 'You are truly an extraordinary young man'?","o":["Because of his genuine sincerity and bravery","Because he played chess","Because he was a musician","Because he was a football player","Because he was wealthy"],"a":0},
+{"q":"How long did Jenny's band perform during weekend concerts in Boston?","o":["A few hours throughout the night","All day long","10 minutes","Didn't perform at all","Half an hour"],"a":0},
+{"q":"What was Forrest's ping-pong paddle like at the special hospital?","o":["A standard wooden ping-pong paddle","A broken paddle","An iron paddle","A plastic paddle","Had no paddle"],"a":0},
+{"q":"Which fruit did Sue the ape love eating inside the NASA spacecraft?","o":["Bananas","Apples","Oranges","Grapes","Pears"],"a":0},
+{"q":"What drink did Mike buy for Forrest after his first bar match in Indianapolis?","o":["A soft drink / water","Coffee","Tea","Milk","Juice"],"a":0},
+{"q":"What was Forrest Gump's simplest and most sincere wish since childhood?","o":["To be loved by people and live a quiet life","To become a millionaire","To become President","To fly into space","To become a chess champion"],"a":0},
+{"q":"To whom did Forrest's mother appeal so he wouldn't be sent away to a special school?","o":["To the school principal and local officials","To the police","To the doctor","To the coach","To the court"],"a":0},
+{"q":"In which direction did Forrest run when school children chased him?","o":["Toward his home or into the woods","Inside the school building","Into town","To the police officer","To the cemetery"],"a":0},
+{"q":"What did Coach Fellers promise Forrest's mother in exchange for letting him play sports?","o":["That Forrest would be educated and protected","That he would give them money","That he would buy a new house","That he would send him abroad","That he would graduate him immediately"],"a":0},
+{"q":"Which movie scene was showing in 'Bonnie and Clyde' when Forrest laughed?","o":["Car shootout and chase scenes","A dance scene","A sea scene","A wedding scene","A comedy scene"],"a":0},
+{"q":"What did the police chief say upon seeing Forrest at the station?","o":["Stated that the boy had no bad intentions and didn't realize what he did","Arrested him immediately","Fined him","Punished his mother","Expelled him from school"],"a":0},
+{"q":"Did Forrest have difficulty finding his locker at the university on day one?","o":["No, someone showed him his locker","Yes, searched for hours","Had no locker","Didn't enter locker room","Took someone else's locker"],"a":0},
+{"q":"What happened when Curtis tried to teach Forrest how to play guitar?","o":["Forrest showed much more interest in the harmonica than the guitar","The guitar broke","Forrest played guitar excellently","Curtis got angry and left","They called a doctor"],"a":0},
+{"q":"How did Bubba show Forrest to clean his mouth harmonica?","o":["Rinsing it with water and blowing through it","Washing with soap","Wiping it down","Oiling it","Said no cleaning needed"],"a":0},
+{"q":"What did Jenny say to Forrest after stepping off stage at the Student Center?","o":["Said she loved his harmonica playing","Scolded him","Asked him to leave the bar","Said she didn't know him","Became angry"],"a":0},
+{"q":"What did Coach Bryant do when he embraced Forrest at the end of the Orange Bowl?","o":["Hugged him tightly in excitement and congratulated him","Cried","Knocked him to the ground","Didn't shake his hand","Took him off field"],"a":0},
+{"q":"Who opened the military draft letter when Forrest returned home?","o":["His mother","Forrest himself","Coach Fellers","The mailman","Jenny"],"a":0},
+{"q":"How many miles did soldiers run every morning at Fort Benning?","o":["Several miles early every morning","100 miles","Didn't run","Half a mile","One mile"],"a":0},
+{"q":"What was splattered all over Forrest after the kitchen boiler exploded?","o":["Food scraps and soup","Paint","Oil","Mud","Smoke"],"a":0},
+{"q":"How did soldiers locate each other in the dark, foggy jungle in Vietnam?","o":["By whispering and listening for sounds","Using flashlights","Using maps","By telephone","Using flags"],"a":0},
+{"q":"What weapon did Bubba have beside him when he was shot in combat?","o":["His military rifle","A machine gun","A knife","A grenade","Had no weapon"],"a":0},
+{"q":"Was Forrest's bed near a window at Da Nang hospital?","o":["Yes, right beside a window looking out at the sea","No, next to the door","In the basement","In the hallway","In a windowless room"],"a":0},
+{"q":"What time of day did Mr. Chi say was best for catching shrimp?","o":["Early in the morning or when the sea was calm","Midnight","In a storm","Midday heat","Said time didn't matter"],"a":0},
+{"q":"How many journalists were present when the President awarded Forrest his medal?","o":["A large crowd of photographers and reporters","Nobody was there","Only one journalist","Two people","Only military personnel"],"a":0},
+{"q":"What did Colonel Gooch say to protesters at San Francisco airport?","o":["Told them to stay calm and defended Forrest","Attacked them","Ran away","Cried","Did not call police"],"a":0},
+{"q":"What was displayed on the walls inside the Hodaddy Club in Boston?","o":["Posters of music bands and concerts","Sports pictures","Military maps","Chess diagrams","Nothing at all"],"a":0},
+{"q":"Did Rudolph ask Forrest for help while preparing for the protest rally?","o":["No, he paid no attention to Forrest","Yes, made him carry banners","Asked him for money","Invited him to speak","Drove him away"],"a":0},
+{"q":"What did police do after Forrest threw his medal at the Washington rally?","o":["Detained Forrest and took his statement","Shot him","Congratulated him","Returned the medal to him","Did not take him to station"],"a":0},
+{"q":"How did doctors react upon watching Forrest play ping-pong at the hospital?","o":["Amazed and impressed by his rapid reaction speed","Punished him","Banned the game","Laughed","Paid no attention"],"a":0},
+{"q":"What outfit did NASA scientists put on Sue the ape?","o":["A small astronaut space suit","Military uniform","Sports shorts","Put on nothing","School uniform"],"a":0},
+{"q":"What were the chess pieces made of that Big Sam played with in the jungle?","o":["Hand-carved wooden chess pieces","Stones","Plastic pieces","Paper","Gold"],"a":0},
+{"q":"How many hours a day did Jenny work at the Temperer factory in Indianapolis?","o":["A full work shift","One hour","Two hours","Didn't work","Only at night"],"a":0},
+{"q":"How much money did Mike collect during Forrest's bar matches?","o":["A substantial sum of betting money","A few cents","Collected no money","Only bought drinks","10 dollars"],"a":0},
+{"q":"Did Jenny state in her letter that she still loved Forrest?","o":["Yes, wrote that she loved him but needed a quiet life","No, wrote that she hated him","Wrote no letter","Asked him to forget her","Wrote him to return to Alabama"],"a":0},
+{"q":"Which chess opening move did Mr. Tribble use in his first match against Forrest?","o":["A pawn move","Knight move","Queen move","Rook move","Bishop move"],"a":0},
+{"q":"How much money did director Mr. Felder pay Forrest for the movie shooting in Los Angeles?","o":["Paid him a contract fee for the filming","Paid no money","1 dollar","1 million dollars","Only provided food"],"a":0},
+{"q":"Which table was assigned to Forrest at the Beverly Hills chess tournament?","o":["One of the main tournament tables","Table by the door","Basement table","Played without table","Outdoor table"],"a":0},
+{"q":"What did Russian champion Ivan do after losing the chess match to Forrest?","o":["Sat frozen with his head in his hands","Smashed the board","Shook Forrest's hand","Continued game","Cried"],"a":0},
+{"q":"Where did Mr. Tribble say the envelope of money came from?","o":["From the official tournament prize fund","From his own pocket","Bank loan","From Ivan","From the movie"],"a":0},
+{"q":"Where did Forrest and Sue go first in the morning after arriving in Mobile?","o":["To a store to buy breakfast food","To his mother's house","To the military base","To the port","To the police station"],"a":0},
+{"q":"How many boats did Bubba's father advise Forrest to buy to start shrimping?","o":["One good boat to begin with","Ten boats","A whole fleet","Said no boat needed","Five boats"],"a":0},
+{"q":"Where was the official company name 'Bubba-Gump Shrimp Company' displayed?","o":["On the shrimp boat and on the office sign","On a car","At school","In newspapers","Was not written"],"a":0},
+{"q":"What flowers did Forrest place when visiting his mother's grave?","o":["Freshly picked flowers","Artificial flowers","Placed no flowers","Tree branches","Wreath"],"a":0},
+{"q":"What kind of songs did Forrest play on harmonica in Savannah park?","o":["Gentle, touching Southern tunes he knew","Rock songs","Military marches","Children's songs","Jazz pieces"],"a":0},
+{"q":"What happened when Little Forrest tried playing Forrest's harmonica in the park?","o":["Forrest assisted him and smiled warmly","Harmonica broke","Jenny forbade it","Child cried","Forrest took it back"],"a":0},
+{"q":"What did Jenny do when tearing up while revealing the truth about Little Forrest's father?","o":["Hugged Forrest tightly","Ran away","Showed a photo","Sat quietly","Went inside house"],"a":0},
+{"q":"How much money remained in Forrest's pocket after distributing shrimp company shares?","o":["Just a small modest sum sufficient to live simply","Millions of dollars","No money left at all","1 dollar","100,000 dollars"],"a":0},
+{"q":"Where did Forrest, Sue, and Mr. Tribble perform music while traveling by bus?","o":["In city parks and on street corners","In restaurants","In schools","At military bases","In concert halls"],"a":0},
+{"q":"What was the best advice Forrest's mother gave him during his childhood?","o":["'You've got to put the past behind you before you can move on'","'Always make money'","'Trust nobody'","'Never quit sports'","'Don't go to school'"],"a":0},
+{"q":"How did Coach Fellers express his gratitude upon seeing Forrest's achievements?","o":["Stated that he was immensely proud of him","Paid no attention","Gave him money","Scolded him","Called him to school"],"a":0},
+{"q":"What did soldiers in Vietnam write about in their letters home?","o":["How deeply they missed home and their families","How exciting war was","About food","About weather","About money"],"a":0},
+{"q":"Which soldiers were among those rescued by Forrest at Da Nang hospital / battle?","o":["Doyle and other platoon comrades","Bubba","Bones","Curtis","Coach Bryant"],"a":0},
+{"q":"What did the President say to Forrest when seeing him off at the White House?","o":["Thanked him sincerely for his military service","Asked him to play harmonica","Asked him to visit again","Said nothing at all","Scolded him"],"a":0},
+{"q":"What did Jenny emphasize when telling Forrest about her life journey in Boston?","o":["That she was trying to find her own path in life","That she was wealthy","That she was famous","That she was happy","That she regretted nothing"],"a":0},
+{"q":"What opportunity did Forrest's ping-pong success open up for him?","o":["Selection for special sports teams and NASA trials","A path to Hollywood","University admission","Military academy admission","Entry into politics"],"a":0},
+{"q":"What is the ultimate life lesson taught by Forrest Gump's journey?","o":["That honesty, sincerity, and kindness are more important than anything else","That money solves everything","That only fast running matters","That war is good","That fame is necessary"],"a":0},
+{"q":"What business did Forrest's mother run at their home during his childhood?","o":["Running a boarding house for guests and doing household chores","Working at a factory","Running a store","Teaching at school","Working at military hospital"],"a":0},
+{"q":"What did Forrest do when children threw stones at him during his school days?","o":["Ran away as fast as he could to escape","Threw stones back at them","Hid behind trees","Complained to teachers","Sat on ground crying"],"a":0},
+{"q":"What did Coach Fellers first instruct Forrest to do upon joining the football team?","o":["To run straight toward the end zone without stopping as soon as he got the ball","To pass the ball to others","To stay strictly on defense","To be the goalkeeper","To wait on the field"],"a":0},
+{"q":"What did police officers say about Forrest at the station after the cinema incident?","o":["'This boy isn't dangerous, he just doesn't understand what he did'","'He must be put in prison'","'Drive him out of town'","'He is very smart'","'Issue him a fine'"],"a":0},
+{"q":"How did Forrest endure the strict discipline enforced by Coach Bryant at university?","o":["Silently and carrying out every instruction precisely","By protesting","By skipping practices","By complaining to his mother","By wanting to leave team"],"a":0},
+{"q":"Which car part did Forrest point out to Curtis while helping him fix his car?","o":["A minor defect under the engine and the lug nut","The transmission","The steering wheel","The headlights","The battery"],"a":0},
+{"q":"How many crew members did Bubba say were needed for a shrimp boat in Vietnam?","o":["Two people — one to steer the boat, one to cast the net","Ten people","Only one person","Five people","The entire village"],"a":0},
+{"q":"What did Jenny tell the audience when listening to Forrest play harmonica at the Student Center?","o":["'This is my old friend Forrest, he plays wonderfully!'","'Don't listen to him'","'He's not a band member'","'Take him off stage'","'Stop the song'"],"a":0},
+{"q":"What did Coach Bryant do when Forrest brought victory to the team at the Orange Bowl?","o":["Patted Forrest on the back and congratulated him warmly","Scolded him","Left the field","Cried","Took trophy himself"],"a":0},
+{"q":"How did Forrest pass his days at home in Alabama after leaving university?","o":["Helping his mother and sitting in the yard playing harmonica","Sleeping all day","Hanging out with friends","Searching for jobs","Playing chess"],"a":0},
+{"q":"How quickly did Forrest assemble and disassemble his rifle during army training at Fort Benning?","o":["Faster than all other soldiers, setting a record time","Did it last","Could not do it","Broke the weapon","Asked instructor for help"],"a":0},
+{"q":"What did the base commander say after the kitchen water boiler exploded?","o":["'This idiot covered the whole base in food!'","'Reward him'","'Send him home'","'Close the kitchen'","'Bring me food'"],"a":0},
+{"q":"What was the command given during their first jungle engagement in Vietnam?","o":["Hold position and return enemy fire","Retreat","Surrender weapons","Board helicopters","Launch assault"],"a":0},
+{"q":"What did Bubba say as Forrest carried him after being shot?","o":["'Take me home, Forrest...'","'Leave me here'","'Shoot the enemy'","'I don't want to live'","'Call my mother'"],"a":0},
+{"q":"What did Forrest do while doctors cleaned his leg wound at Da Nang hospital?","o":["Endured the pain and looked out the window at the sea","Shouted loudly","Struck doctors","Fainted","Cried"],"a":0},
+{"q":"Why was Mr. Chi smiling while demonstrating the shrimp net to Forrest at Da Nang hospital?","o":["Because he saw Forrest's great interest and enthusiasm for it","Because he was laughing at Forrest","Because he was discharged","Because he made money","Because war ended"],"a":0},
+{"q":"What did the President do after pinning the medal on Forrest at the White House?","o":["Shook his hand and posed for photo sessions","Took him to his residence","Sent him to military academy","Punished him","Gave him money"],"a":0},
+{"q":"What did Forrest do while hiding inside the airport bathroom in San Francisco?","o":["Locked the door from inside and waited for the crowd to disperse","Cried","Played harmonica","Slept","Called police"],"a":0},
+{"q":"What offer did Forrest make to Jenny at her Boston apartment?","o":["To return together to his mother's house in Alabama","To buy a house in Boston","To quit her music group","To go abroad","To get married"],"a":0},
+{"q":"Why did Jenny tell Forrest in Boston: 'You don't understand me, Forrest'?","o":["Because she felt Forrest didn't comprehend her music lifestyle and world","Because she was angry at him","Because she didn't love him","Because she preferred Rudolph","Because she wanted to leave Boston"],"a":0},
+{"q":"Why did Forrest throw his Vietnam medal into the crowd at the Washington protest?","o":["Because Jenny and her friends asked him to, and he hated the war","Because he didn't like the medal","Because the medal was old","Because he was angry at police","Dropped it accidentally"],"a":0},
+{"q":"How many ping-pong matches did Forrest lose after learning the game at the hospital?","o":["He lost zero matches","Lost all matches","Lost two matches","Lost half of them","Lost one match"],"a":0},
+{"q":"What surprised journalists when NASA announced the space flight crew?","o":["That an ape and Forrest were part of the crew","The size of the craft","The flight time","The cost","The spacesuits"],"a":0},
+{"q":"What food did Big Sam and local villagers provide to Forrest and the astronauts?","o":["Freshly caught fish, local fruits, and vegetables","Army canned rations","Dry bread","Provided no food","Banana cake"],"a":0},
+{"q":"Who collected the money earned from Forrest's arm-wrestling matches at the bar?","o":["Forrest himself, and later his manager Mike","The bar owner","Jenny","Police officers","Opponents"],"a":0},
+{"q":"How did Forrest defeat opponents in the professional wrestling ring with Mike?","o":["Lifting them high in the air and slamming them onto the ring canvas","Using tricks","Running from ring","With referee's help","Opponents gave up"],"a":0},
+{"q":"What advice did Mr. Tribble give Forrest upon recognizing his chess talent in Nashville?","o":["'With this talent, you can earn big money and fame!'","'Quit chess'","'Go home'","'Don't work with me'","'Go to school'"],"a":0},
+{"q":"What did Sue the ape do during movie filming with star Raquel Welch in Los Angeles?","o":["Snatched her wig/hat and climbed up a tree","Bit the actress","Broke camera","Slept","Swam in water"],"a":0},
+{"q":"How long did Forrest's chess final against Russian champion Ivan last at Beverly Hills Hotel?","o":["Many long hours with tense moves from both sides","5 minutes","One full day","Two minutes","No match took place"],"a":0},
+{"q":"Why did Mr. Tribble tell Forrest: 'You are a free man, Forrest' after the tournament?","o":["Because with his earned money, he could build his own life and business","Because he freed him from jail","Because tournament ended","Because he moved to Alabama","Because he gave him the ape"],"a":0},
+{"q":"Who made the first shrimp nets used by Forrest's business in Bayou La Batre?","o":["Bubba's father and Forrest himself","Mr. Chi","Mr. Tribble","Manufactured at factory","Jenny"],"a":0},
+{"q":"How did the town react when Forrest's boat 'Jenny' returned filled with shrimp?","o":["Everyone was amazed and began cheering for Forrest","Nobody paid attention","Police arrived","The boat sank","Market closed"],"a":0},
+{"q":"What were the final words Forrest's mother said to him before passing away?","o":["'I'm proud of you, Forrest... You are a great man'","'Keep the money'","'Leave Alabama'","'Leave me alone'","'Sell the business'"],"a":0},
+{"q":"Why did Forrest demand no money from people in Savannah park while playing harmonica?","o":["Because money lost its importance to him and he played purely for joy","Because he was rich","Because he was shy","Scared of police","Had no cup"],"a":0},
+{"q":"What was Jenny's house like where she lived with Little Forrest in Savannah?","o":["A small, neat house surrounded by flowers","A large mansion","A dirty house","An apartment block","A hotel room"],"a":0},
+{"q":"What did Forrest offer Jenny when saying his final goodbye to her?","o":["His loving memories, support, and promise to care for their son","Millions in cash","His shrimp boat","His harmonica","His Medal of Honor"],"a":0},
+{"q":"How did Forrest handle hardships encountered throughout his life?","o":["Calmly, simply, and accepting everything as it came","Fighting and warring with everyone","Running away and hiding","Complaining","Solving everything with money"],"a":0},
+{"q":"Which animal was Forrest's most trusted companion throughout his adventures?","o":["Sue the astronaut ape","His dog","His cat","His horse","His parrot"],"a":0},
+{"q":"How did memory of Forrest's football games live on at the University of Alabama?","o":["People still talked about his incredible runs","Was completely forgotten","Remained only in newspapers","Coach never spoke of it","Nobody remembered"],"a":0},
+{"q":"What was Forrest's opinion of the Vietnam war?","o":["That war was terrible and he felt deep sorrow over losing his friends","That he loved war","Wanted to go back","That war was interesting","Thought nothing"],"a":0},
+{"q":"What famous analogy did Forrest's mother use when explaining life to him?","o":["'Life is like a box of chocolates'","'Life is like football'","'Life is an ocean'","'Life is a game'","'Life is a road'"],"a":0},
+{"q":"How did Forrest spend the vast majority of his shrimp business wealth?","o":["On charity, assisting friends' families, and donating to church","Buying cars for himself","Buying up the town","Gambling at casinos","Keeping it in banks"],"a":0},
+{"q":"What did children listening to Forrest in Savannah park say about his playing?","o":["'He plays the harmonica like magic!'","'He is an idiot'","'Run away from him'","'He is a beggar'","'He is sad'"],"a":0},
+{"q":"What does the character of Jenny Curran represent in Forrest's story?","o":["A person searching for her path, making mistakes, but earning Forrest's unconditional love","Cruelty","Greed for wealth","Sports passion","Betrayal"],"a":0},
+{"q":"What role did Bubba play in Forrest's life?","o":["Unforgettable friendship and laying the foundation for their future business dream","Held him back","Obstacle","Hurt him","Taught him math"],"a":0},
+{"q":"Who was Mr. Tribble to Forrest?","o":["A selfless mentor who opened the world of chess to him","An enemy","A rival","A doctor","An officer"],"a":0},
+{"q":"What does Forrest's life journey prove to the reader?","o":["That inner sincerity and kindness surpass any perceived intellectual limitation","Only money brings success","Being an athlete is paramount","Anyone can be an astronaut","Graduating school is essential"],"a":0},
+{"q":"Where is Forrest walking with Sue the ape on the final pages of the book?","o":["Toward new towns, playing music, and living a free life","Back home to Alabama","To a military base","To the space center","To a chess club"],"a":0},
+{"q":"How does Forrest remind the reader about himself at the end?","o":["'I'm Forrest Gump. I may be an idiot, but I've lived a rich life'","'I have turned into a genius'","'Forget me'","'I am only a football player'","'I am a millionaire'"],"a":0},
+{"q":"What is the ultimate central theme of 'Forrest Gump'?","o":["That sincerity, courage, humanity, and friendship are life's greatest victories","Playing football is most important","War makes a person grow","Money solves every problem","People never change"],"a":0}
+]
+
+let selectedQuestions = [];
+let userAnswers = {};
+
+function startQuiz() {
+    // 500 sualı qarışdırıb ilk 30-nu seçirik
+    const shuffledQuestions = [...allQuestions].sort(() => 0.5 - Math.random()).slice(0, 30);
+    
+    // Seçilmiş 30 sualın HƏM ÖZÜNÜ, HƏM DƏ VARİANTLARINI qarışdırırıq (A cavabları həmişə A olmasın deyə)
+    selectedQuestions = shuffledQuestions.map(q => {
+        let correctText = q.o[q.a]; // Əsl düzgün cavabın mətni
+        let shuffledOptions = [...q.o].sort(() => 0.5 - Math.random()); // Variantları qarışdır
+        let newCorrectIndex = shuffledOptions.indexOf(correctText); // Düzgün cavabın yeni yerini tap
+        
+        return {
+            q: q.q,
+            o: shuffledOptions,
+            a: newCorrectIndex
+        };
+    });
+
+    userAnswers = {};
+    let html = `<h3>UNEC Finance &middot; Forrest Gump &mdash; 30 random questions</h3>`;
+    
+    selectedQuestions.forEach((q, index) => {
+        html += `
+            <div class="card" id="q-box-${index}">
+                <p><strong>${index + 1}. ${q.q}</strong></p>
+                ${q.o.map((opt, i) => `
+                    <label class="option" id="opt-${index}-${i}">
+                        <input type="radio" name="q${index}" value="${i}" onchange="selectOption(${index}, ${i})"> ${opt}
+                    </label>
+                `).join('')}
+            </div>
+        `;
+    });
+
+    html += `<button onclick="submitQuiz()">Show Results</button>`;
+    document.getElementById('quiz-container').innerHTML = html;
+}
+
+function selectOption(qIndex, optIndex) {
+    userAnswers[qIndex] = optIndex;
+}
+
+function submitQuiz() {
+    let score = 0;
+
+    selectedQuestions.forEach((q, index) => {
+        const selected = userAnswers[index];
+        const correct = q.a;
+
+        if (selected === correct) {
+            score++;
+            document.getElementById(`opt-${index}-${selected}`).classList.add('correct');
+        } else {
+            if (selected !== undefined) {
+                document.getElementById(`opt-${index}-${selected}`).classList.add('incorrect');
+            }
+            document.getElementById(`opt-${index}-${correct}`).classList.add('correct');
+        }
+    });
+
+    const scoreHTML = `
+        <div class="card" id="score-board">
+            <h2>Test Finished!</h2>
+            <p>Your score: <strong>${score}</strong> out of 30.</p>
+            <button onclick="startQuiz()">Try Another 30 Random Questions</button>
+        </div>
+    ` + document.getElementById('quiz-container').innerHTML;
+
+    document.getElementById('quiz-container').innerHTML = scoreHTML;
+    window.scrollTo(0, 0); // Səhifənin ən yuxarısına qayıdır
+}
+</script>
+
+</body>
+</html>

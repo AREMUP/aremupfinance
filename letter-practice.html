@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter Writing Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #faf6ef;
+    --parchment: #f0e8d8;
+    --ink: #1a1208;
+    --ink-light: #3d2e18;
+    --red: #c0392b;
+    --green: #27613a;
+    --gold: #b8891a;
+    --border: #c8b89a;
+    --shadow: rgba(26,18,8,0.12);
+  }
+
+  body {
+    background: var(--cream);
+    font-family: 'Lora', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  /* Paper texture via pseudo-element */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,160,120,0.08) 28px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 32px 0 28px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 32px;
+  }
+  header .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  header h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  header p {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--ink-light);
+    line-height: 1.7;
+  }
+
+  /* ── Letter Type Selector ── */
+  .type-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .type-btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 14px 20px;
+    border: 2px solid var(--border);
+    background: white;
+    border-radius: 4px;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .type-btn:hover { border-color: var(--gold); color: var(--ink); }
+  .type-btn.active {
+    border-color: var(--gold);
+    background: var(--parchment);
+    color: var(--ink);
+    font-weight: 700;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .type-btn .icon { display: block; font-size: 22px; margin-bottom: 4px; }
+
+  /* ── Prompt Card ── */
+  .prompt-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-left: 5px solid var(--gold);
+    border-radius: 4px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink-light);
+    min-height: 60px;
+    transition: opacity 0.3s;
+  }
+  .prompt-card strong { color: var(--ink); font-family: 'Playfair Display', serif; display: block; margin-bottom: 4px; }
+  .sc-name-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .sc-badge { background: var(--parchment); border: 1px solid var(--border); border-radius: 4px; padding: 5px 12px; font-size: 13px; color: var(--ink-light); }
+  .sc-badge strong { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--ink); display: inline; }
+
+  /* ── Level selector ── */
+  .level-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .level-row label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .level-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .level-chip {
+    padding: 5px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    background: white;
+    color: var(--ink-light);
+    transition: all 0.18s;
+  }
+  .level-chip:hover { border-color: var(--gold); }
+  .level-chip.active { background: var(--gold); border-color: var(--gold); color: white; font-weight: 500; }
+
+  /* ── Editor ── */
+  .editor-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .editor-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #word-count { color: var(--border); font-weight: 500; transition: color 0.3s; }
+  #word-count.ok   { color: var(--green); }
+  #word-count.warn { color: #c87941; }
+
+  .wc-bar-wrap {
+    height: 4px;
+    background: var(--parchment);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .wc-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s, background 0.3s;
+    background: var(--border);
+  }
+
+  /* Linking words section */
+  .lw-found { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .lw-tag {
+    background: #eaf4ff;
+    border: 1px solid #a0c4e8;
+    color: #1a4a7a;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .lw-missing { font-size: 13px; color: var(--ink-light); font-style: italic; }
+  textarea#letter {
+    width: 100%;
+    min-height: 320px;
+    padding: 24px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    background: white;
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    line-height: 2;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea#letter:focus { border-color: var(--gold); }
+  textarea#letter::placeholder { color: #c8b89a; font-style: italic; }
+
+  /* ── Buttons ── */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .btn-check {
+    flex: 1;
+    min-width: 180px;
+    padding: 15px 28px;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: 4px;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-style: italic;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+  .btn-check:hover { background: var(--ink-light); }
+  .btn-check:active { transform: scale(0.98); }
+  .btn-check:disabled { background: #bbb; cursor: not-allowed; }
+  .btn-clear {
+    padding: 15px 20px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── Feedback Panel ── */
+  #feedback-panel {
+    display: none;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    animation: slideUp 0.35s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fb-header {
+    background: var(--parchment);
+    border-bottom: 1.5px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .fb-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .score-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .score-good { background: #d4f0db; color: var(--green); }
+  .score-mid  { background: #fff3cd; color: #7a5c00; }
+  .score-low  { background: #fde8e6; color: var(--red); }
+
+  .fb-body { padding: 20px; }
+
+  /* Section blocks */
+  .fb-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed var(--parchment);
+  }
+  .fb-section:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+  .fb-section h3 {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .h3-error  { color: var(--red); }
+  .h3-tip    { color: var(--gold); }
+  .h3-praise { color: var(--green); }
+  .h3-rewrite{ color: #4a6fa5; }
+
+  .fb-section p, .fb-section li {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--ink-light);
+  }
+  .fb-section ul { padding-left: 18px; }
+  .fb-section li { margin-bottom: 6px; }
+  .fb-section li::marker { color: var(--gold); }
+
+  /* Error highlight inside feedback */
+  .err-block {
+    background: #fff5f4;
+    border-left: 3px solid var(--red);
+    padding: 10px 14px;
+    border-radius: 2px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .err-block .wrong { color: var(--red); text-decoration: line-through; }
+  .err-block .right { color: var(--green); font-weight: 500; }
+  .err-block .reason { color: #777; font-size: 13px; display: block; margin-top: 4px; font-style: italic; }
+
+  /* Rewrite block */
+  .rewrite-block {
+    background: #f0f6ff;
+    border: 1.5px dashed #a0b8d8;
+    border-radius: 4px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink);
+    white-space: pre-wrap;
+    font-family: 'Lora', serif;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg {
+    color: var(--red);
+    font-size: 13px;
+    padding: 12px 16px;
+    background: #fde8e6;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+
+  /* Salutation/closing fields */
+  .fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .field-group label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 5px; }
+  .field-group input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 4px; background: white; font-family: 'Lora', serif; font-size: 14px; color: var(--ink); outline: none; transition: border-color 0.2s; }
+  .field-group input:focus { border-color: var(--gold); }
+  .field-group .field-hint { font-size: 11px; color: #a08060; margin-top: 3px; font-style: italic; }
+
+  /* Contraction warning */
+  .contraction-warn { background: #fff8e6; border: 1.5px solid #e6c84a; border-radius: 4px; padding: 10px 14px; font-size: 13px; color: #7a5c00; margin-top: 8px; display: none; }
+  .contraction-warn strong { color: var(--red); font-family: 'DM Mono', monospace; }
+
+  /* Rubric grid */
+  .rubric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .rubric-cell { background: var(--parchment); border-radius: 4px; padding: 10px 12px; font-size: 13px; line-height: 1.6; }
+  .rubric-cell .rc-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 4px; display: block; }
+  .rc-content { color: #27613a; } .rc-structure { color: #4a6fa5; } .rc-grammar { color: var(--red); } .rc-vocab { color: #7a3fa0; }
+  @media (max-width: 480px) { .rubric-grid, .fields-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="eyebrow">✦ Formal English Writing ✦</div>
+    <h1>Letter <em>Practice</em> Studio</h1>
+    <p>Məktubunu yaz — səhvlərini tapaq, birlikdə düzəldək.</p>
+  </header>
+
+  <!-- Letter Type -->
+  <div class="type-row">
+    <button class="type-btn active" data-type="application" onclick="setType('application',this)">
+      <span class="icon">📄</span>Application
+    </button>
+    <button class="type-btn" data-type="apology" onclick="setType('apology',this)">
+      <span class="icon">🙏</span>Apology
+    </button>
+    <button class="type-btn" data-type="complaint" onclick="setType('complaint',this)">
+      <span class="icon">📢</span>Complaint
+    </button>
+  </div>
+
+  <!-- Scenario Prompt -->
+  <div class="prompt-card" id="prompt-card">
+    <strong>📌 Scenario / Tapşırıq:</strong>
+    <span id="prompt-text"></span>
+    <div class="sc-name-row" id="sc-name-row">
+      <span class="sc-badge">✉ Salutation: <strong id="sc-salutation"></strong></span>
+      <span class="sc-badge">✍ Closing: <strong id="sc-closing"></strong></span>
+    </div>
+  </div>
+
+  <!-- Level -->
+  <div class="level-row">
+    <label>Səviyyə:</label>
+    <div class="level-chips">
+      <span class="level-chip active" onclick="setLevel('A2',this)">A2</span>
+      <span class="level-chip" onclick="setLevel('B1',this)">B1</span>
+      <span class="level-chip" onclick="setLevel('B2',this)">B2</span>
+    </div>
+    <button class="btn-clear" style="padding:5px 14px;font-size:12px;border-radius:20px;" onclick="newPrompt()">🔄 Yeni scenario</button>
+  </div>
+
+  <!-- Editor -->
+  <div class="editor-wrap">
+    <div class="editor-label">
+      <span>📝 Məktubunu bura yaz</span>
+      <span id="word-count">0 / 120 söz</span>
+    </div>
+    <textarea id="letter" placeholder="Dear Sir/Madam,&#10;&#10;I am writing to...&#10;&#10;...&#10;&#10;Yours faithfully,&#10;[Ad]"></textarea>
+    <div class="wc-bar-wrap"><div class="wc-bar" id="wc-bar" style="width:0%"></div></div>
+    <div class="contraction-warn" id="contraction-warn">
+      ⚠️ Contraction aşkarlandı: <span id="contraction-list"></span><br>
+      <span style="font-size:12px">Formal məktubda don't → <strong>do not</strong>, can't → <strong>cannot</strong>, it's → <strong>it is</strong> yazılmalıdır.</span>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="btn-row">
+    <button class="btn-check" id="check-btn" onclick="checkLetter()">✦ Məktubu Yoxla</button>
+    <button class="btn-clear" onclick="clearAll()">Təmizlə</button>
+  </div>
+
+  <!-- Feedback -->
+  <div id="feedback-panel"></div>
+
+</div>
+
+<script>
+const SCENARIOS = {
+  application: [
+    {
+      task: 'You have seen an advertisement for "Stimul" hospital that needs a nurse. Write a letter to the human resources department. In your letter: (1) say why you are writing, (2) write about your experience and skills, (3) explain why you think you are a good fit for the job. Do NOT write any addresses. DO NOT WRITE YOUR NAME AT THE END.',
+      salutation: 'Dear Sir or Madam,',
+      closing: '[Bu tapşırıqda ad yazma!]',
+      source: 'UNEC Midterm – Variant B'
+    },
+    {
+      task: 'You are applying for a police officer position at the Baku Police Department. Write a letter to the human resources department. In your letter: (1) say why you are writing, (2) write about your experience and skills, (3) explain why you think you are a good fit for the job. Do NOT write any addresses.',
+      salutation: 'Dear Sir or Madam,',
+      closing: '[Bu tapşırıqda ad yazma!]',
+      source: 'UNEC Midterm – Variant E'
+    },
+    {
+      task: 'You want to apply for a part-time job as a Library Assistant at the University Library because you are very organised and you enjoy helping other students find resources. Write a letter to the Head Librarian. Describe your computer skills and any relevant experience, explain why you want this position, and politely ask for an interview. Use ONLY the name provided.',
+      salutation: 'Dear Head Librarian,',
+      closing: 'Sarah Jenkins',
+      source: 'UNEC Practice Task'
+    },
+    {
+      task: 'You want to apply for a part-time job at Sunny Cafe because you like working with people and you have some experience helping customers. Write a letter to the manager, describe your skills and experience, explain why you are interested in the job, and politely ask for an interview. Use ONLY the name provided.',
+      salutation: 'Dear Manager,',
+      closing: 'Kate Williams',
+      source: 'UNEC Practice Task'
+    },
+    {
+      task: 'You have seen an advertisement for a receptionist position at a private language school called "Lingua Plus". Write a letter to the Director. In your letter: (1) explain why you are writing, (2) describe your communication skills and any relevant experience, (3) say why you would be suitable for the role. You should write at least 120 words.',
+      salutation: 'Dear Sir or Madam,',
+      closing: '[Bu tapşırıqda ad yazma!]',
+      source: 'Practice Task'
+    },
+    {
+      task: 'You want to apply for a summer internship at a local bank. Write a letter to the Human Resources Manager. In your letter: (1) say why you are interested in finance, (2) describe your academic background and any relevant skills, (3) explain what you hope to gain from the internship. Use ONLY the name provided.',
+      salutation: 'Dear HR Manager,',
+      closing: 'Amir Hasanov',
+      source: 'Practice Task'
+    }
+  ],
+  apology: [
+    {
+      task: 'You were supposed to give a group presentation in your Business English class yesterday, but you missed it because you were feeling unwell and had to visit the doctor. Write a letter to your professor, explain why you were absent, apologise for letting your team down, and ask if you can deliver the presentation during the next lesson. Use ONLY the name provided.',
+      salutation: 'Dear Professor,',
+      closing: 'David Miller',
+      source: 'UNEC Practice Task'
+    },
+    {
+      task: 'You were supposed to attend a job interview last Friday but you missed it due to an unexpected situation. Write a letter to the hiring manager, explain why you missed the interview, apologise for it, and ask if there is a possibility to arrange a new interview date. Use ONLY the name provided.',
+      salutation: 'Dear Hiring Manager,',
+      closing: 'Robert Williams',
+      source: 'UNEC Practice Task'
+    },
+    {
+      task: 'You submitted an important group assignment two days late because your computer broke down. Write an apology letter to your lecturer, explain what happened, apologise for the inconvenience caused to your team, and suggest how you will avoid this problem in the future.',
+      salutation: 'Dear Professor,',
+      closing: '[Bu tapşırıqda ad yazma!]',
+      source: 'Practice Task'
+    },
+    {
+      task: 'You accidentally sent a confidential document to the wrong colleague at your workplace. Write a formal apology letter to your manager, explain what happened, apologise for the mistake, and describe the steps you have taken to fix the situation. Use ONLY the name provided.',
+      salutation: 'Dear Ms Thompson,',
+      closing: 'Emily Carter',
+      source: 'Practice Task'
+    },
+    {
+      task: 'You were supposed to represent your university at an international student conference but you had to withdraw at the last minute due to a family emergency. Write a letter to the event organiser, explain your reason, sincerely apologise, and ask whether it is possible to participate online or at a future event.',
+      salutation: 'Dear Sir or Madam,',
+      closing: '[Bu tapşırıqda ad yazma!]',
+      source: 'Practice Task'
+    }
+  ],
+  complaint: [
+    {
+      task: 'You bought a pair of headphones from Kontakt Home Electronics in Baku, but they stopped working after two days. Write an email to the store manager. In your letter write about: (1) when you bought the headphones and the price, (2) what problem you experienced with them, (3) what you would like the store to do. You should write 120–150 words.',
+      salutation: 'Dear Sir or Madam,',
+      closing: '[Bu tapşırıqda ad yazma!]',
+      source: 'UNEC Complaint Task – Kontakt Electronics'
+    },
+    {
+      task: 'You ordered a laptop online from a technology store, but the wrong model was delivered to you. Write a formal letter to the customer service department. In your letter: (1) explain what you ordered and what was delivered, (2) describe how this has inconvenienced you, (3) state what action you expect the company to take. Use ONLY the name provided.',
+      salutation: 'Dear Customer Service Manager,',
+      closing: 'Nigar Aliyeva',
+      source: 'Practice Task'
+    },
+    {
+      task: 'You recently stayed at a hotel in Baku, but the service was very poor. The room was not clean, the heating was not working, and the staff were unhelpful. Write a formal complaint letter to the hotel manager. In your letter: (1) describe the problems you experienced, (2) explain how you felt about the situation, (3) request a full or partial refund. You should write at least 120 words.',
+      salutation: 'Dear Manager,',
+      closing: '[Bu tapşırıqda ad yazma!]',
+      source: 'Practice Task'
+    },
+    {
+      task: 'You enrolled in an online English course, but the quality was far below what was promised on the website. The videos were outdated, the teacher rarely responded to questions, and there was no certificate at the end. Write a complaint letter to the course provider. In your letter: (1) explain what was promised and what you received, (2) state what action you would like them to take, (3) mention that you expect a reply within a reasonable time.',
+      salutation: 'Dear Sir or Madam,',
+      closing: '[Bu tapşırıqda ad yazma!]',
+      source: 'Practice Task'
+    },
+    {
+      task: 'You purchased a mobile phone from a local electronics shop three weeks ago. The screen developed a crack after normal use and the shop refused to repair it under warranty. Write a formal complaint letter to the shop owner. In your letter: (1) describe when and where you bought the phone and the problem, (2) explain why you believe this should be covered by the warranty, (3) state what resolution you expect. Use ONLY the name provided.',
+      salutation: 'Dear Mr Ahmadov,',
+      closing: 'Tural Huseynov',
+      source: 'Practice Task'
+    }
+  ]
+};
+
+let currentType = 'application';
+let currentLevel = 'A2';
+let currentScenario = SCENARIOS.application[0];
+
+const CONTRACTIONS = ["don't","can't","it's","i'm","i've","i'll","won't","isn't","aren't","wasn't","weren't","hasn't","haven't","didn't","doesn't","couldn't","wouldn't","shouldn't","that's","there's","they're","we're","you're","he's","she's","who's","what's"];
+
+function setType(type, btn) {
+  currentType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  newPrompt();
+  document.getElementById('feedback-panel').style.display = 'none';
+}
+
+function setLevel(lvl, chip) {
+  currentLevel = lvl;
+  document.querySelectorAll('.level-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+}
+
+function newPrompt() {
+  const list = SCENARIOS[currentType];
+  currentScenario = list[Math.floor(Math.random() * list.length)];
+
+  document.getElementById('prompt-text').innerHTML =
+    currentScenario.task +
+    '<br><br><span style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--gold)">' +
+    currentScenario.source + '</span>';
+
+  const noName = currentScenario.closing.startsWith('[');
+  document.getElementById('sc-salutation').textContent = currentScenario.salutation;
+  document.getElementById('sc-closing').textContent = noName ? 'Ad yazma!' : currentScenario.closing;
+  document.getElementById('sc-name-row').style.display = 'flex';
+
+  document.getElementById('letter').placeholder =
+    currentScenario.salutation + '\n\nI am writing to...\n\n...\n\nYours faithfully,\n' +
+    (noName ? '[Ad yazma!]' : currentScenario.closing);
+
+  document.getElementById('feedback-panel').style.display = 'none';
+}
+
+// Init
+newPrompt();
+
+// Word count + contraction check
+document.getElementById('letter').addEventListener('input', function() {
+  const val = this.value;
+  const words = val.trim().split(/\s+/).filter(w => w.length > 0).length;
+  const el = document.getElementById('word-count');
+  const bar = document.getElementById('wc-bar');
+  const pct = Math.min((words / 120) * 100, 100);
+  el.textContent = words + ' / 120 söz';
+  bar.style.width = pct + '%';
+  if (words >= 120) { el.className = 'ok'; bar.style.background = 'var(--green)'; }
+  else if (words >= 80) { el.className = 'warn'; bar.style.background = '#c87941'; }
+  else { el.className = ''; bar.style.background = 'var(--border)'; }
+
+  const lower = val.toLowerCase();
+  const found = CONTRACTIONS.filter(c => lower.includes(c));
+  const warnEl = document.getElementById('contraction-warn');
+  if (found.length) {
+    document.getElementById('contraction-list').innerHTML = found.map(c => '<strong>' + c + '</strong>').join(', ');
+    warnEl.style.display = 'block';
+  } else {
+    warnEl.style.display = 'none';
+  }
+});
+
+function clearAll() {
+  document.getElementById('letter').value = '';
+  const el = document.getElementById('word-count');
+  el.textContent = '0 / 120 söz'; el.className = '';
+  document.getElementById('wc-bar').style.width = '0%';
+  document.getElementById('wc-bar').style.background = 'var(--border)';
+  document.getElementById('contraction-warn').style.display = 'none';
+  document.getElementById('feedback-panel').style.display = 'none';
+}
+
+async function checkLetter() {
+  const letter = document.getElementById('letter').value.trim();
+  const wordCount = letter.split(/\s+/).filter(w => w.length > 0).length;
+  const panel = document.getElementById('feedback-panel');
+
+  if (wordCount < 120) {
+    panel.style.display = 'block';
+    panel.innerHTML = '<div class="fb-body"><div class="error-msg">✏️ Məktubun <strong>' + wordCount + ' sözdür</strong> — ən azı <strong>120 söz</strong> olmalıdır. Daha ' + (120 - wordCount) + ' söz əlavə et.</div></div>';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+
+  const btn = document.getElementById('check-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Yoxlanılır...';
+  panel.style.display = 'none';
+
+  const noName = currentScenario.closing.startsWith('[');
+  const requiredClosing = noName ? 'No name required — student must NOT write their name' : currentScenario.closing;
+
+  const systemPrompt = 'You are an English writing tutor for UNEC students at ' + currentLevel + ' (CEFR). Letter type: ' + currentType + '. Respond ONLY with valid JSON, no markdown:\n\n{"score":"X/20","score_level":"good|mid|low","rubric":{"content":{"score":"X/5","comment":"Az. dil"},"structure":{"score":"X/5","comment":"Az. dil"},"grammar":{"score":"X/5","comment":"Az. dil"},"vocabulary":{"score":"X/5","comment":"Az. dil"}},"praise":["specific point"],"errors":[{"wrong":"exact phrase","right":"correction","reason":"Az. explanation"}],"contraction_check":{"found":[],"ok":true},"linking_words":{"found":[],"missing_suggestions":["word — Az. example"]},"style_tips":["Az. tip"],"improved_letter":"full corrected letter"}\n\nRules: errors max 5 | contraction_check.ok=false if contractions found | score_level: good>=13, mid=9-12, low<9 | Be lenient and generous in scoring — these are beginner-level students; reward communication success and effort, do not heavily penalise minor grammar or vocabulary mistakes | all comments in Azerbaijani | improved_letter must have no contractions | for complaint letters check: problem description, emotional impact, action request';
+
+  const userMsg = 'Letter type: ' + currentType + ' | Level: ' + currentLevel + '\nTask: ' + currentScenario.task + '\nRequired salutation (must appear in letter): "' + currentScenario.salutation + '"\nRequired closing: "' + requiredClosing + '"\n\nStudent letter:\n"""\n' + letter + '\n"""';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2500,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+    const data = await res.json();
+    const rawText = data.content.map(c => c.text || '').join('');
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    const fb = JSON.parse(clean);
+    renderFeedback(fb);
+  } catch (e) {
+    panel.style.display = 'block';
+    panel.innerHTML = '<div class="fb-body"><div class="error-msg">Xeta: ' + (e.message || 'Bilinmeyen xeta') + '. Yeniden ced et.</div></div>';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✦ Məktubu Yoxla';
+  }
+}
+
+function renderFeedback(fb) {
+  const panel = document.getElementById('feedback-panel');
+  const scoreCls = fb.score_level === 'good' ? 'score-good' : fb.score_level === 'mid' ? 'score-mid' : 'score-low';
+
+  let rubricHTML = '';
+  if (fb.rubric) {
+    const r = fb.rubric;
+    rubricHTML = '<div class="fb-section"><h3 style="color:var(--ink);font-family:\'DM Mono\',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:8px;">📊 A2 Rubrika Nəticəsi</h3><div class="rubric-grid"><div class="rubric-cell"><span class="rc-label rc-content">✅ Content ' + (r.content&&r.content.score||'') + '</span>' + (r.content&&r.content.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-structure">🔗 Structure ' + (r.structure&&r.structure.score||'') + '</span>' + (r.structure&&r.structure.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-grammar">⚙ Grammar ' + (r.grammar&&r.grammar.score||'') + '</span>' + (r.grammar&&r.grammar.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-vocab">📚 Vocabulary ' + (r.vocabulary&&r.vocabulary.score||'') + '</span>' + (r.vocabulary&&r.vocabulary.comment||'') + '</div></div></div>';
+  }
+
+  let contrHTML = '';
+  if (fb.contraction_check && !fb.contraction_check.ok && fb.contraction_check.found && fb.contraction_check.found.length) {
+    contrHTML = '<div class="fb-section"><h3 class="h3-error">✂ Contraction Xətası</h3><div class="err-block">Aşağıdakı contractionlar tapıldı: ' + fb.contraction_check.found.map(c => '<span class="wrong">' + c + '</span>').join(', ') + '<br><span class="reason">Formal məktubda heç vaxt contraction işlətmə. don\'t → do not, can\'t → cannot, it\'s → it is</span></div></div>';
+  }
+
+  let errorsHTML = '';
+  if (fb.errors && fb.errors.length) {
+    errorsHTML = '<div class="fb-section"><h3 class="h3-error">⚠ Səhvlər — Corrections</h3>' + fb.errors.map(e => '<div class="err-block"><span class="wrong">' + e.wrong + '</span> → <span class="right">' + e.right + '</span><span class="reason">' + e.reason + '</span></div>').join('') + '</div>';
+  }
+
+  let linkHTML = '';
+  if (fb.linking_words) {
+    const lw = fb.linking_words;
+    const foundHTML = lw.found && lw.found.length ? '<div class="lw-found">' + lw.found.map(w => '<span class="lw-tag">' + w + '</span>').join('') + '</div>' : '<p class="lw-missing">Heç bir linking word tapılmadı.</p>';
+    const missHTML = lw.missing_suggestions && lw.missing_suggestions.length ? '<p style="font-size:12px;color:var(--gold);margin-top:12px;margin-bottom:4px;font-family:\'DM Mono\',monospace;letter-spacing:0.1em;">ƏLAVƏ EDƏ BİLƏRDİN</p><ul style="margin-top:4px">' + lw.missing_suggestions.map(s => '<li>' + s + '</li>').join('') + '</ul>' : '';
+    linkHTML = '<div class="fb-section"><h3 style="color:#4a6fa5;font-family:\'DM Mono\',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:8px;">🔗 Linking Words</h3><p style="font-size:12px;color:var(--gold);margin-bottom:4px;font-family:\'DM Mono\',monospace;letter-spacing:0.1em;">İSTİFADƏ EDİLƏNLƏR</p>' + foundHTML + missHTML + '</div>';
+  }
+
+  const praiseHTML = fb.praise && fb.praise.length ? '<div class="fb-section"><h3 class="h3-praise">✓ Yaxşı tərəflər</h3><ul>' + fb.praise.map(p => '<li>' + p + '</li>').join('') + '</ul></div>' : '';
+  const tipsHTML = fb.style_tips && fb.style_tips.length ? '<div class="fb-section"><h3 class="h3-tip">💡 Məsləhətlər</h3><ul>' + fb.style_tips.map(t => '<li>' + t + '</li>').join('') + '</ul></div>' : '';
+  const rewriteHTML = fb.improved_letter ? '<div class="fb-section"><h3 class="h3-rewrite">✏ Düzəldilmiş Məktub</h3><div class="rewrite-block">' + fb.improved_letter + '</div></div>' : '';
+
+  panel.innerHTML = '<div class="fb-header"><h2>📋 Nəticə — Feedback</h2><span class="score-badge ' + scoreCls + '">Bal: ' + fb.score + '</span></div><div class="fb-body">' + praiseHTML + rubricHTML + contrHTML + errorsHTML + linkHTML + tipsHTML + rewriteHTML + '</div>';
+
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>

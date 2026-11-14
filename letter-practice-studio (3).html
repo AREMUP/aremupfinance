@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter Practice Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background-color: #faf6ef;
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(184,134,11,.07) 31px, rgba(184,134,11,.07) 32px);
+    color: #1c1508;
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 56px; }
+  .mono { font-family: 'Courier New', ui-monospace, Menlo, monospace; }
+
+  /* Header */
+  .eyebrow { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: .28em; font-size: .78rem; color: #b8860b; text-align: center; }
+  h1 { font-size: clamp(2.1rem, 8.5vw, 3.3rem); margin: .45rem 0 .7rem; text-align: center; line-height: 1.1; font-weight: 800; }
+  h1 em { color: #b8860b; font-weight: 600; }
+  .sub { text-align: center; font-size: 1.1rem; margin: 0 auto; max-width: 30em; }
+  hr { border: 0; border-top: 2px solid #d9ccb0; margin: 24px 0; }
+
+  /* Categories */
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cat {
+    background: #fff; border: 2px solid #d9ccb0; border-radius: 10px;
+    padding: 18px 10px; font: inherit; font-size: 1.12rem; color: #1c1508;
+    text-align: center; cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s;
+  }
+  .cat:hover { border-color: #b8860b; }
+  .cat .ico { display: block; font-size: 2rem; margin-bottom: 6px; }
+  .cat.active { background: #f0e8d8; border-color: #b8860b; font-weight: 700; box-shadow: 0 4px 12px rgba(184,134,11,.22); }
+
+  /* Scenario */
+  .scenario { margin-top: 20px; background: #fff; border: 2px solid #d9ccb0; border-left: 7px solid #b8860b; border-radius: 6px; padding: 18px 20px; }
+  .scenario h2 { font-size: 1.15rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .scenario h2 small { font-family: 'Courier New', ui-monospace, monospace; font-size: .75rem; color: #8a7a5a; letter-spacing: .1em; font-weight: 400; }
+  .scenario p { margin: 0; font-size: 1.15rem; }
+  .scenario .pts-title { margin: 12px 0 2px; font-family: 'Courier New', ui-monospace, monospace; font-size: .78rem; letter-spacing: .12em; color: #8a7a5a; }
+  .scenario ul { margin: 0; padding-left: 20px; color: #4a3f27; }
+  .exam-title { margin: 0 0 8px; font-size: 1.15rem; font-weight: 700; color: #8a5f00; }
+  .exam { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #d9ccb0; font-size: 1.05rem; }
+  .exam .row { margin: 8px 0; }
+  .exam .lbl { display: block; font-family: 'Courier New', ui-monospace, monospace; font-size: .78rem; letter-spacing: .12em; color: #8a7a5a; }
+  .exam-warn { margin-top: 12px; padding: 10px 12px; background: #fdecea; border: 2px solid #c0392b; border-radius: 6px; color: #7b1f14; font-size: .95rem; }
+
+  .pill {
+    margin-top: 14px; background: transparent; border: 2px solid #d9ccb0; border-radius: 999px;
+    padding: 10px 22px; font: inherit; font-size: 1.05rem; color: #1c1508; cursor: pointer;
+  }
+  .pill:hover { border-color: #b8860b; background: #fff; }
+
+  /* Template */
+  details.tpl { margin-top: 18px; background: rgba(255,255,255,.65); border: 2px dashed #d9ccb0; border-radius: 8px; padding: 12px 16px; }
+  details.tpl summary { cursor: pointer; font-weight: 700; }
+  details.tpl summary span { font-family: 'Courier New', ui-monospace, monospace; font-weight: 400; font-size: .85rem; color: #b8860b; margin-left: 6px; }
+  .tpl-body h3 { font-family: 'Courier New', ui-monospace, monospace; font-size: .78rem; letter-spacing: .12em; color: #8a7a5a; margin: 14px 0 6px; font-weight: 400; }
+  .tpl-body ol { margin: 0; padding-left: 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid #d9ccb0; border-radius: 999px; padding: 4px 13px; background: #fff; font-family: 'Courier New', ui-monospace, monospace; font-size: .88rem; transition: .15s; }
+  .chip.on { background: #b8860b; border-color: #b8860b; color: #fff; }
+
+  /* Writing area */
+  .field-label { display: block; margin: 26px 0 8px; font-family: 'Courier New', ui-monospace, monospace; letter-spacing: .16em; font-size: .95rem; color: #8a5f00; }
+  textarea {
+    width: 100%; min-height: 320px; resize: vertical; background: #fff;
+    border: 2px solid #d9ccb0; border-radius: 8px; padding: 16px 18px;
+    font-family: Georgia, 'Times New Roman', serif; font-size: 1.1rem; line-height: 1.65; color: #1c1508;
+  }
+  textarea::placeholder { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: .14em; color: #b9ad92; }
+  textarea:focus { outline: none; border-color: #b8860b; box-shadow: 0 0 0 3px rgba(184,134,11,.18); }
+
+  /* Counter */
+  .counter { margin-top: 12px; }
+  .count { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: .14em; font-size: .95rem; text-align: right; color: #8a5f00; }
+  .bar { height: 6px; background: #e9dfc8; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+  .bar i { display: block; height: 100%; width: 0; background: #c2410c; transition: width .2s, background .2s; }
+  .warn { font-size: .98rem; color: #b42318; }
+  .counter.ok .bar i { background: #2f7d4f; }
+  .counter.ok .warn { color: #2f7d4f; }
+
+  /* Actions */
+  .actions { margin-top: 20px; display: flex; gap: 12px; }
+  .btn-main {
+    flex: 1; background: #b8860b; color: #fff; border: 0; border-radius: 10px; padding: 16px;
+    font: inherit; font-size: 1.2rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(184,134,11,.3);
+  }
+  .btn-main:hover { background: #9c7009; }
+  .btn-main:active { transform: translateY(1px); }
+  .btn-ghost { background: transparent; border: 2px solid #d9ccb0; border-radius: 10px; padding: 0 18px; font: inherit; font-size: 1rem; cursor: pointer; color: #1c1508; }
+  .btn-ghost:hover { border-color: #b8860b; background: #fff; }
+  .foot { margin-top: 26px; text-align: center; font-size: .85rem; color: #8a7a5a; }
+
+  /* Results */
+  .result { display: block; margin-top: 26px; background: #fff; border: 2px solid #d9ccb0; border-left: 7px solid #b8860b; border-radius: 8px; padding: 20px; }
+  .result[hidden] { display: none; }
+  .res-head { text-align: center; padding-bottom: 12px; border-bottom: 2px solid #efe6d2; margin-bottom: 8px; }
+  .score-big { font-size: 3rem; font-weight: 800; color: #b8860b; line-height: 1.1; }
+  .score-big span { font-size: 1.3rem; color: #8a7a5a; font-weight: 400; }
+  .res-sub { font-size: 1.05rem; color: #4a3f27; margin-top: 4px; }
+  .blk { padding: 12px 0; border-bottom: 1px dashed #d9ccb0; }
+  .blk h3 { margin: 0 0 6px; font-size: 1.08rem; display: flex; justify-content: space-between; gap: 10px; }
+  .blk h3 b { color: #b8860b; white-space: nowrap; }
+  .blk p { margin: 4px 0; font-size: 1rem; }
+  .chk { list-style: none; margin: 6px 0 0; padding: 0; }
+  .chk li { margin: 3px 0; font-size: 1rem; }
+  .chk li.good { color: #2f7d4f; }
+  .chk li.part { color: #a16207; }
+  .chk li.bad { color: #b42318; }
+  .sec-title { margin: 20px 0 6px; font-family: 'Courier New', ui-monospace, monospace; font-size: .8rem; letter-spacing: .12em; color: #8a7a5a; }
+  .err { margin: 8px 0; padding: 8px 12px; background: #faf6ef; border-radius: 6px; border-left: 4px solid #c2410c; font-size: 1rem; word-break: break-word; }
+  .err .tag { font-family: 'Courier New', ui-monospace, monospace; font-size: .72rem; letter-spacing: .08em; color: #8a5f00; display: block; }
+  .err s { color: #b42318; }
+  .err b { color: #2f7d4f; }
+  .err .why { font-size: .88rem; color: #6b5d3e; margin-top: 2px; }
+  .res-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .res-actions button { padding: 10px 16px; font-size: 1rem; }
+  .res-note { font-size: .88rem; color: #6b5d3e; margin: 6px 0 0; }
+  .result textarea { min-height: 240px; }
+  .result.ai { white-space: pre-wrap; font-size: 1.05rem; }
+  .result.ai h4 { margin: 14px 0 4px; font-size: 1.1rem; color: #8a5f00; }
+  .ai-btn { display: block; width: 100%; margin-top: 12px; border-color: #b8860b; }
+  .ai-note { font-size: .9rem; color: #6b5d3e; margin: 8px 0; }
+  #apiKey { width: 100%; padding: 12px 14px; border: 2px solid #d9ccb0; border-radius: 8px; font-size: 1rem; background: #fff; font-family: 'Courier New', ui-monospace, monospace; }
+
+  /* Modal */
+  .modal { display: none; position: fixed; inset: 0; background: rgba(28,21,8,.55); z-index: 50; align-items: center; justify-content: center; padding: 18px; }
+  .modal.open { display: flex; }
+  .modal-box { background: #faf6ef; border: 2px solid #b8860b; border-radius: 12px; padding: 22px; width: 100%; max-width: 460px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+  .modal-box p { margin: 0 0 14px; font-size: 1.15rem; white-space: pre-line; }
+  .modal-box textarea { min-height: 160px; font-size: .95rem; margin-bottom: 14px; }
+  .modal-actions { display: flex; gap: 12px; }
+  .modal-actions .btn-main { padding: 12px; font-size: 1.1rem; }
+  .modal-actions .btn-ghost { padding: 0 20px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header>
+    <div class="eyebrow">✦ FORMAL ENGLISH WRITING ✦</div>
+    <h1>Letter <em>Practice</em> Studio</h1>
+    <p class="sub">Məktubunu yaz — səhvlərini tapaq, birlikdə düzəldək.</p>
+    <hr>
+  </header>
+
+  <section class="cats" id="cats">
+    <button type="button" class="cat" data-type="complaint"><span class="ico">😤</span>Complaint Letter</button>
+    <button type="button" class="cat" data-type="request"><span class="ico">📬</span>Request for Info</button>
+  </section>
+
+  <section class="scenario">
+    <h2><span>📌 Scenario / Tapşırıq:</span><small id="scenNo"></small></h2>
+    <div class="exam-title" id="examTitle" hidden></div>
+    <p id="scenText"></p>
+    <div class="pts-title" id="ptsTitle"></div>
+    <ul id="scenPts"></ul>
+    <div class="exam" id="exam" hidden>
+      <div class="row">You should write at least 150 words.<br>In your letter, you MUST use the name provided.</div>
+      <div class="row"><span class="lbl">SALUTATION:</span><b id="exSal"></b></div>
+      <div class="row"><span class="lbl">CLOSING:</span><b id="exClose"></b></div>
+      <div class="row">If needed, use only this email address and contact number:<br><b>student@unec.edu.az, (+994)503000000</b></div>
+      <div class="exam-warn"><b>ATTENTION!</b><br>Dear student, Do NOT use any other name, email address or contact number in your letter.<br>USE ONLY THE INFORMATION PROVIDED HERE, OTHERWISE YOU WILL GET "0" point!</div>
+    </div>
+  </section>
+
+  <button type="button" class="pill" id="newBtn">🔄 Yeni scenario</button>
+
+  <details class="tpl" id="tpl">
+    <summary>📋 Şablon və linking words <span id="linkCount"></span></summary>
+    <div class="tpl-body">
+      <h3>STRUCTURE</h3>
+      <ol id="structure"></ol>
+      <h3>MANDATORY LINKING WORDS</h3>
+      <div class="chips" id="chips"></div>
+    </div>
+  </details>
+
+  <label class="field-label" for="letter">📝 MƏKTUBUNU BURA YAZ</label>
+  <textarea id="letter" placeholder="MƏKTUBUNU BURA YAZ" lang="en" spellcheck="true" autocapitalize="sentences"></textarea>
+
+  <div class="counter" id="counter">
+    <div class="count"><span id="wc">0</span> / 150 SÖZ</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="warn" id="warn"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn-main" id="evalBtn">✓ Yoxla (Evaluate)</button>
+    <button type="button" class="btn-ghost" id="clearBtn">Təmizlə</button>
+  </div>
+
+  <button type="button" class="pill ai-btn" id="aiBtn">🤖 AI ilə dərin yoxla (Perfected B1/B2 Version)</button>
+
+  <section class="result" id="result" hidden></section>
+  <section class="result ai" id="aiResult" hidden></section>
+
+  <details class="tpl" id="aiBox">
+    <summary>⚙️ AI rejimi (ixtiyari)</summary>
+    <div class="tpl-body">
+      <p class="ai-note">Əsas yoxlama internetsiz işləyir. AI rejimi internet və Anthropic API açarı tələb edir. Açar yalnız bu brauzerdə saxlanılır, fayla yazılmır. Faylı tələbələrə göndərməzdən əvvəl öz açarını burada saxlama.</p>
+      <input type="password" id="apiKey" placeholder="Anthropic API açarı (sk-ant-...)" autocomplete="off">
+      <div class="actions">
+        <button type="button" class="btn-main" id="saveKey">Saxla</button>
+        <button type="button" class="btn-ghost" id="delKey">Sil</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="foot">Oflayn işləyir · mətn bu cihazda avtomatik yadda saxlanır</div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <p id="modalMsg"></p>
+    <textarea id="modalText" readonly></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" id="modalCancel">Xeyr</button>
+      <button type="button" class="btn-main" id="modalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var MIN_WORDS = 150;
+  // true  -> kopyalanan mətnin əvvəlinə məktub növü və scenario əlavə olunur (yoxlama üçün dəqiq olur)
+  // false -> yalnız məktubun özü kopyalanır
+  var INCLUDE_CONTEXT = true;
+  var STORE_KEY = 'letterPracticeStudio.v1';
+
+  var TYPES = {
+    complaint: {
+      label: 'Complaint Letter',
+      pointsTitle: 'QEYD ET:',
+      structure: [
+        'Dear [Name],',
+        'Disappointment regarding the purchase',
+        'Initial function (what it was supposed to do)',
+        'Specific problem',
+        'Your need / situation',
+        'Troubleshooting (what you tried)',
+        'Unhelpful staff',
+        'Desired outcome',
+        'Yours faithfully,'
+      ],
+      links: ['Initially', 'However', 'Since', 'Although', 'Therefore'],
+      scenarios: [
+        {
+          text: 'You bought a laptop from an online store called TechZone two weeks ago. It was advertised as having a long battery life, but it now shuts down after only 20 minutes. Write a letter of complaint to the store manager, Ms. Parker.',
+          points: ['You need the laptop for online classes and university assignments', 'You restarted it and updated the software', 'The customer service staff said "it is normal" and ended the call', 'You want a replacement or a full refund']
+        },
+        {
+          text: 'You ordered a pair of wireless noise-cancelling headphones from SoundMax. The left speaker does not work. Write a letter of complaint to the manager, Mr. Davis.',
+          points: ['You use them for English listening practice every day', 'You tried a factory reset and a different phone', 'The shop assistant was rude and told you to wait a month', 'You want a refund or a new pair']
+        },
+        {
+          text: 'You bought a new smartphone from MobileHub. The phone was advertised as having an excellent camera, but all photos are blurry. Write a letter of complaint to the store manager, Mrs. Johnson.',
+          points: ['You need the camera for a photography course project', 'You reinstalled the camera app and reset the phone', 'The staff said it was your fault and refused to help', 'You want an exchange for a working phone']
+        },
+        {
+          text: 'You bought a coffee machine from HomeStyle. It was supposed to make coffee in two minutes, but it started leaking water after three days. Write a letter of complaint to the customer service manager, Mr. Wilson.',
+          points: ['You need it every morning before work', 'You cleaned it and followed the instruction manual', 'Customer service never called you back', 'You want a new machine or your money back']
+        },
+        {
+          text: 'You bought a tablet from DigiMart a month ago. It was advertised as perfect for reading and studying, but the screen flickers all the time. Write a letter of complaint to the store manager, Mr. Anderson.',
+          points: ['You need it to read e-books and study for your exams', 'You turned the brightness down and updated the system', 'The shop assistant said you should simply buy a screen protector', 'You want a replacement tablet']
+        },
+        {
+          text: 'You bought a pair of running shoes from SportZone. They were advertised as extremely durable, but the sole came off after only one week. Write a letter of complaint to the manager, Ms. Clark.',
+          points: ['You are training for a city half-marathon', 'You only wore them on dry roads and followed the care instructions', 'The staff laughed and said you must have used them badly', 'You want a full refund']
+        },
+        {
+          text: 'You bought a washing machine from HomeAppliance Plus. It was supposed to be quiet and efficient, but it makes a terrible noise and does not spin. Write a letter of complaint to the customer service manager, Mr. Harris.',
+          points: ['You have a family of four and wash clothes every day', 'You checked the filter and read the manual', 'The technician never arrived on the agreed day', 'You want a repair within a week or a new machine']
+        },
+        {
+          text: 'You ordered a desk from FurniWorld online. It was described as strong and ready to use, but it arrived with a broken leg and missing screws. Write a letter of complaint to the store manager, Ms. Lewis.',
+          points: ['You need the desk for your study room', 'You tried to fix it with your own screws, but it still shakes', 'The staff on the phone were impolite and said it was your problem', 'You want a new desk delivered or your money back']
+        },
+        {
+          text: 'You bought a smartwatch from GadgetPoint. It was advertised as having accurate step tracking and a three-day battery, but it counts the wrong number of steps and dies in a few hours. Write a letter of complaint to the manager, Mr. Evans.',
+          points: ['You need it for your daily fitness plan', 'You reset the watch and changed its settings', 'The assistant said it was not a serious problem and refused to help', 'You want an exchange or a refund']
+        },
+        {
+          text: 'You bought a printer from OfficeWorld. It was supposed to print quickly and clearly, but it prints blank pages. Write a letter of complaint to the store manager, Mrs. Walker.',
+          points: ['You need it to print your university assignments', 'You replaced the ink and cleaned the print head', 'The staff told you to call back later and never answered your emails', 'You want a working printer or a full refund']
+        }
+        ,{
+          title: 'Incorrect Bank Charges and a Frozen Account',
+          salutation: 'Dear Director,',
+          closing: 'Mr. Anderson',
+          text: 'You paid your university tuition fee from your account at Capital Trust Bank by international transfer. The bank charged the amount twice and then froze your account without any warning. Write a formal letter of at least 150 words to the Customer Relations Director. Explain what happened, give examples of the problems this has caused you, and say what action you expect.',
+          points: ['You cannot pay your rent or buy food, and the tuition deadline is close', 'You checked your statement online and visited a branch', 'The call-centre staff kept transferring you and nobody solved the problem', 'You want the extra payment returned and your account reopened immediately']
+        },
+        {
+          title: 'Delayed Flight and Lost Luggage',
+          salutation: 'Dear Sir/Madam,',
+          closing: 'Ms. Taylor',
+          text: 'You flew with Skyline Airways to attend an academic conference abroad. Your flight was delayed by five hours and your suitcase never arrived at the destination airport. Write a formal letter of at least 150 words to the airline. Explain what happened, give examples of the difficulties you faced, and say what action you expect.',
+          points: ['The suitcase contained your presentation materials, documents and clothes for the conference', 'You filled in a baggage report at the airport and checked the online tracking system', 'The airline staff gave you different answers and nobody called you back', 'You want your luggage delivered and compensation for the extra costs']
+        },
+        {
+          title: 'Online Learning Platform Malfunction',
+          salutation: 'Dear Technical Support Manager,',
+          closing: 'Mr. Smith',
+          text: 'You pay for a yearly subscription to LearnSphere, an online study platform. For the last three weeks the system has crashed during practice tests and deleted your saved progress. Write a formal letter of at least 150 words to the Technical Support Manager. Explain the problem, give examples of what you have lost, and say what action you expect.',
+          points: ['You need the platform to prepare for your final exams', 'You cleared the cache, reinstalled the app and used another device', 'The support team only sent automatic replies and closed your ticket', 'You want the system fixed within three days and a refund for the lost weeks']
+        },
+        {
+          title: 'Delay in a Student Visa Application',
+          salutation: 'Dear Consul,',
+          closing: 'Ms. Carter',
+          text: 'You applied for a student visa at a foreign embassy to study abroad. The embassy promised a decision within fifteen working days, but you have been waiting for six weeks. Write a formal letter of at least 150 words to the Consul. Explain the situation, give examples of the problems the delay is causing, and say what action you expect.',
+          points: ['Your university course starts in September and you may lose your place', 'You sent two emails and checked the online tracking system every week', 'The embassy staff gave different answers and refused to give a decision date', 'You want a final decision within one week']
+        },
+        {
+          title: 'Mistakes in University Exam Results',
+          salutation: 'Dear Dean,',
+          closing: 'Mr. Morgan',
+          text: 'Your final exam grade was recorded incorrectly by the university administration. As a result, your monthly scholarship payment has been stopped. Write a formal letter of at least 150 words to the Dean. Explain what happened, give examples of the difficulties it has caused, and say what action you expect.',
+          points: ['Without the scholarship you cannot pay for your books and accommodation', 'You compared your exam paper with the online grade and visited the registration office', 'The administrative staff told you to come back later and ignored your emails', 'You want the grade corrected and the scholarship payments restored']
+        },
+        {
+          title: 'Broken Heating in Student Accommodation',
+          salutation: 'Dear Housing Manager,',
+          closing: 'Ms. Brooks',
+          text: 'You rent a room in a student residence called Parkview Halls. It was advertised as warm, quiet and fully equipped, but the heating has not worked for a month. Write a formal letter of at least 150 words to the Housing Manager. Explain the problem, give examples of how it affects your studies, and say what action you expect.',
+          points: ['You need a warm place to study for your winter exams', 'You reported the fault in writing and checked the radiators yourself', 'The housing office promised a repair three times but nobody came', 'You want the heating repaired this week or a reduction in your rent']
+        }
+      ]
+    },
+    request: {
+      label: 'Request for Info',
+      pointsTitle: 'SORUŞ:',
+      structure: [
+        'Dear [Name],',
+        'Purpose of the request',
+        'Current situation',
+        'Specific questions (Topic 1, Topic 2, Topic 3)',
+        'Timeline / deadline',
+        'Additional documentation',
+        'Yours faithfully,'
+      ],
+      links: ['Currently', 'First of all', 'Specifically', 'With regard to', 'Consequently', 'Furthermore'],
+      scenarios: [
+        {
+          text: 'You want to join a summer English course at Westfield Language Institute. Write a letter to the admissions officer, Ms. Collins, to ask for more information.',
+          points: ['Course dates and duration', 'Tuition fees and scholarships', 'Accommodation for students', 'You need a reply before 20 December', 'Ask for a brochure and an application form']
+        },
+        {
+          text: 'You are interested in a volunteer programme run by the Green City Foundation. Write a letter to the programme coordinator, Mr. Roberts, to ask for more information.',
+          points: ['Types of tasks volunteers do', 'Weekly time commitment and schedule', 'Training for new volunteers', 'Registration closes on 1 February', 'Ask for a registration form and a list of required documents']
+        },
+        {
+          text: 'You would like to do a summer internship at Brightline Marketing. Write a letter to the HR manager, Mrs. Brown, to ask for more information.',
+          points: ['Length of the internship', 'Whether it is paid or unpaid', 'Skills and qualifications required', 'You must decide before 1 March', 'Ask for an information pack and an application form']
+        },
+        {
+          text: 'You want to study abroad for one semester through the student exchange programme at Northbridge University. Write a letter to the international office, Dr. Taylor, to ask for more information.',
+          points: ['Eligibility and language requirements', 'Funding and scholarships', 'Accommodation and visa support', 'The application deadline is 15 January', 'Ask for a student guide and a list of required documents']
+        },
+        {
+          text: 'You are interested in a weekend photography workshop at the Creative Arts Centre. Write a letter to the workshop organiser, Mr. Hall, to ask for more information.',
+          points: ['Dates and daily schedule', 'The price and what it includes', 'Equipment you need to bring', 'You need to know before 15 November', 'Ask for a programme and a booking form']
+        },
+        {
+          text: 'You would like to join the FitLife Sports Club. Write a letter to the membership manager, Ms. Green, to ask for more information.',
+          points: ['Types of membership and prices', 'Opening hours and available classes', 'Whether there is a free trial week', 'You want to decide before 10 January', 'Ask for a brochure and a membership form']
+        },
+        {
+          text: 'You want to attend the International Youth Conference next spring. Write a letter to the conference organiser, Dr. Murphy, to ask for more information.',
+          points: ['Registration fee', 'Programme and main speakers', 'Accommodation for participants', 'Registration closes on 5 March', 'Ask for a full programme and a registration form']
+        },
+        {
+          text: 'You would like to study on an evening web design course at the Digital Skills Academy. Write a letter to the course coordinator, Ms. Foster, to ask for more information.',
+          points: ['Course content and level', 'Class times and length of the course', 'Whether students receive a certificate', 'You need to reply to the academy before 1 April', 'Ask for a course outline and an application form']
+        },
+        {
+          text: 'You want to apply for a scholarship at City University. Write a letter to the scholarship office, Mr. Bennett, to ask for more information.',
+          points: ['Who can apply', 'The amount of money and how long it lasts', 'The selection process', 'The application deadline is 30 April', 'Ask for a scholarship guide and a list of required documents']
+        },
+        {
+          text: 'You would like to take beginner guitar lessons at Riverside Music School. Write a letter to the school director, Mrs. Adams, to ask for more information.',
+          points: ['Lesson times and group size', 'The price per month', 'Whether you can rent a guitar', 'You hope to start in September and need a reply by 15 August', 'Ask for a timetable and a registration form']
+        }
+        ,{
+          title: 'Student Accommodation Abroad',
+          salutation: 'Dear Housing Officer,',
+          closing: 'Mr. Hughes',
+          text: 'You will spend one semester abroad as an exchange student and you are looking for a room near your host university. Write a formal letter of at least 150 words to the Housing Officer at Lakeside Student Housing. Explain why you are writing, ask for the information you need, and say what you expect in reply.',
+          points: ['Monthly rent and which bills are included', 'Distance to the university and public transport', 'Length of the contract and the deposit', 'You must confirm your plans before 20 June', 'Ask for photos of the rooms and a copy of the rental contract']
+        },
+        {
+          title: 'International Accounting Certificate',
+          salutation: 'Dear Programme Director,',
+          closing: 'Ms. Harper',
+          text: 'You are an economics student and you want to prepare for an international accounting certificate at the Global Finance Institute. Write a formal letter of at least 150 words to the Programme Director. Explain why you are writing, ask for the information you need, and say what you expect in reply.',
+          points: ['Exam dates and the registration process', 'Course fees and payment by instalments', 'Study materials and online support', 'You must register before 1 October', 'Ask for a syllabus and a fee schedule']
+        },
+        {
+          title: 'Student Health Insurance',
+          salutation: 'Dear Sir/Madam,',
+          closing: 'Mr. Carter',
+          text: 'You are going to study abroad next year and you need health insurance. Write a formal letter of at least 150 words to SafeLife Insurance. Explain why you are writing, ask for the information you need, and say what you expect in reply.',
+          points: ['What medical treatments and hospital visits are covered', 'Monthly cost and student discounts', 'How to make a claim', 'You need cover before you travel on 1 September', 'Ask for a policy document and a claim form']
+        },
+        {
+          title: 'Youth Business Loan',
+          salutation: 'Dear Loan Manager,',
+          closing: 'Ms. Reynolds',
+          text: 'You want to open a small online business selling handmade products and you need financial support. Write a formal letter of at least 150 words to the Loan Manager at Unity Bank. Explain why you are writing, ask for the information you need, and say what you expect in reply.',
+          points: ['Interest rate and repayment period', 'Documents and business plan required', 'Whether you need a guarantor', 'You want to apply before 30 September', 'Ask for a loan brochure and an application form']
+        },
+        {
+          title: 'Research Access to a National Archive',
+          salutation: 'Dear Archivist,',
+          closing: 'Mr. Wallace',
+          text: 'You are writing a graduation thesis about economic history and you need to use documents from the National Heritage Archive. Write a formal letter of at least 150 words to the Archivist. Explain why you are writing, ask for the information you need, and say what you expect in reply.',
+          points: ['Opening hours and how to book a reading place', 'Whether documents can be photographed or copied', 'Rules for student researchers and which ID you need', 'You plan to visit in March and need a reply by 10 February', 'Ask for a researcher guide and a registration form']
+        },
+        {
+          title: 'Renting a Venue for a Student Event',
+          salutation: 'Dear Events Manager,',
+          closing: 'Ms. Fletcher',
+          text: 'You are organising a one-day student career fair and you want to rent a conference hall at the Grand Hall Convention Centre. Write a formal letter of at least 150 words to the Events Manager. Explain why you are writing, ask for the information you need, and say what you expect in reply.',
+          points: ['Hall capacity and daily rental price', 'Equipment such as projectors and microphones', 'Catering and parking', 'The event is on 12 May and you need a reply by 15 April', 'Ask for a price list and a booking form']
+        }
+      ]
+    }
+  };
+
+  // Linking-word regexes
+  Object.keys(TYPES).forEach(function (k) {
+    TYPES[k].linkRes = TYPES[k].links.map(function (w) {
+      var pattern = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      return new RegExp('\\b' + pattern + '\\b', 'i');
+    });
+  });
+
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    cats: document.querySelectorAll('.cat'),
+    scenNo: $('scenNo'), scenText: $('scenText'), ptsTitle: $('ptsTitle'), scenPts: $('scenPts'),
+    newBtn: $('newBtn'), structure: $('structure'), chips: $('chips'), linkCount: $('linkCount'),
+    letter: $('letter'), wc: $('wc'), barFill: $('barFill'), warn: $('warn'), counter: $('counter'),
+    evalBtn: $('evalBtn'), clearBtn: $('clearBtn')
+  };
+
+  var state = { type: 'complaint', idx: { complaint: 0, request: 0 }, drafts: { complaint: '', request: '' } };
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (saved && TYPES[saved.type]) {
+      state.type = saved.type;
+      Object.keys(TYPES).forEach(function (k) {
+        var n = TYPES[k].scenarios.length;
+        var i = saved.idx && Number(saved.idx[k]);
+        state.idx[k] = (i >= 0 && i < n) ? i : 0;
+        state.drafts[k] = (saved.drafts && typeof saved.drafts[k] === 'string') ? saved.drafts[k] : '';
+      });
+    }
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function countWords(t) {
+    var m = t.trim().match(/\S+/g);
+    return m ? m.length : 0;
+  }
+
+  function currentType() { return TYPES[state.type]; }
+  function currentScenario() { return currentType().scenarios[state.idx[state.type]]; }
+  function scenCtx(S) {
+    return S.text + (S.salutation ? '\nSalutation: ' + S.salutation + '\nClosing name: ' + S.closing +
+      '\nOnly allowed contact details: student@unec.edu.az, (+994)503000000. No other names, emails or numbers.' : '');
+  }
+
+  function renderCats() {
+    el.cats.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-type') === state.type);
+    });
+  }
+
+  function renderScenario() {
+    var T = currentType();
+    var S = currentScenario();
+    el.scenNo.textContent = (state.idx[state.type] + 1) + ' / ' + T.scenarios.length;
+    el.scenText.textContent = S.text;
+    el.ptsTitle.textContent = T.pointsTitle;
+    el.scenPts.innerHTML = '';
+    S.points.forEach(function (p) {
+      var li = document.createElement('li');
+      li.textContent = p;
+      el.scenPts.appendChild(li);
+    });
+    var ex = !!S.title;
+    $('examTitle').hidden = !ex;
+    $('exam').hidden = !ex;
+    if (ex) {
+      $('examTitle').textContent = 'Task ' + (state.idx[state.type] + 1) + '. ' + S.title + ' (Formal)';
+      $('exSal').textContent = S.salutation;
+      $('exClose').textContent = S.closing;
+    }
+  }
+
+  function renderTemplate() {
+    var T = currentType();
+    el.structure.innerHTML = '';
+    T.structure.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s;
+      el.structure.appendChild(li);
+    });
+    el.chips.innerHTML = '';
+    T.links.forEach(function (w) {
+      var c = document.createElement('span');
+      c.className = 'chip';
+      c.textContent = w;
+      el.chips.appendChild(c);
+    });
+  }
+
+  function updateLinks() {
+    var T = currentType();
+    var text = el.letter.value;
+    var used = 0;
+    var chips = el.chips.children;
+    T.linkRes.forEach(function (re, i) {
+      var on = re.test(text);
+      if (on) used++;
+      if (chips[i]) chips[i].classList.toggle('on', on);
+    });
+    el.linkCount.textContent = '(' + used + '/' + T.links.length + ')';
+  }
+
+  function updateCounter() {
+    var n = countWords(el.letter.value);
+    el.wc.textContent = n;
+    var pct = Math.min(100, Math.round(n / MIN_WORDS * 100));
+    el.barFill.style.width = pct + '%';
+    var ok = n >= MIN_WORDS;
+    el.counter.classList.toggle('ok', ok);
+    el.warn.textContent = ok
+      ? '✓ Minimum söz sayı tamamdır.'
+      : '⚠ Minimum ' + MIN_WORDS + ' söz lazımdır — hələ ' + (MIN_WORDS - n) + ' söz çatmır.';
+    return n;
+  }
+
+  function onInput() {
+    state.drafts[state.type] = el.letter.value;
+    updateCounter();
+    updateLinks();
+    save();
+  }
+
+  function switchType(type) {
+    if (type === state.type) return;
+    state.drafts[state.type] = el.letter.value;
+    state.type = type;
+    el.letter.value = state.drafts[type] || '';
+    renderCats();
+    renderScenario();
+    renderTemplate();
+    updateCounter();
+    updateLinks();
+    save();
+  }
+
+  function nextScenario() {
+    var n = currentType().scenarios.length;
+    state.idx[state.type] = (state.idx[state.type] + 1) % n;
+    renderScenario();
+    save();
+  }
+
+  function copyText(t) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return fallbackCopy(t); });
+      }
+    } catch (e) {}
+    return Promise.resolve(fallbackCopy(t));
+  }
+
+  function fallbackCopy(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, t.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showModal(msg, opts) {
+    opts = opts || {};
+    var box = $('modal'), txt = $('modalMsg'), area = $('modalText');
+    var okBtn = $('modalOk'), cancelBtn = $('modalCancel');
+    txt.textContent = msg;
+    if (opts.text) { area.value = opts.text; area.style.display = 'block'; }
+    else { area.style.display = 'none'; }
+    cancelBtn.style.display = opts.onConfirm ? 'inline-block' : 'none';
+    okBtn.textContent = opts.onConfirm ? 'Bəli' : 'OK';
+    function close() {
+      box.classList.remove('open');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+    }
+    okBtn.onclick = function () { close(); if (opts.onConfirm) opts.onConfirm(); };
+    cancelBtn.onclick = close;
+    box.classList.add('open');
+    if (opts.text) {
+      try { area.focus(); area.select(); area.setSelectionRange(0, area.value.length); } catch (e) {}
+    }
+  }
+
+  // ===================== OFFLINE EXAMINER =====================
+  var AI_MODEL = 'claude-sonnet-5-5';
+  var KEY_STORE = 'letterPracticeStudio.apiKey';
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function half(x) { return Math.round(x * 2) / 2; }
+  function fmt(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+  function capLike(orig, rep) { return /^[A-Z]/.test(orig) ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep; }
+  function isAbbrBefore(str, off) {
+    return /(?:^|[\s(,])(?:mr|mrs|ms|dr|prof|st|vs|etc|e\.g|i\.e)\.$/i.test(str.slice(Math.max(0, off - 6), off + 1));
+  }
+
+  var SPELL = {
+    recieve: 'receive', recieved: 'received', definately: 'definitely', definetly: 'definitely', seperate: 'separate',
+    untill: 'until', wich: 'which', becouse: 'because', becuase: 'because', beleive: 'believe', adress: 'address',
+    occured: 'occurred', necesary: 'necessary', neccessary: 'necessary', truely: 'truly', enviroment: 'environment',
+    goverment: 'government', tommorow: 'tomorrow', tomorow: 'tomorrow', begining: 'beginning', writting: 'writing',
+    wether: 'whether', freind: 'friend', alot: 'a lot', thier: 'their', proffesional: 'professional',
+    experiance: 'experience', accomodation: 'accommodation', acommodation: 'accommodation', refered: 'referred',
+    sincerly: 'sincerely', dissapointed: 'disappointed', dissappointed: 'disappointed', disapointed: 'disappointed',
+    recomend: 'recommend', reccomend: 'recommend', garantee: 'guarantee', guarentee: 'guarantee', gaurantee: 'guarantee',
+    replacment: 'replacement', reciept: 'receipt', recipt: 'receipt', purchace: 'purchase', usefull: 'useful',
+    tuiton: 'tuition', scholorship: 'scholarship', scolarship: 'scholarship', aplication: 'application',
+    availible: 'available', avaliable: 'available', intrested: 'interested', interrested: 'interested',
+    intersted: 'interested', curently: 'currently', calender: 'calendar', sucessful: 'successful', succesful: 'successful',
+    buisness: 'business', bussiness: 'business', comming: 'coming', probaly: 'probably', dificult: 'difficult',
+    diffrent: 'different', exellent: 'excellent', excelent: 'excellent', immediatly: 'immediately', knowlege: 'knowledge',
+    lenght: 'length', libary: 'library', maintainance: 'maintenance', managment: 'management', occassion: 'occasion',
+    posible: 'possible', prefered: 'preferred', realy: 'really', relevent: 'relevant', resturant: 'restaurant',
+    stoped: 'stopped', sugest: 'suggest', transfered: 'transferred', unfortunatly: 'unfortunately', wellcome: 'welcome',
+    batery: 'battery', baterry: 'battery'
+  };
+  var CONTR = {
+    "can't": 'cannot', "won't": 'will not', "don't": 'do not', "doesn't": 'does not', "didn't": 'did not',
+    "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not', "haven't": 'have not',
+    "hasn't": 'has not', "hadn't": 'had not', "couldn't": 'could not', "wouldn't": 'would not', "shouldn't": 'should not',
+    "i'm": 'I am', "i've": 'I have', "i'll": 'I will', "i'd": 'I would', "you're": 'you are', "you've": 'you have',
+    "you'll": 'you will', "they're": 'they are', "they've": 'they have', "we're": 'we are', "we've": 'we have',
+    "it's": 'it is', "that's": 'that is', "there's": 'there is'
+  };
+  var APOS = {
+    dont: 'do not', cant: 'cannot', wont: 'will not', didnt: 'did not', doesnt: 'does not', isnt: 'is not',
+    wasnt: 'was not', werent: 'were not', havent: 'have not', hasnt: 'has not', couldnt: 'could not',
+    wouldnt: 'would not', shouldnt: 'should not', im: 'I am', ive: 'I have', youre: 'you are', theyre: 'they are'
+  };
+  var UNC = { informations: 'information', advices: 'advice', equipments: 'equipment', furnitures: 'furniture', knowledges: 'knowledge', homeworks: 'homework', feedbacks: 'feedback' };
+  var IRR = { buyed: 'bought', bringed: 'brought', goed: 'went', taked: 'took', maked: 'made', gived: 'gave', comed: 'came', thinked: 'thought', teached: 'taught', runned: 'ran', writed: 'wrote', speaked: 'spoke', keeped: 'kept', leaved: 'left', payed: 'paid', sended: 'sent', telled: 'told', finded: 'found', losed: 'lost', breaked: 'broke' };
+  var NOT_ED = /^(need|speed|feed|proceed|succeed|exceed|bleed|breed|seed|weed|heed|embed|shed|wed)$/i;
+
+  var RULES = [
+    { type: 'Orfoqrafiya', msg: 'Orfoqrafiya səhvi', w: 0.5,
+      re: new RegExp('\\b(' + Object.keys(SPELL).join('|') + ')\\b', 'gi'),
+      fix: function (m) { return capLike(m, SPELL[m.toLowerCase()]); } },
+    { type: 'Üslub', msg: 'Rəsmi məktubda ixtisarlardan (contractions) istifadə etmə — tam formanı yaz', w: 0.25,
+      re: /\b(?:[a-z]+n['’]t|(?:i|you|we|they|it|that|there)['’](?:m|ve|ll|re|d|s))\b/gi,
+      fix: function (m) { var r = CONTR[m.toLowerCase().replace('’', "'")]; return r ? capLike(m, r) : m; } },
+    { type: 'Qrammatika', msg: 'Apostrof yoxdur; rəsmi yazıda tam forma işlət', w: 0.5,
+      re: /\b(dont|cant|wont|didnt|doesnt|isnt|wasnt|werent|havent|hasnt|couldnt|wouldnt|shouldnt|im|ive|youre|theyre)\b/gi,
+      fix: function (m) { return capLike(m, APOS[m.toLowerCase()]); } },
+    { type: 'Qrammatika', msg: '"should/could/would of" yanlışdır; "have" işlət', w: 0.5,
+      re: /\b(should|could|would|must|might)\s+of\b/gi,
+      fix: function (m, a) { return a + ' have'; } },
+    { type: 'Qrammatika', msg: 'Feildə keçmiş zaman düzgün formada deyil', w: 0.5,
+      re: new RegExp('\\b(' + Object.keys(IRR).join('|') + ')\\b', 'gi'),
+      fix: function (m) { return capLike(m, IRR[m.toLowerCase()]); } },
+    { type: 'Qrammatika', msg: 'Sayılmayan isim cəmdə işlənmir', w: 0.5,
+      re: new RegExp('\\b(' + Object.keys(UNC).join('|') + ')\\b', 'gi'),
+      fix: function (m) { return capLike(m, UNC[m.toLowerCase()]); } },
+    { type: 'Qrammatika', msg: '"I" əvəzliyi həmişə böyük hərflə yazılır', w: 0.5,
+      re: /\bi\b/g,
+      skip: function (m, t) { return /^\.[a-z]/i.test(t.slice(m.index + 1, m.index + 3)); },
+      fix: function (m, off, str) { return /^\.[a-z]/i.test(str.slice(off + 1, off + 3)) ? m : 'I'; } },
+    { type: 'Qrammatika', msg: 'Təkrarlanan söz', w: 0.5,
+      re: /\b([a-z]+)\s+\1\b/gi, fix: '$1' },
+    { type: 'Qrammatika', msg: 'Saitlə başlayan sözdən əvvəl "an" işlənir', w: 0.5,
+      re: /\ba\s+([aeiou][a-z]*)/gi,
+      skip: function (m) { return /^(uni|use|usu|usi|uti|eu|one|once|ubi)/i.test(m[1]); },
+      fix: function (m, w) { return /^(uni|use|usu|usi|uti|eu|one|once|ubi)/i.test(w) ? m : capLike(m, 'an') + ' ' + w; } },
+    { type: 'Qrammatika', msg: '"hour/honest" sözlərindən əvvəl "an" işlənir', w: 0.5,
+      re: /\ba\s+(hour|honest|honou?r|heir)([a-z]*)/gi,
+      fix: function (m, w, rest) { return capLike(m, 'an') + ' ' + w + rest; } },
+    { type: 'Qrammatika', msg: 'Samitlə başlayan sözdən əvvəl "a" işlənir', w: 0.5,
+      re: /\ban\s+([b-df-hj-np-tv-z][a-z]*)/gi,
+      skip: function (m) { return /^(hour|honest|honou?r|heir|mba|mp|sms|html|fbi)/i.test(m[1]); },
+      fix: function (m, w) { return /^(hour|honest|honou?r|heir)/i.test(w) ? m : capLike(m, 'a') + ' ' + w; } },
+    { type: 'Qrammatika', msg: 'he/she/it ilə feil düzgün formada olmalıdır (has / does / is)', w: 0.5,
+      re: /\b(he|she|it)\s+(have|do|are)\b/gi,
+      fix: function (m, a, b) { return a + ' ' + { have: 'has', do: 'does', are: 'is' }[b.toLowerCase()]; } },
+    { type: 'Qrammatika', msg: '"I" ilə am / have / do işlənir', w: 0.5,
+      re: /\bI\s+(is|are|has|does)\b/g,
+      fix: function (m, b) { return 'I ' + { is: 'am', are: 'am', has: 'have', does: 'do' }[b]; } },
+    { type: 'Qrammatika', msg: 'they/we/you ilə are / were / have / do işlənir', w: 0.5,
+      re: /\b(they|we|you)\s+(is|was|has|does)\b/gi,
+      fix: function (m, a, b) { return a + ' ' + { is: 'are', was: 'were', has: 'have', does: 'do' }[b.toLowerCase()]; } },
+    { type: 'Qrammatika', msg: 'Müddət üçün "since" yox, "for" işlənir', w: 0.5,
+      re: /\bsince\s+(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|several|a few)\s+(?:minutes?|hours?|days?|weeks?|months?|years?)\b/gi,
+      fix: function (m) { return m.replace(/^since/i, function (s) { return s.charAt(0) === 'S' ? 'For' : 'for'; }); } },
+    { type: 'Qrammatika', msg: '"interested in" düzgündür', w: 0.5,
+      re: /\binterested\s+(?:on|at|for|about)\b/gi, fix: function (m) { return capLike(m, 'interested in'); } },
+    { type: 'Qrammatika', msg: '"depend on" düzgündür', w: 0.5,
+      re: /\bdepends?\s+(?:of|from)\b/gi, fix: function (m) { return m.replace(/(?:of|from)$/i, 'on'); } },
+    { type: 'Qrammatika', msg: '"discuss" yanındakı "about" artıqdır', w: 0.5,
+      re: /\bdiscuss\s+about\b/gi, fix: function (m) { return capLike(m, 'discuss'); } },
+    { type: 'Qrammatika', msg: '"explain to me" düzgündür', w: 0.5,
+      re: /\bexplain\s+me\b/gi, fix: function (m) { return capLike(m, 'explain to me'); } },
+    { type: 'Qrammatika', msg: '"I am agree" yanlışdır; "I agree"', w: 0.5,
+      re: /\bam\s+agree\b/gi, fix: 'agree' },
+    { type: 'Qrammatika', msg: '"for to" yanlışdır; yalnız "to"', w: 0.5,
+      re: /\bfor\s+to\b/gi, fix: 'to' },
+    { type: 'Qrammatika', msg: '"more" + müqayisə dərəcəsi birlikdə işlənmir', w: 0.5,
+      re: /\bmore\s+(?:better|worse|bigger|easier|faster|cheaper)\b/gi, fix: function (m) { return m.replace(/^more\s+/i, ''); } },
+    { type: 'Qrammatika', msg: '"complain" feildir; isim kimi "complaint" işlət', w: 0.5,
+      re: /\b(?:a|the|my|this|your|our)\s+complain\b/gi, fix: function (m) { return m + 't'; } },
+    { type: 'Qrammatika', msg: '"look forward to" + -ing forması', w: 0.5,
+      re: /\blook(?:ing)?\s+forward\s+to\s+(hear|receive|see|meet)\b/gi,
+      fix: function (m, v) { return m.replace(/\w+$/, { hear: 'hearing', receive: 'receiving', see: 'seeing', meet: 'meeting' }[v.toLowerCase()]); } },
+    { type: 'Qrammatika', msg: 'did/does/can/will not-dan sonra feilin əsas forması (V1) işlənir', w: 0.5,
+      re: /\b(?:did|does|do|will|would|can|could|should|must)\s+not\s+([a-z]+ed)\b/gi,
+      skip: function (m) { return NOT_ED.test(m[1]); } },
+    { type: 'Üslub', msg: 'Qeyri-rəsmi söz; rəsmi məktubda işlətmə', w: 0.5,
+      re: /\b(u|ur|pls|plz|thx|gonna|wanna|gotta|kinda|ok|okay|guys|stuff)\b/gi },
+    { type: 'Üslub', msg: 'Dear Sir/Madam məktubunda şablon "Yours faithfully" tələb edir', w: 0.5,
+      re: /yours\s+sincerely/gi, fix: function (m) { return /^Y/.test(m) ? 'Yours faithfully' : 'yours faithfully'; } },
+    { type: 'Qrammatika', msg: 'Salamlaşmada hörmət sözləri böyük hərflə yazılır', w: 0.25,
+      re: /\b(Dear\s+)(sir|madam|mr|mrs|ms|miss|dr)\b/g,
+      fix: function (m, a, b) { return a + b.charAt(0).toUpperCase() + b.slice(1); } },
+    { type: 'Durğu', msg: 'Salamlaşmadan sonra vergül qoy (Dear Mr Smith,)', w: 0.25,
+      re: /^(\s*Dear\s+[^\n,:;]+)(\r?\n)/i, fix: function (m, a, b) { return a + ',' + b; } },
+    { type: 'Durğu', msg: 'Durğu işarəsindən sonra boşluq qoy', w: 0.25,
+      re: /[a-z][,;:][A-Za-z]|[a-z]\.[A-Z]/g,
+      fix: function (m) { return m.charAt(0) + m.charAt(1) + ' ' + m.charAt(2); } },
+    { type: 'Durğu', msg: 'Durğu işarəsindən əvvəl boşluq olmamalıdır', w: 0.25,
+      re: / +([,.;:!?])/g, fix: '$1' },
+    { type: 'Qrammatika', msg: 'Cümlə böyük hərflə başlamalıdır', w: 0.5,
+      re: /([.!?]\s+)([a-z][a-z']*)/g,
+      skip: function (m, t) { return m[1].charAt(0) === '.' && isAbbrBefore(t, m.index); },
+      fix: function (m, a, b, off, str) {
+        if (a.charAt(0) === '.' && isAbbrBefore(str, off)) return m;
+        return a + b.charAt(0).toUpperCase() + b.slice(1);
+      } },
+    { type: 'Qrammatika', msg: 'Sətir böyük hərflə başlamalıdır', w: 0.5,
+      re: /(^|\n)([ \t]*)([a-z][a-z']*)/g,
+      fix: function (m, a, b, c) { return a + b + c.charAt(0).toUpperCase() + c.slice(1); } }
+  ];
+
+  function globalRe(re) { return new RegExp(re.source, re.flags.indexOf('g') > -1 ? re.flags : re.flags + 'g'); }
+
+  function findErrors(text) {
+    var list = [];
+    RULES.forEach(function (r) {
+      var re = globalRe(r.re), m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0] === '') { re.lastIndex++; continue; }
+        if (r.skip && r.skip(m, text)) continue;
+        var right = null;
+        if (r.fix) {
+          try { right = m[0].replace(new RegExp(r.re.source, r.re.flags.replace('g', '')), r.fix); } catch (e) {}
+        }
+        var wrong = m[0].replace(/\s+/g, ' ').trim();
+        right = right === null ? null : right.replace(/\s+/g, ' ').trim();
+        if (right === wrong) continue;
+        list.push({ type: r.type, msg: r.msg, w: r.w, wrong: wrong, right: right, idx: m.index });
+      }
+    });
+    list.sort(function (a, b) { return a.idx - b.idx; });
+    return list;
+  }
+
+  function applyFixes(text) {
+    var t = text.replace(/[ \t]{2,}/g, ' ');
+    RULES.forEach(function (r) { if (r.fix) t = t.replace(globalRe(r.re), r.fix); });
+    t = t.trim();
+    if (!/^\s*dear\s+/i.test(t)) t = 'Dear Sir or Madam,\n\n' + t;
+    if (!/yours\s+faithfully/i.test(t)) t += '\n\nYours faithfully,\n[Your name]';
+    return t;
+  }
+
+  var MONTHS = '(?:january|february|march|april|may|june|july|august|september|october|november|december)';
+  var STRUCT = {
+    complaint: [
+      { name: 'Dear [Name],', re: /^\s*dear\s+\S+/i },
+      { name: 'Disappointment regarding the purchase', re: /(disappoint|dissatisf|unhappy|upset|frustrat|unacceptable|not satisfied|complain)/i },
+      { name: 'Initial function (what it was supposed to do)', re: /(supposed to|advertised|expected|designed to|meant to|promised|described as|initially)/i },
+      { name: 'Specific problem', re: /(problem|issue|fault|defect|broken|not work|does not|stopped|damage|leak|flicker|blank|noise|blurry|drain|shut|came off|missing)/i },
+      { name: 'Your need / situation', re: /\b(need|needed|require|essential|important (?:for|to)|depend on|rely on|use it for)\b/i },
+      { name: 'Troubleshooting (what you tried)', re: /(i tried|tried to|restart|reset|reinstall|updated|checked|cleaned|replaced|followed|manual|instruction)/i },
+      { name: 'Unhelpful staff', re: /(unhelpful|rude|impolite|refus|ignor|did not (?:help|call|answer|reply|respond|arrive)|never (?:called|answered|replied|arrived|responded|came)|not (?:helpful|polite)|no help|laughed|dismiss|unprofessional|would not help)/i },
+      { name: 'Desired outcome', re: /(refund|replacement|replace|exchange|money back|compensation|repair|resolve|i would like you to|i expect|i request|i demand)/i },
+      { name: 'Yours faithfully,', re: /yours\s+faithfully/i }
+    ],
+    request: [
+      { name: 'Dear [Name],', re: /^\s*dear\s+\S+/i },
+      { name: 'Purpose of the request', re: /(i am writing|writing to|would like to (?:know|ask|request|enquire|inquire|find out|receive|apply|join|attend)|request|enquir|inquir|interested in)/i },
+      { name: 'Current situation', re: /(currently|at the moment|at present|i am (?:a|an|currently)|i work|i study|my (?:current|situation|background)|as a (?:student|teacher|worker))/i },
+      { name: 'Specific questions (Topic 1, 2, 3)', questions: true },
+      { name: 'Timeline / deadline', re: new RegExp('(deadline|before|no later than|by\\s+(?:the\\s+)?\\d|reply by|respond by|as soon as|until|\\b' + MONTHS + '\\b)', 'i') },
+      { name: 'Additional documentation', re: /(brochure|\bform\b|documents?|leaflet|guide|information pack|timetable|programme|schedule|outline|enclose|attach)/i },
+      { name: 'Yours faithfully,', re: /yours\s+faithfully/i }
+    ]
+  };
+
+  var FORMAL = ['disappointed', 'disappointing', 'disappointment', 'dissatisfied', 'unacceptable', 'inconvenience', 'compensation', 'replacement', 'refund', 'faulty', 'defective', 'malfunction', 'warranty', 'guarantee', 'receipt', 'purchase', 'purchased', 'resolve', 'resolution', 'apologise', 'apologize', 'appreciate', 'grateful', 'sincerely', 'regarding', 'enquire', 'enquiry', 'inquire', 'inquiry', 'information', 'accommodation', 'tuition', 'scholarship', 'eligibility', 'eligible', 'requirements', 'registration', 'application', 'brochure', 'deadline', 'schedule', 'available', 'availability', 'certificate', 'qualifications', 'experience', 'opportunity', 'assistance', 'attention', 'immediately', 'urgent', 'promptly', 'unfortunately', 'frustrating', 'satisfactory', 'reliable', 'efficient', 'durable', 'advertised', 'expected', 'customer', 'professional', 'unprofessional', 'unhelpful', 'response', 'contact', 'confirm', 'participate', 'programme', 'duration', 'fees', 'enclosed', 'arrange', 'consider', 'respond', 'complaint', 'obtain', 'require', 'required'];
+  var STOP = /^(that|this|with|from|your|have|will|which|their|there|about|before|after|would|could|should|please|write|letter|want|need|know|whether|what|when|they|them|then|than|into|more|some|such|also|very|just|each|only|been|were|said)$/;
+
+  function stem(w) { return w.replace(/(?:ing|ed|es|s)$/, '').slice(0, 4); }
+  function keywords(s) {
+    return (s.toLowerCase().match(/[a-z]+/g) || []).filter(function (w) { return w.length >= 4 && !STOP.test(w); }).map(stem);
+  }
+  function coverage(text, points) {
+    var set = {};
+    (text.toLowerCase().match(/[a-z]+/g) || []).forEach(function (w) { set[stem(w)] = 1; });
+    var hit = 0, detail = [];
+    points.forEach(function (p) {
+      var ks = keywords(p);
+      var c = ks.filter(function (k) { return set[k]; }).length;
+      var ok = ks.length === 0 || c / ks.length >= 0.4;
+      if (ok) hit++;
+      detail.push({ p: p, ok: ok });
+    });
+    return { hit: hit, total: points.length, detail: detail };
+  }
+
+  function examine(text) {
+    var T = currentType(), S = currentScenario();
+    var n = countWords(text);
+
+    // 1. Task achievement
+    var ta = { n: n, wordPts: half(3 * Math.min(1, n / MIN_WORDS)), cov: coverage(text, S.points) };
+    ta.covPts = half(2 * (ta.cov.total ? ta.cov.hit / ta.cov.total : 1));
+    ta.pts = Math.min(5, ta.wordPts + ta.covPts);
+
+    // 2. Structure
+    var items = STRUCT[state.type].map(function (it) {
+      var score;
+      if (it.questions) {
+        var q = (text.match(/\?/g) || []).length;
+        var p = (text.match(/\b(?:could you|would you|can you|i would like to know|please (?:let me know|tell me|inform me|advise)|do you (?:offer|provide|have)|is there|are there|whether)\b/gi) || []).length;
+        score = Math.min(3, Math.max(q, p)) / 3;
+      } else {
+        score = it.re.test(text) ? 1 : 0;
+      }
+      return { name: it.name, score: score };
+    });
+    var found = items.reduce(function (a, b) { return a + b.score; }, 0);
+    var lines = text.split(/\n/).filter(function (l) { return l.trim(); }).length;
+    var closeM = /yours\s+faithfully/i.exec(text);
+    var openClose = /^\s*dear\s+\S+/i.test(text) && !!closeM && closeM.index > text.length - 90;
+    var st = { items: items, lines: lines, openClose: openClose };
+    st.pts = half(Math.min(5, 4 * found / items.length + 0.5 * Math.min(1, lines / 6) + (openClose ? 0.5 : 0)));
+
+    // 3. Linking words
+    var used = [], missing = [];
+    T.linkRes.forEach(function (re, i) { (re.test(text) ? used : missing).push(T.links[i]); });
+    var lk = { used: used, missing: missing, pts: Math.max(0, 5 - missing.length) };
+
+    // 4. Vocabulary & grammar
+    var errs = findErrors(text);
+    var pen = errs.reduce(function (a, e) { return a + e.w; }, 0);
+    var words = text.toLowerCase().match(/[a-z']+/g) || [];
+    var uniq = {};
+    words.forEach(function (w) { uniq[w] = 1; });
+    var ttr = words.length ? Object.keys(uniq).length / words.length : 0;
+    var hits = FORMAL.filter(function (w, i) { return uniq[w] && FORMAL.indexOf(w) === i; }).length;
+    var vg = {
+      errs: errs, ttr: ttr, hits: hits,
+      gramPts: half(Math.max(0, 3 - pen)),
+      vocPts: half(Math.min(1, hits / 10) + Math.min(1, ttr / 0.55))
+    };
+    vg.pts = Math.min(5, vg.gramPts + vg.vocPts);
+
+    var total = ta.pts + st.pts + lk.pts + vg.pts;
+    var verdict = total >= 17 ? 'Əla nəticə!' : total >= 14 ? 'Yaxşı, bir az da düzəliş etsən əla olacaq.' : total >= 10 ? 'Orta səviyyə; aşağıdakı səhvləri düzəlt.' : 'Zəif; şablona və linking words-ə daha çox diqqət et.';
+    return { n: n, ta: ta, st: st, lk: lk, vg: vg, total: total, verdict: verdict, fixed: applyFixes(text) };
+  }
+
+  function renderResult(r) {
+    var h = '';
+    h += '<div class="res-head"><div class="score-big">' + fmt(r.total) + ' <span>/ 20</span></div><div class="res-sub">' + esc(r.verdict) + '</div></div>';
+
+    h += '<div class="blk"><h3><span>1. Task Achievement &amp; Word Count</span><b>' + fmt(r.ta.pts) + ' / 5</b></h3>';
+    h += '<p>Söz sayı: <b>' + r.ta.n + '</b> / ' + MIN_WORDS + ' → ' + fmt(r.ta.wordPts) + ' / 3' + (r.ta.n < MIN_WORDS ? ' (minimum ' + MIN_WORDS + ' söz tələb olunur)' : '') + '</p>';
+    h += '<p>Scenario bəndlərinin əhatəsi: <b>' + r.ta.cov.hit + ' / ' + r.ta.cov.total + '</b> → ' + fmt(r.ta.covPts) + ' / 2</p><ul class="chk">';
+    r.ta.cov.detail.forEach(function (d) {
+      h += '<li class="' + (d.ok ? 'good' : 'bad') + '">' + (d.ok ? '✓ ' : '✗ ') + esc(d.p) + '</li>';
+    });
+    h += '</ul></div>';
+
+    h += '<div class="blk"><h3><span>2. Structure Adherence</span><b>' + fmt(r.st.pts) + ' / 5</b></h3><ul class="chk">';
+    r.st.items.forEach(function (it) {
+      var cls = it.score >= 1 ? 'good' : (it.score > 0 ? 'part' : 'bad');
+      var mark = it.score >= 1 ? '✓ ' : (it.score > 0 ? '◐ ' : '✗ ');
+      h += '<li class="' + cls + '">' + mark + esc(it.name) + '</li>';
+    });
+    h += '</ul><p>Sətir/abzas sayı: ' + r.st.lines + (r.st.lines < 6 ? ' (ən azı 6 tövsiyə olunur)' : '') + '</p>';
+    h += '<p>' + (r.st.openClose ? '✓ Salamlaşma və bitirmə düzgündür.' : '✗ Məktub "Dear ..." ilə başlamalı və "Yours faithfully," ilə bitməlidir.') + '</p></div>';
+
+    h += '<div class="blk"><h3><span>3. Linking Words</span><b>' + fmt(r.lk.pts) + ' / 5</b></h3><ul class="chk">';
+    r.lk.used.forEach(function (w) { h += '<li class="good">✓ ' + esc(w) + '</li>'; });
+    r.lk.missing.forEach(function (w) { h += '<li class="bad">✗ ' + esc(w) + ' — çatışmır (−1 bal)</li>'; });
+    h += '</ul><p class="res-note">Sözlərin düzgün kontekstdə işlədilməsini yalnız AI rejimi yoxlaya bilir.</p></div>';
+
+    h += '<div class="blk"><h3><span>4. Vocabulary &amp; Grammar</span><b>' + fmt(r.vg.pts) + ' / 5</b></h3>';
+    h += '<p>Qrammatika və orfoqrafiya: ' + fmt(r.vg.gramPts) + ' / 3 (' + r.vg.errs.length + ' səhv tapıldı)</p>';
+    h += '<p>Lüğət: ' + fmt(r.vg.vocPts) + ' / 2 (formal sözlər: ' + r.vg.hits + ', söz müxtəlifliyi: ' + Math.round(r.vg.ttr * 100) + '%)</p></div>';
+
+    h += '<div class="sec-title">SƏHVLƏR SİYAHISI</div>';
+    if (!r.vg.errs.length) {
+      h += '<p>Avtomatik yoxlayıcı səhv tapmadı. ✓</p>';
+    } else {
+      r.vg.errs.slice(0, 30).forEach(function (e) {
+        h += '<div class="err"><span class="tag">' + esc(e.type.toUpperCase()) + '</span><s>' + esc(e.wrong) + '</s>' +
+          (e.right ? ' → <b>' + esc(e.right) + '</b>' : '') + '<div class="why">' + esc(e.msg) + '</div></div>';
+      });
+      if (r.vg.errs.length > 30) h += '<p class="res-note">Daha ' + (r.vg.errs.length - 30) + ' səhv göstərilmir.</p>';
+    }
+
+    if (r.lk.missing.length) {
+      h += '<div class="sec-title">ÇATIŞMAYAN LINKING WORDS</div><p>' + r.lk.missing.map(esc).join(', ') + '</p>';
+    }
+
+    h += '<div class="sec-title">DÜZƏLDİLMİŞ VERSİYA (MEXANİKİ)</div>';
+    h += '<textarea id="fixedText" readonly>' + esc(r.fixed) + '</textarea>';
+    h += '<p class="res-note">Bu versiya yalnız mexaniki səhvləri (orfoqrafiya, böyük hərf, ixtisarlar, a/an, durğu və s.) düzəldir. Tam yenidən yazılmış B1/B2 versiya üçün "AI ilə dərin yoxla" düyməsini işlət. Avtomatik yoxlama təxminidir.</p>';
+    h += '<div class="res-actions"><button type="button" class="btn-ghost" data-act="copyFixed">📋 Düzəldilmişi kopyala</button>' +
+         '<button type="button" class="btn-ghost" data-act="applyFixed">↩ Mətnə tətbiq et</button>' +
+         '<button type="button" class="btn-ghost" data-act="copyLetter">📋 Məktubu kopyala</button></div>';
+    return h;
+  }
+
+  function evaluate() {
+    var text = el.letter.value.trim();
+    if (!text) {
+      showModal('Əvvəlcə məktubu yaz.');
+      el.letter.focus();
+      return;
+    }
+    var box = $('result');
+    box.innerHTML = renderResult(examine(text));
+    box.hidden = false;
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function md(s) {
+    return esc(s).replace(/^#{1,4}\s*(.+)$/gm, '<h4>$1</h4>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  }
+
+  function runAI() {
+    var text = el.letter.value.trim();
+    if (!text) { showModal('Əvvəlcə məktubu yaz.'); el.letter.focus(); return; }
+    var key = '';
+    try { key = localStorage.getItem(KEY_STORE) || ''; } catch (e) {}
+    if (!key) {
+      var ab = $('aiBox');
+      ab.open = true;
+      if (ab.scrollIntoView) ab.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showModal('AI rejimi üçün əvvəlcə API açarını daxil edib saxla.');
+      return;
+    }
+    var T = currentType();
+    var n = countWords(text);
+    var sys = 'You are a strict English Writing Examiner for A2-B1 learners. Evaluate the student letter strictly out of 20 points.\n\n' +
+      'Letter type: ' + T.label + '\n' +
+      'Required structure (in this order): ' + T.structure.join(' | ') + '\n' +
+      'Mandatory linking words: ' + T.links.join(', ') + '\n\n' +
+      'Rubric:\n' +
+      '1) Task Achievement & Word Count (5): at least 150 words and it directly answers the scenario.\n' +
+      '2) Structure Adherence (5): the exact paragraph progression of the required structure.\n' +
+      '3) Linking Words (5): ALL mandatory linking words used in the correct context; -1 point for every missing one.\n' +
+      '4) Vocabulary & Grammar (5): strong B1 vocabulary; spelling and grammar mistakes lower the score.\n\n' +
+      'Respond ONLY in Azerbaijani (keep English quotations for the mistakes) with exactly these sections:\n' +
+      '## 1. Ümumi bal (X/20)\n' +
+      '## 2. Ətraflı bölgü (the 4 categories with points and short reasons)\n' +
+      '## 3. Səhvlər və çatışmayan linking words (each grammar or spelling mistake as: wrong -> correct + short explanation; then the missing linking words)\n' +
+      '## 4. Perfected B1/B2 Version (a fully rewritten improved version of the letter that keeps the student ideas, follows the required structure and uses all mandatory linking words)';
+    var userMsg = 'Scenario: ' + scenCtx(currentScenario()) + '\nWord count: ' + n + '\n\nStudent letter:\n' + text;
+
+    var btn = $('aiBtn'), oldLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ AI yoxlayır...';
+    var out = $('aiResult');
+
+    fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model: AI_MODEL, max_tokens: 4096, system: sys, messages: [{ role: 'user', content: userMsg }] })
+    }).then(function (res) {
+      return res.json().then(function (d) { return { ok: res.ok, status: res.status, d: d }; });
+    }).then(function (r) {
+      if (!r.ok) {
+        var em = (r.d && r.d.error && r.d.error.message) ? r.d.error.message : ('Xəta kodu ' + r.status);
+        showModal(r.status === 401 ? 'API açarı yanlışdır. Açarı yoxla.' : 'AI cavab vermədi: ' + em);
+        return;
+      }
+      var t = (r.d.content || []).map(function (c) { return c.text || ''; }).join('');
+      out.innerHTML = md(t);
+      out.hidden = false;
+      if (out.scrollIntoView) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function () {
+      showModal('AI-yə qoşulmaq alınmadı. İnterneti yoxla. Faylı birbaşa Chrome-da aç (önizləmə şəbəkəni bloklaya bilər).');
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+    });
+  }
+
+  function copyForChat() {
+    var text = el.letter.value.trim();
+    if (!text) {
+      showModal('Əvvəlcə məktubu yaz.');
+      el.letter.focus();
+      return;
+    }
+    var n = countWords(text);
+    var out = text;
+    if (INCLUDE_CONTEXT) {
+      out = '[' + currentType().label + ']\n' +
+            'Scenario: ' + scenCtx(currentScenario()) + '\n' +
+            'Words: ' + n + '\n\n' + text;
+    }
+    copyText(out).then(function (ok) {
+      if (ok) {
+        var msg = 'Məktub kopyalandı.';
+        if (n < MIN_WORDS) msg += '\n\n⚠ Diqqət: məktub ' + MIN_WORDS + ' sözdən azdır (' + n + ' söz).';
+        showModal(msg);
+      } else {
+        showModal('Avtomatik kopyalama alınmadı. Mətn aşağıda seçilib, onu əl ilə kopyala və chat-a göndər.', { text: out });
+      }
+    });
+  }
+
+  function clearText() {
+    if (!el.letter.value.trim()) return;
+    showModal('Yazdığın mətn silinsin?', { onConfirm: function () {
+      el.letter.value = '';
+      onInput();
+      el.letter.focus();
+    } });
+  }
+
+  el.cats.forEach(function (b) {
+    b.addEventListener('click', function () { switchType(b.getAttribute('data-type')); });
+  });
+  el.newBtn.addEventListener('click', nextScenario);
+  el.letter.addEventListener('input', onInput);
+  el.evalBtn.addEventListener('click', evaluate);
+  el.clearBtn.addEventListener('click', clearText);
+  $('aiBtn').addEventListener('click', runAI);
+
+  $('result').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    var fixed = ($('fixedText') || {}).value || '';
+    if (act === 'copyFixed') {
+      copyText(fixed).then(function (ok) {
+        if (ok) showModal('Düzəldilmiş versiya kopyalandı.');
+        else showModal('Avtomatik kopyalama alınmadı. Mətn aşağıda seçilib, əl ilə kopyala.', { text: fixed });
+      });
+    } else if (act === 'applyFixed') {
+      showModal('Mətnin düzəldilmiş versiya ilə əvəz edilsin?', { onConfirm: function () {
+        el.letter.value = fixed;
+        onInput();
+        if (el.letter.scrollIntoView) el.letter.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } });
+    } else if (act === 'copyLetter') {
+      copyForChat();
+    }
+  });
+
+  try {
+    if (localStorage.getItem(KEY_STORE)) $('apiKey').placeholder = 'Açar saxlanılıb ✓ (dəyişmək üçün yenisini yaz)';
+  } catch (e) {}
+  $('saveKey').addEventListener('click', function () {
+    var v = $('apiKey').value.trim();
+    if (!v) { showModal('Açarı daxil et.'); return; }
+    try { localStorage.setItem(KEY_STORE, v); } catch (e) { showModal('Açarı saxlamaq alınmadı.'); return; }
+    $('apiKey').value = '';
+    $('apiKey').placeholder = 'Açar saxlanılıb ✓ (dəyişmək üçün yenisini yaz)';
+    showModal('API açarı bu brauzerdə saxlanıldı.');
+  });
+  $('delKey').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+    $('apiKey').value = '';
+    $('apiKey').placeholder = 'Anthropic API açarı (sk-ant-...)';
+    showModal('API açarı silindi.');
+  });
+
+  // Init
+  el.letter.value = state.drafts[state.type] || '';
+  renderCats();
+  renderScenario();
+  renderTemplate();
+  updateCounter();
+  updateLinks();
+})();
+</script>
+</body>
+</html>
