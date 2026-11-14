@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AREMUP Finance & Labs — Akademik yazı simulyatorları, karyera və imtahan hazırlığı testləri.">
+<title>AREMUP Finance — Akademik Hazırlıq və Karyera Portalı</title>
+<style>
+  :root {
+    --bg: #0d121a;
+    --card: #161e2b;
+    --card-hover: #1e2838;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --gold: #d4a84b;
+    --border: #263142;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 5vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #090d14;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo { font-weight: 800; letter-spacing: 1.5px; color: var(--gold); font-size: 1.1rem; text-decoration: none; }
+  nav { display: flex; gap: 18px; font-size: 0.9rem; }
+  nav a { color: var(--muted); text-decoration: none; cursor: pointer; }
+  nav a:hover { color: var(--gold); }
+  .hero {
+    max-width: 1080px;
+    margin: 42px auto 24px;
+    padding: 0 5vw;
+    text-align: center;
+  }
+  .hero h1 { font-size: clamp(1.85rem, 4.5vw, 2.8rem); margin-bottom: 12px; line-height: 1.15; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--muted); max-width: 640px; margin: 0 auto; font-size: 1.02rem; }
+  .ad-slot {
+    max-width: 1080px;
+    margin: 22px auto;
+    padding: 14px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .container { max-width: 1080px; margin: 0 auto; padding: 10px 5vw 50px; }
+  .sec-title { font-size: 1.3rem; margin: 32px 0 16px; border-left: 4px solid var(--gold); padding-left: 12px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--gold); background: var(--card-hover); }
+  .tag {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .card h3 { font-size: 1.18rem; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 0.92rem; flex: 1; margin-bottom: 16px; }
+  .btn {
+    display: inline-block;
+    background: var(--gold);
+    color: #141008;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+  .articles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .article { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .article h4 { margin-bottom: 8px; color: var(--gold); }
+  .article p { color: var(--muted); font-size: 0.9rem; }
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 5vw;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    background: #090d14;
+  }
+  .f-links { display: flex; justify-content: center; gap: 20px; margin-bottom: 12px; flex-wrap: wrap; }
+  .f-links a { color: var(--text); text-decoration: none; cursor: pointer; }
+  .f-links a:hover { color: var(--gold); }
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+    z-index: 50; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: var(--card); border: 1px solid var(--gold); border-radius: 12px;
+    max-width: 560px; width: 100%; padding: 24px; max-height: 85vh; overflow-y: auto;
+  }
+  .modal-box h3 { color: var(--gold); margin-bottom: 10px; }
+  .modal-box p { color: var(--muted); font-size: 0.92rem; margin-bottom: 10px; }
+  .close-btn {
+    margin-top: 12px; background: var(--gold); color: #141008; border: 0;
+    padding: 8px 18px; border-radius: 6px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">AREMUP FINANCE &amp; LABS</a>
+  <nav>
+    <a href="#apps">Tətbiqlər</a>
+    <a href="#guides">Məqalələr</a>
+    <a onclick="openModal('about')">Haqqımızda</a>
+    <a onclick="openModal('contact')">Əlaqə</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Maliyyə, <span>Karyera</span> və Akademik Hazırlıq Portalı</h1>
+  <p>Rəsmi ingilis dili yazı simulyatorları, tarix və işgüzar səriştələr üzrə interaktiv test platforması.</p>
+</section>
+
+<!-- Reklam Bloku 1 (Google AdSense / Adsterra kodu bura əlavə olunur) -->
+<div class="ad-slot" id="ad-top">
+  <!-- Reklam skriptini bura yerləşdirin -->
+  <span>Reklam Bölməsi</span>
+</div>
+
+<main class="container">
+  <h2 class="sec-title" id="apps">İnteraktiv Tətbiqlər və Testlər</h2>
+  <div class="grid">
+    <a href="letter-practice-studio (3).html" class="card">
+      <div class="tag">Akademik Yazı • Tam Versiya</div>
+      <h3>Letter Practice Studio (Pro)</h3>
+      <p>İmtahan ssenariləri, şablonlar, avtomatik qiymətləndirmə və AI yoxlama dəstəkli rəsmi məktub simulyatoru.</p>
+      <span class="btn">Simulyatoru Aç →</span>
+    </a>
+
+    <a href="letter-practice.html" class="card">
+      <div class="tag">Akademik Yazı</div>
+      <h3>Letter Practice</h3>
+      <p>Rəsmi ingilis dili (Complaint və Request) məktublarının yazılması və struktur məşqi.</p>
+      <span class="btn">Məktub Yaz →</span>
+    </a>
+
+    <a href="aztarix.html" class="card">
+      <div class="tag">İmtahan Hazırlığı • I Hissə</div>
+      <h3>Azərbaycan Tarixi Testləri</h3>
+      <p>Azərbaycan tarixi üzrə biliklərin yoxlanması və möhkəmləndirilməsi üçün interaktiv sual bazası.</p>
+      <span class="btn">Testə Başla →</span>
+    </a>
+
+    <a href="azerbaycan_tarixi_quiz (1).html" class="card">
+      <div class="tag">İmtahan Hazırlığı • II Hissə</div>
+      <h3>Azərbaycan Tarixi Quiz (Əlavə)</h3>
+      <p>Azərbaycan tarixi mövzuları üzrə əlavə sınaq və özünüqiymətləndirmə modulu.</p>
+      <span class="btn">Testə Başla →</span>
+    </a>
+
+    <a href="karyera_quiz.html" class="card">
+      <div class="tag">Karyera &amp; Biznes</div>
+      <h3>Karyera Planlaması Testi</h3>
+      <p>İşgüzar mühit, CV hazırlanması və peşəkar inkişaf bacarıqlarını ölçən interaktiv test modulu.</p>
+      <span class="btn">Testə Başla →</span>
+    </a>
+
+    <a href="soft_skills_quiz.html" class="card">
+      <div class="tag">Şəxsi İnkişaf</div>
+      <h3>Soft Skills Simulyatoru</h3>
+      <p>Ünsiyyət, komanda işi, vaxtın idarə olunması və liderlik səriştələri üzrə qiymətləndirmə testi.</p>
+      <span class="btn">Testə Başla →</span>
+    </a>
+
+    <a href="test (1).html" class="card">
+      <div class="tag">Ümumi Sınaq</div>
+      <h3>İnteraktiv Sınaq Modulu</h3>
+      <p>Biliklərin yoxlanması və imtahan hazırlığı üçün əlavə interaktiv test tapşırıqları.</p>
+      <span class="btn">Testə Başla →</span>
+    </a>
+  </div>
+
+  <!-- Reklam Bloku 2 -->
+  <div class="ad-slot" id="ad-mid">
+    <!-- İkinci reklam skriptini bura yerləşdirin -->
+    <span>Sponsorlu Məzmun</span>
+  </div>
+
+  <h2 class="sec-title" id="guides">Maliyyə və Akademik Qeydlər</h2>
+  <div class="articles">
+    <article class="article">
+      <h4>Şəxsi Büdcədə Sabit və Birdəfəlik Xərclərin İdarə Edilməsi</h4>
+      <p>Maliyyə analitikasında cari istehlak xərclərini təhsil, texnika və ya sənəd kimi birdəfəlik iri ödənişlərdən ayırmaq real aylıq qənaət normasını düzgün hesablamağın əsas şərtidir.</p>
+    </article>
+    <article class="article">
+      <h4>Rəsmi İşgüzar Yazışmalarda Struktur və Üslub Qaydaları</h4>
+      <p>Beynəlxalq qurumlara və universitetlərə ünvanlanan rəsmi məktublarda qısaldılmış formalardan (contractions) qaçmaq və məntiqi bağlayıcılardan istifadə etmək peşəkar ünsiyyət standartıdır.</p>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="f-links">
+    <a onclick="openModal('about')">Haqqımızda</a>
+    <a onclick="openModal('privacy')">Məxfilik Siyasəti (Privacy Policy)</a>
+    <a onclick="openModal('contact')">Əlaqə</a>
+  </div>
+  <p>© 2026 AREMUP Finance (aremupfinance.live). Bütün hüquqlar qorunur.</p>
+</footer>
+
+<div class="modal" id="infoModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <button class="close-btn" onclick="closeModal()">Bağla</button>
+  </div>
+</div>
+
+<script>
+const INFO = {
+  about: {
+    title: 'Haqqımızda',
+    body: '<p>AREMUP Finance & Labs maliyyə savadlılığı, akademik imtahan hazırlığı və karyera inkişafı üçün interaktiv alətlər təqdim edən müstəqil rəqəmsal platformadır.</p>'
+  },
+  privacy: {
+    title: 'Məxfilik Siyasəti (Privacy Policy)',
+    body: '<p>Platformadakı tətbiqlər daxil etdiyiniz məlumatları yalnız sizin öz brauzerinizin yerli yaddaşında (LocalStorage) saxlayır və kənar serverlərə ötürmür.</p><p>Saytda üçüncü tərəf reklam şəbəkələri (Google AdSense və s.) istifadə oluna bilər. Bu xidmətlər uyğun reklamlar göstərmək üçün çərəzlərdən (cookies) istifadə edir.</p>'
+  },
+  contact: {
+    title: 'Əlaqə',
+    body: '<p>Təklif, əməkdaşlıq və ya texniki suallar üçün bizimlə elektron poçt vasitəsilə əlaqə saxlaya bilərsiniz:</p><p><b>E-poçt:</b> gencegoljh@gmail.com</p>'
+  }
+};
+function openModal(k) {
+  document.getElementById('mTitle').textContent = INFO[k].title;
+  document.getElementById('mBody').innerHTML = INFO[k].body;
+  document.getElementById('infoModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('infoModal').classList.remove('open');
+}
+</script>
+</body>
+</html>
