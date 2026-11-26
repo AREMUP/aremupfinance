@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <meta name="description" content="AREMUP Finance & Labs — Akademik yazı simulyatorları, maliyyə, biznes, karyera və imtahan hazırlığı testləri.">
 
 <title>AREMUP Finance — Akademik Hazırlıq və Karyera Portalı</title>
@@ -109,7 +110,7 @@
     color: var(--gold);
   }
 
-  /* HERO */
+  /* ANA BAŞLIQ */
 
   .hero {
     max-width: 1080px;
@@ -362,7 +363,7 @@
     color: var(--gold);
   }
 
-  /* MODAL */
+  /* MƏLUMAT PƏNCƏRƏSİ */
 
   .modal {
     display: none;
@@ -606,7 +607,7 @@
       <h3>Azərbaycan tarixi midterm</h3>
 
       <p>
-        Azərbaycan tarixi fənni üzrə aralıq imtahanı (midterm)
+        Azərbaycan tarixi fənni üzrə aralıq imtahanı (Midterm)
         mövzularını əhatə edən özünüqiymətləndirmə testi.
       </p>
 
@@ -633,11 +634,11 @@
     </a>
 
 
-    <!-- BİZNESİN ƏSASLARI TESTİ - YENİ -->
+    <!-- BİZNESİN ƏSASLARI TESTİ -->
 
     <a href="Biznes_test_30_sual.html" class="card">
 
-      <div class="tag">Biznes • 30 sual</div>
+      <div class="tag">Biznesin əsasları • 30 sual</div>
 
       <h3>Biznesin əsasları</h3>
 
@@ -651,17 +652,17 @@
     </a>
 
 
-    <!-- SOSİAL SAHİBKARLIQ TESTİ -->
+    <!-- SOSİAL SAHİBKARLIQ MIDTERM - 30 SUAL -->
 
     <a href="sosial_sahibkarliq_test.html" class="card">
 
-      <div class="tag">Sosial sahibkarlıq • Final</div>
+      <div class="tag">Sosial sahibkarlıq • Midterm</div>
 
-      <h3>Sosial sahibkarlıq</h3>
+      <h3>Sosial sahibkarlıq midterm</h3>
 
       <p>
-        Sosial sahibkarlıq fənni üzrə sual bazasından hər cəhddə
-        təsadüfi 30 sual seçilən interaktiv imtahan hazırlığı testi.
+        Sosial sahibkarlıq fənni üzrə 30 suallıq interaktiv
+        aralıq imtahanı (Midterm) testi.
       </p>
 
       <span class="btn">Testə Başla →</span>
@@ -718,7 +719,7 @@
   <div class="grid">
 
 
-    <!-- BİZNESİN ƏSASLARI WORD SƏNƏDİ - YENİ -->
+    <!-- BİZNESİN ƏSASLARI WORD SƏNƏDİ -->
 
     <a
       href="Biznesin_esaslari_test_suallari.docx"
@@ -812,7 +813,7 @@
   id="ad-side"
   aria-label="Yan reklam sahəsi">
 
-  <!-- YAN REKLAM KODUNU BU HİSSƏYƏ YERLƏŞDİR -->
+  <!-- A-ADS YAN REKLAM KODUNU BURA YERLƏŞDİR -->
 
 </aside>
 
@@ -827,7 +828,7 @@
   id="ad-bottom"
   aria-label="Alt reklam sahəsi">
 
-  <!-- ALT REKLAM KODUNU BU HİSSƏYƏ YERLƏŞDİR -->
+  <!-- A-ADS ALT REKLAM KODUNU BURA YERLƏŞDİR -->
 
 </div>
 
@@ -969,7 +970,7 @@ function closeModal() {
 }
 
 
-/* ƏLAVƏ REKLAM KODLARI OLDUQDA SAHƏLƏRİ GÖSTƏR */
+/* YENİ REKLAM KODLARI ƏLAVƏ OLUNDUQDA SAHƏLƏRİ GÖSTƏR */
 
 function activateAdSlots() {
 
@@ -977,7 +978,10 @@ function activateAdSlots() {
   const bottomAd = document.getElementById('ad-bottom');
   const pageLayout = document.querySelector('.page-layout');
 
-  if (sideAd && sideAd.querySelector('iframe, script, ins')) {
+  if (
+    sideAd &&
+    sideAd.querySelector('iframe, script, ins')
+  ) {
 
     sideAd.style.display = 'block';
 
@@ -987,7 +991,10 @@ function activateAdSlots() {
 
   }
 
-  if (bottomAd && bottomAd.querySelector('iframe, script, ins')) {
+  if (
+    bottomAd &&
+    bottomAd.querySelector('iframe, script, ins')
+  ) {
 
     bottomAd.style.display = 'block';
 
