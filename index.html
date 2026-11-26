@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<meta name="description" content="AREMUP Finance & Labs — Akademik yazı simulyatorları, karyera, maliyyə və imtahan hazırlığı testləri.">
+<meta name="description" content="AREMUP Finance & Labs — Akademik yazı simulyatorları, maliyyə, biznes, karyera və imtahan hazırlığı testləri.">
 
 <title>AREMUP Finance — Akademik Hazırlıq və Karyera Portalı</title>
 
@@ -44,6 +43,7 @@
     color: var(--text);
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
+    overflow-x: hidden;
   }
 
   @media (max-width: 768px) {
@@ -70,6 +70,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
 
     background: rgba(9, 13, 20, 0.82);
 
@@ -135,16 +137,15 @@
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
   }
 
-  /* REKLAM SAHƏSİ */
+  /* REKLAM SAHƏLƏRİ */
 
   .ad-slot {
+    width: 100%;
     max-width: 1080px;
     margin: 20px auto;
     padding: 0 5vw;
     text-align: center;
   }
-
-  /* ƏSAS MƏZMUN VƏ YAN REKLAM */
 
   .page-layout {
     width: 100%;
@@ -153,9 +154,13 @@
     padding: 0 20px;
 
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 180px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 22px;
     align-items: start;
+  }
+
+  .page-layout.has-side-ad {
+    grid-template-columns: minmax(0, 1fr) 180px;
   }
 
   .container {
@@ -167,6 +172,8 @@
   }
 
   .side-ad-slot {
+    display: none;
+
     width: 100%;
     min-height: 280px;
     margin-top: 42px;
@@ -186,6 +193,8 @@
   }
 
   .bottom-ad-slot {
+    display: none;
+
     width: calc(100% - 40px);
     max-width: 1080px;
     min-height: 100px;
@@ -201,10 +210,6 @@
 
     text-align: center;
     font-size: 0.78rem;
-  }
-
-  .ad-placeholder-note {
-    opacity: 0.8;
   }
 
   /* BÖLMƏ BAŞLIQLARI */
@@ -223,11 +228,14 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
     gap: 18px;
+    width: 100%;
   }
 
   .card {
+    min-width: 0;
+
     background: var(--card);
 
     backdrop-filter: blur(8px);
@@ -295,7 +303,7 @@
 
   .articles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     gap: 18px;
   }
 
@@ -354,7 +362,7 @@
     color: var(--gold);
   }
 
-  /* MƏLUMAT PƏNCƏRƏSİ */
+  /* MODAL */
 
   .modal {
     display: none;
@@ -420,13 +428,13 @@
     cursor: pointer;
   }
 
-  /* PLANŞET VƏ MOBİL EKRANLAR */
+  /* PLANŞET VƏ MOBİL */
 
   @media (max-width: 1000px) {
-    .page-layout {
+    .page-layout,
+    .page-layout.has-side-ad {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
-
       width: 100%;
       padding: 0 5vw;
     }
@@ -437,11 +445,9 @@
 
     .side-ad-slot {
       position: static;
-
       width: 100%;
       max-width: 728px;
       min-height: 90px;
-
       margin: 0 auto 24px;
     }
   }
@@ -457,27 +463,24 @@
       flex-wrap: wrap;
     }
 
-    .bottom-ad-slot {
-      width: 90%;
-    }
-
-    .grid {
-      grid-template-columns: 1fr;
-    }
-
+    .grid,
     .articles {
       grid-template-columns: 1fr;
     }
-  }
 
+    .bottom-ad-slot {
+      width: 90%;
+    }
+  }
 </style>
 </head>
 
 <body>
 
-<!-- NAVİQASİYA -->
+<!-- HEADER -->
 
 <header>
+
   <a href="index.html" class="logo">AREMUP FINANCE &amp; LABS</a>
 
   <nav>
@@ -487,28 +490,31 @@
     <a onclick="openModal('about')">Haqqımızda</a>
     <a onclick="openModal('contact')">Əlaqə</a>
   </nav>
+
 </header>
 
 
 <!-- ANA BAŞLIQ -->
 
 <section class="hero">
+
   <h1>Maliyyə, <span>Karyera</span> və Akademik Hazırlıq Portalı</h1>
 
   <p>
-    Rəsmi ingilis dili yazı simulyatorları, tarix və işgüzar
-    səriştələr üzrə interaktiv test platforması.
+    Rəsmi ingilis dili yazı simulyatorları, maliyyə, biznes,
+    tarix və işgüzar səriştələr üzrə interaktiv test platforması.
   </p>
+
 </section>
 
 
-<!-- YUXARI REKLAM SAHƏSİ -->
+<!-- YUXARI REKLAM -->
 
 <div class="ad-slot" id="ad-top">
 
   <!-- BEGIN AADS AD UNIT 2462194 -->
 
-  <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+  <div id="frame" style="width: 100%; margin: auto; position: relative; z-index: 99998;">
 
     <iframe
       data-aa="2462194"
@@ -523,18 +529,21 @@
 </div>
 
 
-<!-- ƏSAS MƏZMUN VƏ YAN REKLAM -->
+<!-- ƏSAS MƏZMUN -->
 
 <div class="page-layout">
 
 <main class="container">
 
 
-  <!-- İNTERAKTİV TESTLƏR -->
+  <!-- İNTERAKTİV TƏTBİQLƏR VƏ TESTLƏR -->
 
   <h2 class="sec-title" id="apps">İnteraktiv Tətbiqlər və Testlər</h2>
 
   <div class="grid">
+
+
+    <!-- 2-Cİ KURS LETTER -->
 
     <a href="letter-practice-studio (3).html" class="card">
 
@@ -552,6 +561,8 @@
     </a>
 
 
+    <!-- 1-Cİ KURS LETTER -->
+
     <a href="letter-practice.html" class="card">
 
       <div class="tag">Akademik Yazı • 1-ci Kurs</div>
@@ -567,6 +578,8 @@
 
     </a>
 
+
+    <!-- AZƏRBAYCAN TARİXİ FINAL -->
 
     <a href="aztarix.html" class="card">
 
@@ -584,6 +597,8 @@
     </a>
 
 
+    <!-- AZƏRBAYCAN TARİXİ MIDTERM -->
+
     <a href="azerbaycan_tarixi_quiz (1).html" class="card">
 
       <div class="tag">İmtahan Hazırlığı • Midterm</div>
@@ -599,6 +614,8 @@
 
     </a>
 
+
+    <!-- KARYERA PLANLAMASI -->
 
     <a href="karyera_quiz.html" class="card">
 
@@ -616,7 +633,25 @@
     </a>
 
 
-    <!-- SOSİAL SAHİBKARLIQ İNTERAKTİV TESTİ -->
+    <!-- BİZNESİN ƏSASLARI TESTİ - YENİ -->
+
+    <a href="Biznes_test_30_sual.html" class="card">
+
+      <div class="tag">Biznes • 30 sual</div>
+
+      <h3>Biznesin əsasları</h3>
+
+      <p>
+        Biznesin əsasları fənni üzrə 30 suallıq interaktiv
+        test. Biliklərini yoxla və imtahana hazırlaş.
+      </p>
+
+      <span class="btn">Testə Başla →</span>
+
+    </a>
+
+
+    <!-- SOSİAL SAHİBKARLIQ TESTİ -->
 
     <a href="sosial_sahibkarliq_test.html" class="card">
 
@@ -634,6 +669,8 @@
     </a>
 
 
+    <!-- SOFT SKILLS -->
+
     <a href="soft_skills_quiz.html" class="card">
 
       <div class="tag">Şəxsi İnkişaf • Final</div>
@@ -650,6 +687,8 @@
     </a>
 
 
+    <!-- FORREST GUMP -->
+
     <a href="test (1).html" class="card">
 
       <div class="tag">İngilis Dili &amp; Oxu</div>
@@ -665,6 +704,7 @@
 
     </a>
 
+
   </div>
 
 
@@ -678,7 +718,29 @@
   <div class="grid">
 
 
-    <!-- SOSİAL SAHİBKARLIQ DOCX SƏNƏDİ -->
+    <!-- BİZNESİN ƏSASLARI WORD SƏNƏDİ - YENİ -->
+
+    <a
+      href="Biznesin_esaslari_test_suallari.docx"
+      class="card"
+      download="Biznesin_esaslari_test_suallari.docx">
+
+      <div class="tag">Word sənədi • DOCX</div>
+
+      <h3>Biznesin əsasları – Test sualları</h3>
+
+      <p>
+        Biznesin əsasları fənni üzrə hazırlanmış test suallarının
+        Word formatında materialı. Sənədi endirərək oxuya,
+        redaktə edə və çap edə bilərsiniz.
+      </p>
+
+      <span class="btn">DOCX faylını endir ↓</span>
+
+    </a>
+
+
+    <!-- SOSİAL SAHİBKARLIQ WORD SƏNƏDİ -->
 
     <a
       href="Sosial_sahibkarliq_secilmis_suallar.docx"
@@ -743,19 +805,14 @@
 </main>
 
 
-<!-- YAN REKLAM SAHƏSİ -->
+<!-- YAN REKLAM KODU ÜÇÜN YER -->
 
 <aside
   class="side-ad-slot"
   id="ad-side"
   aria-label="Yan reklam sahəsi">
 
-  <!-- YAN REKLAM KODUNU BURA YERLƏŞDİR -->
-
-  <div class="ad-placeholder-note">
-    Yan reklam sahəsi<br>
-    Reklam kodunu bu hissəyə əlavə edin.
-  </div>
+  <!-- YAN REKLAM KODUNU BU HİSSƏYƏ YERLƏŞDİR -->
 
 </aside>
 
@@ -763,18 +820,14 @@
 
 
 
-<!-- SƏHİFƏNİN ALT REKLAM SAHƏSİ -->
+<!-- ALT REKLAM KODU ÜÇÜN YER -->
 
 <div
   class="bottom-ad-slot"
   id="ad-bottom"
   aria-label="Alt reklam sahəsi">
 
-  <!-- ALT REKLAM KODUNU BURA YERLƏŞDİR -->
-
-  <div class="ad-placeholder-note">
-    Alt reklam sahəsi — reklam kodunu bu hissəyə əlavə edin.
-  </div>
+  <!-- ALT REKLAM KODUNU BU HİSSƏYƏ YERLƏŞDİR -->
 
 </div>
 
@@ -855,14 +908,14 @@ const INFO = {
       <p>
         Platformadakı tətbiqlər daxil etdiyiniz məlumatları
         yalnız sizin öz brauzerinizin yerli yaddaşında
-        (LocalStorage) saxlayır və kənar serverlərə ötürmür.
+        (LocalStorage) saxlaya bilər.
       </p>
 
       <p>
         Saytda üçüncü tərəf reklam şəbəkələri (A-ADS,
         Google AdSense və s.) istifadə oluna bilər.
         Bu xidmətlər uyğun reklamlar göstərmək üçün
-        çərəzlərdən (cookies) istifadə edir.
+        çərəzlərdən (cookies) istifadə edə bilər.
       </p>
     `
   },
@@ -914,6 +967,40 @@ function closeModal() {
   document.getElementById('infoModal').classList.remove('open');
 
 }
+
+
+/* ƏLAVƏ REKLAM KODLARI OLDUQDA SAHƏLƏRİ GÖSTƏR */
+
+function activateAdSlots() {
+
+  const sideAd = document.getElementById('ad-side');
+  const bottomAd = document.getElementById('ad-bottom');
+  const pageLayout = document.querySelector('.page-layout');
+
+  if (sideAd && sideAd.querySelector('iframe, script, ins')) {
+
+    sideAd.style.display = 'block';
+
+    if (pageLayout) {
+      pageLayout.classList.add('has-side-ad');
+    }
+
+  }
+
+  if (bottomAd && bottomAd.querySelector('iframe, script, ins')) {
+
+    bottomAd.style.display = 'block';
+
+  }
+
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+
+  activateAdSlots();
+
+});
 
 
 document.addEventListener('keydown', function(event) {
