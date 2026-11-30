@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Rəqəmsal iqtisadiyyat — Sınaq testi</title>
+<style>
+:root{
+  --bg:#0b1020;--panel:#131a2e;--panel2:#19223a;--line:#27324f;
+  --ink:#e9edf7;--mute:#9aa6c4;--gold:#d6ab4b;--gold2:#f0cd7a;
+  --ok:#2fbf8a;--okbg:rgba(47,191,138,.14);--bad:#ef5b66;--badbg:rgba(239,91,102,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+body{min-height:100vh;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:780px;margin:0 auto}
+.hide{display:none!important}
+h1{font-size:26px;margin:6px 0 4px;color:var(--gold2);letter-spacing:.2px}
+h2{font-size:18px;margin:0 0 10px;color:var(--gold2)}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mute)}
+.chip b{color:var(--gold2)}
+label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px;outline:none}
+input[type=text]:focus{border-color:var(--gold)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);text-align:left;cursor:pointer;font-size:14px}
+.mode b{display:block;color:var(--gold2);margin-bottom:2px;font-size:15px}
+.mode span{color:var(--mute);font-size:12.5px}
+.mode.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#1d2744}
+.btn{display:inline-block;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;color:#1b1405;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.btn.full{width:100%;margin-top:16px}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1;min-width:140px}
+/* quiz */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.qn{font-weight:700;color:var(--gold2)}
+.tm{font-variant-numeric:tabular-nums;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.tm.low{color:var(--bad);border-color:var(--bad)}
+.bar{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .25s}
+.qt{font-size:18px;font-weight:600;margin:0 0 14px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px;color:var(--ink);font-size:15.5px;cursor:pointer}
+.opt .ltr{flex:0 0 28px;height:28px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--gold2)}
+.opt .txt{flex:1;padding-top:3px}
+.opt.sel{border-color:var(--gold);background:#1d2744}
+.opt.sel .ltr{background:var(--gold);color:#1b1405;border-color:var(--gold)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok .ltr{background:var(--ok);color:#06231a;border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad .ltr{background:var(--bad);color:#2b0509;border-color:var(--bad)}
+.opt.lock{cursor:default}
+.fb{margin-top:4px;font-size:14px;border-radius:10px;padding:0}
+.fb.ok,.fb.bad{padding:10px 12px}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:#ff9aa2}
+.nav{display:flex;gap:10px;margin-top:14px}
+.nav .btn{flex:1;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.dot{padding:8px 0;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);font-size:13px;font-weight:600;cursor:pointer}
+.dot.done{border-color:var(--gold);color:var(--gold2)}
+.dot.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.dot.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.dot.cur{outline:2px solid var(--gold2);outline-offset:1px;color:var(--ink)}
+/* result */
+.score{text-align:center;padding:8px 0 4px}
+.score .big{font-size:56px;font-weight:800;color:var(--gold2);line-height:1}
+.score .big small{font-size:24px;color:var(--mute);font-weight:600}
+.score .pct{font-size:20px;margin-top:6px}
+.score .gr{color:var(--mute);margin-top:4px}
+.meter{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:14px 0 4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:9px;cursor:pointer;font-weight:600}
+.tab.on{border-color:var(--gold);color:var(--gold2)}
+.rv{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+.rvh{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.rvh .n{color:var(--mute);font-size:13px}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.tag.skip{background:#2b2f3f;color:var(--mute)}
+.rq{font-weight:600;margin-bottom:6px}
+.ra{font-size:14px;padding:6px 10px;border-radius:8px;margin-top:5px}
+.ra.ok{background:var(--okbg);color:var(--ok)}
+.ra.bad{background:var(--badbg);color:#ff9aa2}
+.hist{font-size:13.5px;color:var(--mute)}
+.hist div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.hist div:last-child{border:0}
+.hist b{color:var(--ink)}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Bu test üçün JavaScript aktiv olmalıdır.</p></noscript>
+<div class="wrap">
+
+<!-- BAŞLANĞIC -->
+<section id="s-start">
+  <h1>Rəqəmsal iqtisadiyyat</h1>
+  <p class="sub">00736qTT · Sahə iqtisadiyyatı · Qiyabi Ara imtahan 1 · Sınaq testi</p>
+  <div class="chips">
+    <span class="chip">Bankda <b>200</b> sual</span>
+    <span class="chip">Hər cəhddə <b>30</b> təsadüfi sual</span>
+    <span class="chip"><b>30</b> dəqiqə</span>
+    <span class="chip">Offline işləyir</span>
+  </div>
+  <div class="card">
+    <label class="l" for="nm">Ad, soyad (ixtiyari)</label>
+    <input id="nm" type="text" maxlength="60" placeholder="Məsələn: Əli Əliyev" autocomplete="off">
+    <label class="l">Rejim</label>
+    <div class="modes">
+      <button type="button" id="m-practice" class="mode on" onclick="setMode('practice')"><b>Məşq</b><span>Cavab verən kimi düzgün/səhv göstərilir</span></button>
+      <button type="button" id="m-exam" class="mode" onclick="setMode('exam')"><b>İmtahan</b><span>Nəticə yalnız test bitəndə açılır</span></button>
+    </div>
+    <button type="button" class="btn full" onclick="startQuiz()">Testə başla</button>
+  </div>
+  <div class="card hide" id="histCard">
+    <h2>Son cəhdlər</h2>
+    <div class="hist" id="hist"></div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section id="s-quiz" class="hide">
+  <div class="top">
+    <div class="qn" id="qnum">Sual 1 / 30</div>
+    <div class="tm" id="tm">30:00</div>
+  </div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="card">
+    <p class="qt" id="qt"></p>
+    <div id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <div class="nav">
+      <button type="button" class="btn ghost" id="bPrev" onclick="prev()">← Əvvəlki</button>
+      <button type="button" class="btn" id="bNext" onclick="next()">Növbəti →</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="grid" id="grid"></div>
+    <button type="button" class="btn ghost full" onclick="finish(false)">Testi bitir</button>
+  </div>
+</section>
+
+<!-- NƏTİCƏ -->
+<section id="s-result" class="hide">
+  <div class="card">
+    <div class="score">
+      <div class="gr" id="rName"></div>
+      <div class="big"><span id="rScore">0</span><small> / <span id="rTotal">30</span></small></div>
+      <div class="pct" id="rPct"></div>
+      <div class="gr" id="rGrade"></div>
+    </div>
+    <div class="meter"><i id="rMeter" style="width:0"></i></div>
+    <div class="gr" style="text-align:center;font-size:13px" id="rTime"></div>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="btn" onclick="startQuiz()">Yeni 30 sual</button>
+      <button type="button" class="btn ghost" id="bRetry" onclick="retryWrong()">Səhvləri təkrarla</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn ghost" onclick="goHome()">Əsas səhifə</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Cavabların təhlili</h2>
+    <div class="tabs">
+      <button type="button" class="tab on" id="tabW" onclick="showReview('wrong')">Səhvlər</button>
+      <button type="button" class="tab" id="tabA" onclick="showReview('all')">Hamısı</button>
+    </div>
+    <div id="review"></div>
+  </div>
+</section>
+
+<div class="foot">Rəqəmsal iqtisadiyyat · 00736qTT sınaq testi</div>
+</div>
+
+<script>
+/* Hər sətir: [sual, düzgün cavabın indeksi (0=A … 4=E), A, B, C, D, E] */
+var DATA=[
+/*1*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyat ekosistemində dəyişikliklərə səbəb olur?",0,"Yeni texnologiyalar","Yeni bazarlar","Bunların heç biri","Yeni müştərilər","Yeni texnikalar"],
+/*2*/["Aşağıdakılardan hansı dəyər yaradılmasında iştirak baxımından firmanın əsas fəaliyyət növlərinə aiddir?",0,"Xarici logistika","Şirkətin infrastruktutu","Heyətin idarə edilməsi","Maddi-texniki təminat","Texnoloji inkişaf"],
+/*3*/["Aşağıdakılardan hansı kriptopulların özəlliklərinə aid deyil?",0,"Ümumiləşdirilmiş blok zəncirləri olur","Özlərinə aid blokçeyn şəbəkələri var","Sistem təhlükəsizliyini təmin etmək üçün şifrlənirlər (kriptoqrafiya)","Kodlarla idarə olunurlar, heç bir səlahiyyətli orqana tabe deyillər","Mübadilədə istifadə olunurlar, bir sözlə puldurlar"],
+/*4*/["Rəqəmsal iqtisadiyyatda (İKT sahəsində) dominant xərclər hansılardır?",0,"sabit xərclər","bunlardan heç biri","aşkar xərclər","dəyişən xərclər","gizli xərclər"],
+/*5*/["Rəqəmsal mal ilə rəqəmsal xidmətin fərqi nədir?",0,"Rəqəmsal malları şəbəkəyə qoşulmur, rəqəmsal xidmətlər isə şəbəkəyə qoşulur","Rəqəmsal malları marjinal xərcləri yüksəkdir, rəqəmsal xidmətlərdə isə marjinal xərc sıfırdır","Rəqəmsal malları şəbəkəyə qoşulur, rəqəmsal xidmətlər isə şəbəkəyə qoşulmur","fərq yoxdur","Rəqəmsal mal virtual obyektdir, rəqəmsal xidmətlər isə virtual obyekt deyil"],
+/*6*/["Mürəkkəblik iqtisadiyyatında əsas arqument nədən ibarətdir?",0,"İqtisadiyyat daim dəyişir və heç vaxt sabit vəziyyətə gələ bilməz","Bunların heç biri doğru deyil","İqtisadiyyat daim sabitdir və heç vaxt sabit vəziyyətdən çıxa bilməz","İqtisadiyyat daim dəyişir və heç vaxt sabit vəziyyətdən çıxa bilməz","İqtisadiyyat daim dəyişir və tez-tez sabit vəziyyətə gəlir"],
+/*7*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyatın ekosisteminin iqtisadi aspektlərinə aid deyil?",4,"rəqəmsal bazarın spesifik iştirakçıları","iqtisadi fəaliyyətlərin aparılması modelləri","iqtisadi fəaliyyətlərin aparılması metodlar","iqtisadi fəaliyyətlərin aparılması üsulları","rəqəmsal mühiti idarə etmək səlahiyyəti olan şəxslər"],
+/*8*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyatın ekosisteminin hüquqi bazasına aiddir?",4,"paylanmış məlumat reyestri","rəqəmsal aktivlər","virtual dünyanın obyektləri","iqtisadi fəaliyyətlərin aparılması modelləri","səlahiyyətli orqanlar və təşkilatlar"],
+/*9*/["Rəqəmsal ekosistemin hansı növü istifadəçi məlumatlarının geniş spektrini təmin edir və bitişik biznes modellərindən istifadə edərək məlumatları pula çevirir?",0,"super platforma ekosistemi","platforma ekosistemi","Cavabların heç biri doğru deyil","rəqəmsallaşdırıcı ekosistem","qeyri-platforma ekosistemi"],
+/*10*/["Rəqəmsal ekosistemin hansı növü möhkəm rəqəmsal imkanlara və xarici təcrübəyə güclü diqqət yetirən şirkətlərlə ən yaxşı şəkildə işləyir?",2,"Cavabların heç biri doğru deyil","qeyri-platforma ekosistemi","platforma ekosistemi","rəqəmsallaşdırıcı ekosistem","super platforma ekosistemi"],
+/*11*/["Rəqəmsal ekosistemin hansı növündə biznes tərəfdaşlarının köməyi ilə mövcud məhsulun rəqəmsallaşdırılmasına diqqət yetirir, eyni zamanda aşağı idarəetmə mürəkkəbliyini qoruyur?",2,"Cavabların heç biri doğru deyil","platforma ekosistemi","rəqəmsallaşdırıcı ekosistem","qeyri-platforma ekosistemi","super platforma ekosistemi"],
+/*12*/["Rəqəmsal ekosistem nədir?",3,"Bunlardan heç biri doğru deyil","Vahid kimi fəaliyyət göstərə bilən bir-biri ilə əlaqəli olmayan informasiya texnologiyaları resursları qrupudur","Vahid kimi fəaliyyət göstərə bilən bir-birində tədric olunmuş informasiya texnologiyaları resursları qrupudur","Vahid kimi fəaliyyət göstərə bilən bir-biri ilə əlaqəli informasiya texnologiyaları resursları qrupudur","Vahid kimi fəaliyyət göstərə bilən resursların qrupudur"],
+/*13*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyatın çatışmazlıqlarına aid deyil?",3,"Məxfilik problemləri","Asılılıq xarakteri","Ətraf mühitə potensial təsir","Fərdiləşdirməni məhdudlaşdırmaq","Rəqəmsal uçurum"],
+/*14*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyatın üstünlüklərinə aid deyil?",3,"Artan məşğulluq imkanları","Artan rəqabət qabiliyyəti","Azaldılmış xərclər","Rəqabət mühitini formalaşdırmaq","Daha yaxşı həyat keyfiyyəti"],
+/*15*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyatın üstünlüklərinə aid deyil?",1,"Təkmilləşdirilmiş yaşayış standartları","Dəyşən xərclərin sabitliyinin təmin edilməsi","Daha çox fərdiləşdirmə","Təkmilləşdirilmiş kommunikasiya","Artan məhsuldarlıq"],
+/*16*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyatın ekosisteminin komponentlərinə aid deyil?",2,"İstehlakçı","Kompüter infrastrukturları və platformalar","Big Data","Tətbiqlər və məzmun","Laylı internet"],
+/*17*/["Aşağıdakılardan hansı rəqəmsal qarşılıqlı əlaqənin elementlərinə aid deyil?",2,"elektron sənəd dövriyyəsi","rəqəmsal sənəd və imza","virtual aləmdəki obyektlər və əlaqələr (kiberməkanda)","reyestrlər və arxivlər","əşyaların interneti"],
+/*18*/["“Ekosistem” anlayışı ilk dəfə kim tərəfindən işlədilmişdir?",4,"Nikolas Neqroponte","Qordon Moore","bunlardan heç biri","Don Tapskott","Artur Tansli"],
+/*19*/["Hansı rəqəmsal ekosistem növündə adətən beş sənaye üzrə 20-dən 100-ə qədər mövcud tərəfdaşı özündə birləşdirir?",2,"qeyri-platforma ekosistemi","super platforma ekosistemi","rəqəmsallaşdırıcı ekosistem","platforma ekosistemi","Cavabların heç biri doğru deyil"],
+/*20*/["Hansı rəqəmsal ekosistem növündə adətən ən azı 10 müxtəlif sənayedə ən azı 10 milyon tərəfdaş olur?",4,"platforma ekosistemi","rəqəmsallaşdırıcı ekosistem","qeyri-platforma ekosistemi","Cavabların heç biri doğru deyil","super platforma ekosistemi"],
+/*21*/["Hansı rəqəmsal ekosistem növündə adətən maksimum beş sənayedə 50-10 milyon tərəfdaşa malik olur?",3,"rəqəmsallaşdırıcı ekosistem","super platforma ekosistemi","Cavabların heç biri doğru deyil","platforma ekosistemi","qeyri-platforma ekosistemi"],
+/*22*/["Aşağıdakılardan hansı rəqəmsal ekosistemin növlərinə aid deyil?",0,"qeyri-platforma ekosistemi","platforma ekosistemi","Cavabların heç biri doğru deyil","rəqəmsallaşdırıcı ekosistem","super platforma ekosistemi"],
+/*23*/["Aşağıdakılardan hansı məlumatı cihaz səviyyəsində emal etməyə kömək edir, onları məxfi və əlçatan saxlayır və aşağı gecikmə müddətində məlumatların işlənməsini təmin edir?",0,"Edge computing","Maşın öyrənməsi və süni intellekt (AI)","Əmtəələşdirilmiş İT","Əşyaların İnterneti (IoT) cihazları","Blokçeyn (Blockchain) texnologiyası"],
+/*24*/["Aşağıdakılardan hansı bütün texnoloji mənzərəni dəyişdirərək, çoxsaylı sənayelərdə mərkəzsizləşdirməyə imkan verir?",2,"Əşyaların İnterneti (IoT) cihazları","Əmtəələşdirilmiş İT","Blokçeyn (Blockchain) texnologiyası","Mobil platformalar","Maşın öyrənməsi və süni intellekt (AI)"],
+/*25*/["Aşağıdakılardan hansı avtomatlaşdırma və fərdiləşdirmə təklif edən AI xidmətlərini məlumatlandırmaq üçün məlumatları təmin edir?",0,"Əşyaların İnterneti (IoT) cihazları","Bulud hesablama (Cloud computing)","Mobil platformalar","Maşın öyrənməsi və süni intellekt (AI)","Əmtəələşdirilmiş İT"],
+/*26*/["Aşağıdakılardan hansı xidmətlərə uzaqdan qoşulmanı təşviq edən oyunlaşdırılmış şəkildə girişi təmin edir?",3,"Maşın öyrənməsi və süni intellekt (AI)","Mobil platformalar","Bulud hesablama (Cloud computing)","Artırılmış reallıq (AR) və virtual reallıq (VR)","Əmtəələşdirilmiş İT"],
+/*27*/["Aşağıdakılardan hansı təşkilatlara daha dəqiq və daha sürətli qərar qəbul etməyə imkan verən ağıllı anlayışlar təqdim edir?",0,"Maşın öyrənməsi və süni intellekt (AI)","Mobil platformalar","Bulud hesablama (Cloud computing)","Əmtəələşdirilmiş İT","Artırılmış reallıq (AR) və virtual reallıq (VR)"],
+/*28*/["Aşağıdakılardan hansı korporativ resurslara sürətli çıxışı təmin etməklə dünyanın istənilən yerindən istənilən vaxt işləməyə imkan verir?",0,"Bulud hesablama (Cloud computing)","Artırılmış reallıq (AR) və virtual reallıq (VR)","Maşın öyrənməsi və süni intellekt (AI)","Əmtəələşdirilmiş İT","Mobil platformalar"],
+/*29*/["Aşağıdakılardan hansı təşkilatlara investisiyaların və insan resurslarının diqqətini infrastrukturdan müştərilərə dəyər verən və bazarda təşkilatı fərqləndirən innovasiyaya çevirməyə imkan verir?",3,"Maşın öyrənməsi və süni intellekt (AI)","Artırılmış reallıq (AR) və virtual reallıq (VR)","Bulud hesablama (Cloud computing)","Əmtəələşdirilmiş İT","Mobil platformalar"],
+/*30*/["Bitkoin haqqındakı ifadələrdən hansı doğru deyil?",0,"Dünya birjalarında qiymət dalğalanmaları Bitkoinə təsir etmir","“Bitkoin” şəbəkəsi insanlara öz şəxsiyyətlərini açıqlamadan, pul göndərməklərinə imkan verir","Dünya birjalarında qiymət dalğalanmaları Bitkoinə təsir edir","Bitkoin mərkəzi bank tərəfindən idarə olunmur","Bitkoin texnologiya deyil, şirkət deyil, rəqəmsal formada saxlanılan pulunuzdur"],
+/*31*/["Hansı nəsil blokçeyn texnologiyası “Ethereum” ilə başlayır?",3,"Dördüncü nəsil blokçeyn","Birinci nəsil blokçeyn","Üçüncü nəsil blokçeyn","İkinci nəsil blokçeyn","Beşinci nəsil blokçeyn"],
+/*32*/["Xüsusi riyazi hesablamalar ilə (“hashing”) hər növbəti blokun yaradılması hansı nəsil blokçeyn texnologiyasının əsas fərqləndirici xüsusiyyətlərinə aiddir?",2,"Dördüncü nəsil blokçeyn","İkinci nəsil blokçeyn","Birinci nəsil blokçeyn","Üçüncü nəsil blokçeyn","Beşinci nəsil blokçeyn"],
+/*33*/["Əməliyyatların təsdiqlənməsi üçün xüsusi “mayninq” sistemindən istifadə hansı nəsil blokçeyn texnologiyasının əsas fərqləndirici xüsusiyyətlərinə aiddir?",0,"Birinci nəsil blokçeyn","Beşinci nəsil blokçeyn","Üçüncü nəsil blokçeyn","İkinci nəsil blokçeyn","Dördüncü nəsil blokçeyn"],
+/*34*/["Dördüncü sənaye inqilabının üçüncü sənaye inqilabından fərqli cəhətləri hansılardır?",2,"sürət, əhatə dairəsi və şəbəkə təsirləri","miqyas, əhatə dairəsi və şəbəkə təsirləri","sürət, əhatə dairəsi və sistem effektləri","sürət, əhatə dairəsi və miqyas effektləri","Cavabların heç biri doğru deyil"],
+/*35*/["Aşağıdakılardan hansı IV Sənaye inqilabının əlamətlərinə aid deyil?",1,"insan ehtiyaclarına uyğunlaşma","simsiz internet","tədarük və təchizatın idarəetməsində yeni sistemlər","ağıllı fabriklər","kiber-fiziki sistemlər"],
+/*36*/["Rəqəmsal transformasiyanın hansı növü şirkətin bəzi daxili prosesləri yeniləmək üçün texnologiyadan istifadəsinə aiddir?",1,"Bulud transformasiyası","Biznes proseslərinin transformasiyası","Mədəni/təşkilati transformasiya","Biznes modelinin transformasiyası","Təsir dairəsi transformasiyası"],
+/*37*/["Uber şirkətinin yaranışı rəqəmsal transformasiyanın hansı növünə uyğun gəlir?",0,"Təsir dairəsi transformasiyası","Mədəni/təşkilati transformasiya","Biznes modelinin transformasiyası","Biznes proseslərinin transformasiyası","Bulud transformasiyası"],
+/*38*/["Rəqəmsal transformasiyanın hansı növü sənayenin ənənəvi fəaliyyət tərzini dəyişdirməyə çalışır?",2,"Mədəni/təşkilati transformasiya","Bulud transformasiyası","Biznes modelinin transformasiyası","Təsir dairəsi transformasiyası","Biznes proseslərinin transformasiyası"],
+/*39*/["Rəqəmsallaşma prosesinin hansı dövrü 1970-1990-cı illər arasında mikroçip texnologiyasının inkişafı ilə ölçmə üsullarının tez-tez istifadə edildiyi kompüterlər, xüsusilə mühəndislik və idarəetmə bölmələri tərəfindən hesablamaların aparılması prosesini əhatə edir?",1,"Üçüncü dövr","İkinci dövr","Birinci dövr","Beşinci dövr","Dördüncü dövr"],
+/*40*/["Rəqəmsallaşma prosesinin hansı dövrü 1990-2000-ci illərdə kompüterlərin artıq konkret sahələrdə mövcud olmamasından və ümumi istifadəyə verilməsindən asılı olaraq kompüter şəbəkələrinin və internetin geniş yayılması prosesi kimi qəbul olunur?",1,"Birinci dövr","Üçüncü dövr","Dördüncü dövr","İkinci dövr","Beşinci dövr"],
+/*41*/["Rəqəmsallaşma prosesinin hansı dövrü maşınların insan kimi düşünmə qabiliyyətini qazanması prosesi kimi qəbul olunur?",0,"Dördüncü dövr","İkinci dövr","Birinci dövr","Üçüncü dövr","Beşinci dövr"],
+/*42*/["İnformasiya cəmiyyətinin əsasını nə təşkil edir?",4,"informasiya və əmək","informasiya və kapital","kapital və əmək","Cavabların heç biri doğru deyil","informasiya"],
+/*43*/["Sənaye cəmiyyətinin əsasını nə təşkil edir?",3,"yalnız kapital","yalnız əmək","Cavabların heç biri doğru deyil","kapital və əmək","informasiya"],
+/*44*/["Aşağıdakılardan hansı böyük verilənlərin (Big Data) növlərinə aiddir?",4,"Sistemsiz","Kodlaşdırılmış","Bunlardan heç biri","Sistemli","Struktursuz"],
+/*45*/["Aşağıdakılardan hansı Big Datanın xüsusiyyətlərinə aid deyil?",4,"dəqiqlik","müxtəliflik","həcm","dəyər","əlaqəlik"],
+/*46*/["Aşağıdakılardan hansı rəqəmsal transformasiyanın növünə aid deyil?",2,"Biznes proseslərinin transformasiyası","Mədəni/təşkilati transformasiya","Blokçeyn transformasiyası","Biznes modelinin transformasiyası","Təsir dairəsi transformasiyası"],
+/*47*/["Fərz edin ki, İKT sahəsində dəyər şəbəkəsi formasında fəaliyyət göstərən rəqəmsal şirkətin xidmətlə bağlı ümumi xərcləri 960 min manat, istehsal olunan məhsulların sayı 240 min ədəd təşkil edir. Bu şərtlərə əsasən dəyər şəbəkəsində bir xidmətin dəyərini hesablayın.",2,"0,3 manat","4,4 manat","4 manat","2,5 manat","0,25 manat"],
+/*48*/["Fərz edin ki, İKT sahəsində dəyər şəbəkəsi formasında fəaliyyət göstərən rəqəmsal şirkətin xidmətlə bağlı ümumi xərcləri 560 min manat, istehsal olunan məhsulların sayı 200 min ədəd təşkil edir. Bu şərtlərə əsasən dəyər şəbəkəsində bir xidmətin dəyərini hesablayın.",1,"0,6 manat","2,8 manat","0,35 manat","0,4 manat","2,4 manat"],
+/*49*/["Fərz edin ki, İKT sahəsində dəyər şəbəkəsi formasında fəaliyyət göstərən rəqəmsal şirkətin xidmətlə bağlı ümumi xərcləri 280 min manat, istehsal olunan məhsulların sayı 140 min ədəd təşkil edir. Bu şərtlərə əsasən dəyər şəbəkəsində bir xidmətin dəyərini hesablayın.",1,"2,5 manat","2 manat","0,5 manat","2,2 manat","0,6 manat"],
+/*50*/["Fərz edin ki, İKT sahəsində dəyər şəbəkəsi formasında fəaliyyət göstərən rəqəmsal şirkətin xidmətlə bağlı ümumi xərcləri 320 min manat, istehsal olunan məhsulların sayı 160 min ədəd təşkil edir. Bu şərtlərə əsasən dəyər şəbəkəsində bir xidmətin dəyərini hesablayın.",0,"2 manat","0,5 manat","2,5 manat","0,6 manat","2,2 manat"],
+/*51*/["Dəyər şəbəkələrinin rəqabət gücü aşağıdakıların hansından aslı deyil?",1,"keçidlərin sayından","məhsulun keyfiyyətindən","tuta bildiyi istifadəçilərin sayından","Bunlardan heç biri doğru deyil","tuta bildiyi müştərilərin sayından"],
+/*52*/["Aşağıdakılardan hansı Kraudsorsinqə nümunə deyil?",3,"Vikipediya","CitySourced","Zooniverse","Google","Waze"],
+/*53*/["SEZAR müsabiqəsi hansı istehsal modelinə nümunədir?",4,"Ortaq əsaslı birgə istehsal modeli (CBPP)","Xarici istehsal modeli","Daxili istehsal modeli","Açıq mənbə proqram təminatı","Kraudsorsinq modeli"],
+/*54*/["Outsorsinqin hansı növündə tətbiqlərin inkişafı, telekommunikasiya və ya zəng mərkəzləri və müştəri dəstəyi kimi texniki dəstək kimi İT xidmətləri üçün kənar provayderdən istifadə etməyi üstün tuturlar?",2,"İşə götürmə prosesinin autsorsinqi (RPO)","Mühəndislik prosesinin autsorsinqi (EPO)","İnformasiya texnologiyaları autsorsinqi (ITO)","Bilik prosesinin autsorsinqi (KPO)","Biznes prosesinin autsorsinqi (BPO)"],
+/*55*/["Outsorsinqin hansı növü HR, İT, mühasibat uçotu/əmək haqqı, müştəri xidməti və digər tapşırıqlar kimi müəyyən bir iş prosesinin xarici provayderə verilməsini nəzərdə tutur?",0,"Biznes prosesinin autsorsinqi (BPO)","İnformasiya texnologiyaları autsorsinqi (ITO)","Mühəndislik prosesinin autsorsinqi (EPO)","Bilik prosesinin autsorsinqi (KPO)","İşə götürmə prosesinin autsorsinqi (RPO)"],
+/*56*/["Xarici komandaya xüsusi mühəndislik funksiyalarının və tapşırıqlarının verilməsi outsorsinqin hansı növünə aiddir?",1,"İşə götürmə prosesinin autsorsinqi (RPO)","Mühəndislik prosesinin autsorsinqi (EPO)","Bilik prosesinin autsorsinqi (KPO)","İnformasiya texnologiyaları autsorsinqi (ITO)","Biznes prosesinin autsorsinqi (BPO)"],
+/*57*/["Texniki dəstək kimi İT xidmətləri üçün kənar provayderdən istifadə etmək outsorsinqin hansı növünə aiddir?",2,"Mühəndislik prosesinin autsorsinqi (EPO)","İşə götürmə prosesinin autsorsinqi (RPO)","İnformasiya texnologiyaları autsorsinqi (ITO)","Bilik prosesinin autsorsinqi (KPO)","Biznes prosesinin autsorsinqi (BPO)"],
+/*58*/["Xarici komandaya proqram təminatının hazırlanmasının həvalə edilməsi outsorsinqin hansı növünə aiddir?",1,"İşə götürmə prosesinin autsorsinqi (RPO)","İnformasiya texnologiyaları autsorsinqi (ITO)","Bilik prosesinin autsorsinqi (KPO)","Biznes prosesinin autsorsinqi (BPO)","Mühəndislik prosesinin autsorsinqi (EPO)"],
+/*59*/["Aşağıdakılardan hansı outsorsinqin üstünlüklərinə aid deyil?",3,"Əsas biznes fəaliyyətlərinə diqqətin artırılması","Daha böyük rəqabət üstünlüyü","Nəzarət olunan xərclər","Artan miqyas","Artan səmərəlilik"],
+/*60*/["Aşağıdakılardan hansı dəyər şəbəkələri komponentlərinə aiddir?",2,"Şəbəkə təsirləri","Şəbəkə sıxlığı","Şəbəkədəki müştərilər və ya istifadəçilər","Bunlardan heç biri doğru deyil","Şəbəkə gücü"],
+/*61*/["Aşağıdakılardan hansı Kraudfandinqin üstünlüklərinə aid deyil?",2,"Məhsula olan tələbatın səviyyəsini izləmək imkanı","Yeni bazarlara çıxış imkanı","Coğrafi məhdudiyyətlərin olması","Planlaşdırılan məhsula ilkin sifarişin qəbul edilməsi","Məhsulların reklam edilməsi imkanı"],
+/*62*/["Kraudfandinq hansı istehsal modelinə aiddir?",2,"Açıq mənbə proqram təminatı","Xarici istehsal modeli","Kraudsorsinq modeli","Ortaq əsaslı birgə istehsal modeli (CBPP)","Daxili istehsal modeli"],
+/*63*/["Rəqəmsal xidmət istehsalçısı olan firmanın ümumi xərcləri 250 min manatdır, xidmət istifadəçilərə 250 manata satılır. Fərz edək ki, marjinal xərc sıfırdır. Firma 1250-ci xidməti satarkən həmin xidmət vahidindən 50 manat mənfəət əldə edirsə, 2500-ci xidmətin satışından nə qədər mənfəət əldə edər?",4,"50 manat","100 manat","80 manat","250 manat","150 manat"],
+/*64*/["Rəqəmsal xidmət istehsalçısı olan firmanın ümumi xərcləri 400 min manatdır, xidmət istifadəçilərə 350 manata satılır. Fərz edək ki, marjinal xərc sıfırdır. Firma 2000-ci xidməti satarkən həmin xidmət vahidindən 150 manat mənfəət əldə edirsə, 4000-ci xidmətin satışından nə qədər mənfəət əldə edər?",3,"150 manat","275 manat","200 manat","250 manat","350 manat"],
+/*65*/["Rəqəmsal xidmət istehsalçısı olan firmanın ümumi xərcləri 300 min manatdır, xidmət istifadəçilərə 400 manata satılır. Fərz edək ki, marjinal xərc sıfırdır. Firma 1500-ci xidməti satarkən həmin xidmət vahidindən 200 manat mənfəət əldə edirsə, 3000-ci xidmətin satışından nə qədər mənfəət əldə edər?",0,"300 manat","350 manat","325 manat","250 manat","200 manat"],
+/*66*/["Rəqəmsal xidmət istehsalçısı olan firmanın ümumi xərcləri 650 min manatdır, xidmət istifadəçilərə 650 manata satılır. Fərz edək ki, marjinal xərc sıfırdır. Firma 2000-ci xidməti satarkən həmin xidmət vahidindən 325 manat mənfəət əldə edirsə, 4000-ci xidmətin satışından nə qədər mənfəət əldə edər?",4,"400 manat","450 manat","650 manat","325 manat","487,5 manat"],
+/*67*/["Rəqəmsallaşdırma (Digitization) nədir?",4,"Hər hansı bir işi, əşyanı və ya xidməti rəqəmsal hala gətirmək və ya rəqəmsal ortamda təqdim etmək və ya rəqəmsal imkanlarla fərqli bir iş modeli yaratmaqdır","Bunların hamısı yalnışdır","Rəqəmsallaşan məlumatların eyni zamanda emal olunaraq başqa formatda istifadəçiyə təqdim olunmasıdır","Analoq məlumatların çevrilməsi prosesidir","Analoq məlumatların rəqəmsal məlumatlara çevrilməsi prosesidir"],
+/*68*/["Fərz edin ki, mobil xidmət provayderinin 160 min istifadəçisi var və illik ümumi gəliri 480 min manat təşkil edir. Bu verilənlərdən istifadə edərək mobil xidmət provayder üçün ARPU göstəricisini hesablayın.",4,"0,3 manat","3,2 manat","0,4 manat","0,33 manat","3 manat"],
+/*69*/["Fərz edin ki, mobil xidmət provayderinin 450 min istifadəçisi var və illik ümumi gəliri 900 min manat təşkil edir. Bu verilənlərdən istifadə edərək mobil xidmət provayder üçün ARPU göstəricisini hesablayın.",2,"0,5 manat","0,8 manat","2,0 manat","0,6 manat","2,5 manat"],
+/*70*/["Fərz edin ki, mobil xidmət provayderinin 200 min istifadəçisi var və illik ümumi gəliri 860 min manat təşkil edir. Bu verilənlərdən istifadə edərək mobil xidmət provayder üçün ARPU göstəricisini hesablayın.",1,"4,6 manat","4,3 manat","4,5 manat","5,3 manat","4,4 manat"],
+/*71*/["Fərz edin ki, mobil xidmət provayderinin 500 min istifadəçisi var və ARPU isə 5 manat təşkil edir. Bu verilənlərdən istifadə edərək mobil xidmət provayderinin illik ümumi gəlirini hesablayın.",1,"3500 min","2500 min","2550 min","2200 min","2400 min"],
+/*72*/["Fərz edin ki, mobil xidmət provayderinin 150 min istifadəçisi var və illik ümumi gəliri 900 min manat təşkil edir. Bu verilənlərdən istifadə edərək mobil xidmət provayder üçün ARPU göstəricisini hesablayın.",1,"6,4 manat","6 manat","6,2 manat","6,6 manat","6,5 manat"],
+/*73*/["Fərz edin ki, mobil xidmət provayderinin 620 min istifadəçisi var və ARPU isə 11 manat təşkil edir. Bu verilənlərdən istifadə edərək mobil xidmət provayderinin illik ümumi gəlirini hesablayın.",2,"6450 min","5200 min","6820 min","4500 min","6000 min"],
+/*74*/["Fərz edin ki, mobil xidmət provayderinin 420 min istifadəçisi var və ARPU isə 5 manat təşkil edir. Bu verilənlərdən istifadə edərək mobil xidmət provayderinin illik ümumi gəlirini hesablayın.",1,"2600 min","2100 min","2500 min","2200 min","2450 min"],
+/*75*/["Fərz edin ki, mobil xidmət provayderinin 200 min istifadəçisi var və ARPU isə 12 manat təşkil edir. Bu verilənlərdən istifadə edərək mobil xidmət provayderinin illik ümumi gəlirini hesablayın.",3,"2000 min","2200 min","2450 min","2400 min","3000 min"],
+/*76*/["Kompüter oyununun hazırlanması 65 milyon manata başa gəlir (sabit xərclər). Oyun istehlakçılara hər nüsxə üçün 50 manata satılır. Fərz edək ki, marjinal xərc sıfırdır. Sabit xərcləri ödəmək üçün neçə nüsxə satılmalıdır?",2,"540 min","900 min","1300 min","1450 min","850 min"],
+/*77*/["Kompüter oyununun hazırlanması 120 milyon manata başa gəlir (sabit xərclər). Oyun istehlakçılara hər nüsxə üçün 240 manata satılır. Fərz edək ki, marjinal xərc sıfırdır. Sabit xərcləri ödəmək üçün neçə nüsxə satılmalıdır?",0,"500 min","200 min","240 min","550 min","450 min"],
+/*78*/["Kompüter oyununun hazırlanması 50 milyon manata başa gəlir (sabit xərclər). Oyun istehlakçılara hər nüsxə üçün 100 manata satılır. Fərz edək ki, marjinal xərc sıfırdır. Sabit xərcləri ödəmək üçün neçə nüsxə satılmalıdır?",3,"200 min","240 min","550 min","500 min","450 min"],
+/*79*/["Kompüter oyununun hazırlanması 100 milyon manata başa gəlir (sabit xərclər). Oyun istehlakçılara hər nüsxə üçün 50 manata satılır. Fərz edək ki, marjinal xərc sıfırdır. Sabit xərcləri ödəmək üçün neçə nüsxə satılmalıdır?",0,"2000 min","200 min","2400 min","150 min","2200 min"],
+/*80*/["Aşağıdakı rəqəmsal mallardan hansı tam əmtəələşdirilmişdir?",0,"Wi-Fi İnternetə çıxış","Sosial media xidmətləri","E-poçt müştəriləri","Veb brauzerlər","Bulud yaddaşı"],
+/*81*/["CBPP modelindən istifadə edərək istehsal olunan rəqəmsal xidmətin sahibi kimdir?",0,"CBPP xidmətinin inkişafına töhfə verən hər kəs xidmətin sahibidir","CBPP xidmətinin inkişafına töhfə verən və verməyən hər kəs xidmətin sahibidir","Heç kəs","CBPP xidmətinin təsisçiləri xidmətin sahibidir","Xidmətin bütün satıcıları xidmətin sahibidir"],
+/*82*/["Aşağıdakılardan hansı maddi çoxtərəfli platformadır (MSP)?",3,"Super marketlər","Dilerlər","Taksi şirkətləri","Airbnb","Facebook"],
+/*83*/["Aşağıdakılardan hansı rəqəmsal çoxtərəfli platformadır (MSP)?",2,"Dilerlər","Airbnb","Facebook","Taksi şirkətləri","Uber"],
+/*84*/["Maddi MSP-lər nədir?",3,"Cavabları hamısı yalnışdır","Rəqəmsal malların və qeyri-rəqəmsal xidmətlərin mübadiləsində vasitəçilik edir","Rəqəmsal mal və xidmətlərin mübadiləsində vasitəçilik edir","Fiziki malların və qeyri-rəqəmsal xidmətlərin mübadiləsində vasitəçilik edir","Qeyri-maddi xidmətlərin mübadiləsində vasitəçilik edir"],
+/*85*/["Rəqəmsal MSP-lər nədir?",2,"Qeyri-rəqəmsal xidmətlərin mübadiləsində vasitəçilik edir","Rəqəmsal malların və qeyri-rəqəmsal xidmətlərin mübadiləsində vasitəçilik edir","Rəqəmsal mal və xidmətlərin mübadiləsində vasitəçilik edir","Fiziki malların xidmətlərin mübadiləsində vasitəçilik edir","Cavabları hamısı doğrudur"],
+/*86*/["MSP-lərin hansı növləri var?",4,"Rəqəmsal MSP-lər və marjinal MSP-lər","Rəqəmsal MSP-lər və qeyri-maddi MSP-lər","Rəqəmsal MSP-lər və mərkəzi MSP-lər","Marjinal MSP-lər və mərkəzi MSP-lər","Rəqəmsal MSP-lər və maddi MSP-lər"],
+/*87*/["Aşağıdakılardan hansı çoxtərəfli platforma deyil?",1,"Airbnb","Taksi şirkətləri","MasterCard","Uber","Facebook"],
+/*88*/["Aşağıdakı bizneslərdən hansı dəyər şəbəkəsidir?",1,"Apple iPhone","Twitter","Johns Hopkins Xəstəxanası","Harvard Universiteti","BMW"],
+/*89*/["Aşağıdakılardan hansı dəyər şəbəkələri komponentlərinə aid deyil?",0,"Şəbəkə təsirləri","Müştərilər və ya istifadəçilər arasında qarşılıqlı əlaqəni təmin edən xidmətlər","Müştərilərə və ya istifadəçilərə xidmətlərə daxil olmaq imkanı verən müqavilələr","Xidmətləri göstərən təşkilat","Şəbəkədəki müştərilər və ya istifadəçilər"],
+/*90*/["Dəyər şəbəkəsində bir xidmətin dəyəri necə hesablanır?",0,"məhsulla bağlı ümumi xərcləri (A) istehsal olunan məhsulların sayına (n) bölüb üzərinə marjinal xərcləri (m) gəlməklə","məhsulla bağlı ümumi xərclərlə (A) marjinal xərclərin (m) fərqini istehsal olunan məhsulların sayına (n) bölməklə","məhsulla bağlı ümumi xərcləri (A) istehsal olunan məhsulların sayına (n) bölüb ondan marjinal xərcləri (m) çıxmaqla","məhsulla bağlı ümumi xərcləri (A) istehsal olunan məhsulların sayına (n) vurub üzərinə marjinal xərcləri (m) gəlməklə","məhsulla bağlı ümumi xərclərlə (A) marjinal xərclərin (m) cəmini istehsal olunan məhsulların sayına (n) bölməklə"],
+/*91*/["Dəyər şəbəkəsi nümunələrindən hansı yalnışdır?",4,"Dostlar arasında vasitəçilik edən sosial şəbəkə xidmətləri","Əmanət qoyan şəxslərlə borc verənlər arasında vasitəçilik edən banklar","Qəzetin oxucuları ilə mal və xidmətləri reklam edən tacirlər arasında vasitəçilik edən qəzetlər","Səhmlərin satıcıları və alıcıları arasında vasitəçilik edən birja brokerləri","Qəzetin oxucuları ilə mal və xidmətləri reklam edən tacirlər arasında vasitəçilik edən reklamını etdirən şirkətlər"],
+/*92*/["Dəyər şəbəkəsi nədir?",1,"Dəyər şəbəkəsi, bütün istifadəçilərə fayda gətirmək üçün bir-biri ilə qarşılıqlı əlaqədə olan şəxslərin məcmusudur","Dəyər şəbəkəsi, bütün qrupa fayda gətirmək üçün bir-biri ilə qarşılıqlı əlaqədə olan təşkilatlar və ya şəxslərin məcmusudur","Dəyər şəbəkəsi insanları və maraqlı tərəfləri birləşdirən (bağlayan) maddi şəbəkədir","Dəyər şəbəkəsi, bütün qrupa fayda gətirmək üçün bir-biri ilə qarşılıqlı əlaqədə olan təşkilatlar və ya şəxslər arasındakı əlaqələrin məcmusudur","Dəyər şəbəkəsi insanları və maraqlı tərəfləri birləşdirən (bağlayan) maddi təşkilatdır"],
+/*93*/["Stabell və Fjeldstad-ın dəyər strukturu təhlili üzrə tədqiqatına görə, təşkilatda beş əsas ümumi fəaliyyət həyata keçirilir. Aşağıdakılardan hansı onlara aid deyil?",4,"Problemin həlli","Problem tapmaq və əldə etmək","Problemin həlli seçimi","Nəzarət və qiymətləndirmə","Problemin həlli üçün kadrların cəlbi"],
+/*94*/["Aşağıdakılardan hansı dəyər mağazasıdır?",2,"Avtomobil istehsalçılarının dizayn şöbələri","Əczaçılıq sənayesinin AR-GE şöbələri","Bunların hamısı","Qəzetlərin reklam departamenti","Telekommunikasiya operatorlarının məsləhət satış şöbəsi"],
+/*95*/["Dəyər mağazaları prinsipləri ilk dəfə nə vaxt kim tərəfindən konseptuallaşdırılıb?",3,"1980-cı ildə M. Porter tərəfindən","1998-ci ildə Çarlz B. Stabell tərəfindən","1967-ci ildə Thompson tərəfindən","1998-ci ildə Çarlz B. Stabell və Øystein D. Fjeldstad tərəfindən","1988-ci ildə Øystein D. Fjeldstad tərəfindən"],
+/*96*/["Dəyər mağazası nədir?",1,"Bunların hamısı yalnışdır","Dəyər mağazası, müştəri və ya müştəri problemlərini həll etmək üçün nəzərdə tutulmuş bir təşkilatdır","Dəyər mağazası, yaradılmış yeni dəyərlərin bölgüsünü həyata keçirən təşkilatdır","Dəyər mağazası, xammal girişindən məhsul istehsal edərək dəyər yaradan təşkilatdır","Bunların hamısı doğrudur"],
+/*97*/["Aşağıdakılardan hansı dəyər yaradılmasında iştirak baxımından firmanın əsas fəaliyyət növlərinə aid deyil?",4,"Marketinq və satış","Xarici logistika","Daxili logistika","Satışdan sonrakı xidmət","Şirkətin infrastruktutu"],
+/*98*/["Aşağıdakılardan hansı dəyər yaradılmasında iştirak baxımından firmanın köməkçi fəaliyyət növlərinə aiddir?",2,"Satışdan sonrakı xidmət","Daxili logistika","Texnoloji inkişaf","Xarici logistika","Marketinq və satış"],
+/*99*/["Aşağıdakılardan hansı dəyər yaradılmasında iştirak baxımından firmanın köməkçi fəaliyyət növlərinə aid deyil?",2,"Maddi-texniki təminat","Texnoloji inkişaf","Marketinq və satış","Şirkətin infrastruktutu","Heyətin idarə edilməsi"],
+/*100*/["Məhsul və ya xidmət yaratmaq üçün lazım olan bütün fəaliyyət spektrini təsvir edən biznes modeli hansıdır?",2,"Dəyər mağazası","Açıq mənbə proqram təminatı","Dəyər zənciri","Çoxtərəfli platforma biznes modeli","Dəyər şəbəkəsi"],
+/*101*/["Aşağıdakı ifadələrdən hansı yalnışdır?",4,"Açıq mənbə proqram təminatı hər kəsin yoxlaya, dəyişdirə və təkmilləşdirə biləcəyi mənbə kodu olan proqramdır","Açıq mənbə proqram təminatı CBPP-nin mühüm komponentləridir","Açıq mənbəli proqram təminatı proqram təminatının birgə inkişafı üçün təşəbbüsdür","Açıq mənbəli proqram təminatının mənbə kodu proqram təminatından istifadə etmək, dəyişdirmək və yenidən yaymaq imkanı verən lisenziya ilə birlikdə digər tərtibatçılara da təqdim olunur","Açıq mənbəli proqram təminatı proqram təminatının fərdi inkişafı üçün təşəbbüsdür"],
+/*102*/["Aşağıdakılardan hansını Krovdlendinq (Crowdlending) üçün demək olmaz?",4,"Krovdlendinq (Crowdlending) rəqəmsal platforma tərəfindən idarə olunur","Krovdlendinq (Crowdlending) istifadə edərək pul borc alan şəxslər adətən layihələri, biznesləri və ya şəxsi fəaliyyətləri maliyyələşdirmək üçün daha kiçik vəsaitə ehtiyac duyurlar","Krovdlendinq (Crowdlending) fərdlərin birbaşa digər şəxslərə borc verməsi deməkdir","Krovdlendinq (Crowdlending) üçün faiz dərəcəsi daha yüksək risklərə görə bank kreditlərinə nisbətən daha yüksəkdir","Krovdlendinq (Crowdlending) rəqəmsal platforma tərəfindən idarə olunmur"],
+/*103*/["Aşağıdakılardan hansı kraudfandinqə (Crowdlending) misaldır?",1,"Google","Kickstarter","Vikipediya","Facebook","Uber"],
+/*104*/["Kraudsorsinqin əsas problemlərinə aşağıdakılardan hansı aid deyil?",4,"Yerinə yetirilən işin keyfiyyətini yoxlamaq","Kütlə üzərində çox az və ya heç bir nəzarət olmadan tapşırıqları idarə etmək","İşin təşkili","Geniş ictimaiyyətin və ekspertlərin marağını cəlb etmək","Platformanın olmaması"],
+/*105*/["Outsorsinq və kraudsorsinq arasındakı fərq nədən ibarətdir?",4,"autsorsinq işində ilkin şərt, əməkdaşlığın İnternet üzərindən həyata keçirilə bilməsidir","Kraudsorsinq həmçinin xüsusi tapşırıqlar üçün tək fərdləri işə götürə bilməz","Cavabların hamısı yalnışdır","autsorsinq işin rəsmi iştirak olmadan özbaşına şəxslər qrupları tərəfindən görülməsini nəzərdə tutur","autsorsinq işin ciddi kommersiya və hüquqi şərtlərlə başqa şirkətə verilməsini nəzərdə tutur"],
+/*106*/["Hansı istehsal modelində təşkilatlar və fərdlər tapşırıqları ictimaiyyətə autsorsing etməklə rəqəmsal xidmətlər istehsal edirlər?",0,"Kraudsorsinq modeli","Ortaq əsaslı birgə istehsal modeli (CBPP)","Xarici istehsal modeli","Açıq mənbə proqram təminatı","Daxili istehsal modeli"],
+/*107*/["Yüzlərlə kompüter aliminin uzun illər ərzində Linux proqram təminatının təkamülünə töhfə verdiyi Linux əməliyyat sistemi hansı modelə nümunədir?",3,"Daxili istehsal modeli","Xarici istehsal modeli","Kraudsorsinq modeli","Ortaq əsaslı birgə istehsal modeli (CBPP)","Açıq mənbə proqram təminatı"],
+/*108*/["İnternetin özü hansı modelin nəticəsidir?",3,"Kraudsorsinq modeli","Daxili istehsal modeli","Açıq mənbə proqram təminatı","Ortaq əsaslı birgə istehsal modeli (CBPP)","Xarici istehsal modeli"],
+/*109*/["Hansı modeldə əməkdaşlığa başlamazdan əvvəl hər bir əməkdaşın töhfələrini yekun rəqəmsal xidmətə toplamaq üçün platforma yaradılmalıdır?",2,"Açıq mənbə proqram təminatı","Kraudsorsinq modeli","Ortaq əsaslı birgə istehsal modeli (CBPP)","Xarici istehsal modeli","Daxili istehsal modeli"],
+/*110*/["Hansı modeldə əməkdaşlar qrupu adətən mərkəzi rəhbərlik və ya koordinasiya olmadan öz-özünə təşkil olunur?",1,"Daxili istehsal modeli","Ortaq əsaslı birgə istehsal modeli (CBPP)","Kraudsorsinq modeli","Xarici istehsal modeli","Açıq mənbə proqram təminatı"],
+/*111*/["Hansı model çoxlu sayda insanın (əməkdaşların) mal və ya xidmətin inkişafında iştirak etdiyi əmtəə və xidmətlərin istehsalı üsuludur?",4,"Daxili istehsal modeli","Açıq mənbə proqram təminatı","Kraudsorsinq modeli","Xarici istehsal modeli","Ortaq əsaslı birgə istehsal modeli (CBPP)"],
+/*112*/["Hansı modeldə şirkət daxili resurslardan istifadə etməklə, ola bilsin ki, digər müəssisələrdən müqavilə ilə cəlb edilmiş işçi qüvvəsi ilə birləşərək xidməti inkişaf etdirir (autsorsinq)?",2,"Ortaq əsaslı birgə istehsal modeli (CBPP)","Açıq mənbə proqram təminatı","Daxili istehsal modeli","Kraudsorsinq modeli","Xarici istehsal modeli"],
+/*113*/["Rəqəmsal xidmətlərin hazırlanması və istehsalında hansı modeldən istifadə olunmur?",1,"Daxili istehsal modeli","Açıq mənbə proqram təminatı","Kraudsorsinq modeli","Ortaq əsaslı birgə istehsal modeli (CBPP)","Xarici istehsal modeli"],
+/*114*/["Qarışıq paketləşdirmə nədir?",4,"istehsalçıların paketdəki tək məhsul və ya xidmətləri almaq imkanı olmadan yalnız paketlənmiş paketi ala bilməsidir","istehsalçının paketi, eləcə də paketi təşkil edən vahid məhsul və ya xidmətləri almaq seçiminə malik olması deməkdir","istehlakçıların paketdəki tək məhsul və ya xidmətləri almaq imkanı olmadan yalnız paketlənmiş paketi ala bilməsidir","cavabların heç biri doğru deyil","istehlakçının paketi, eləcə də paketi təşkil edən vahid məhsul və ya xidmətləri almaq seçiminə malik olması deməkdir"],
+/*115*/["Təmiz paketləşdirmə nədir?",0,"istehlakçıların paketdəki tək məhsul və ya xidmətləri almaq imkanı olmadan yalnız paketlənmiş paketi ala bilməsidir","istehsalçıların paketdəki tək məhsul və ya xidmətləri almaq imkanı olmadan yalnız paketlənmiş paketi ala bilməsidir","istehsalçının paketi, eləcə də paketi təşkil edən vahid məhsul və ya xidmətləri almaq seçiminə malik olması deməkdir","cavabların heç biri doğru deyil","istehlakçının paketi, eləcə də paketi təşkil edən vahid məhsul və ya xidmətləri almaq seçiminə malik olması deməkdir"],
+/*116*/["Paketləşdirmə nədir?",0,"satış üçün bir neçə məhsul və ya xidməti bir paket kimi birləşdirmək deməkdir","satış üçün bir neçə məhsul və ya xidmətin qiymətlərini birləşdirmək deməkdir","satış üçün bir məhsul və ya xidməti bir neçə paketə bölmək deməkdir","cavabların hamısı doğrudur","satış üçün bir neçə məhsul və ya xidməti bir neçə paket kimi birləşdirmək deməkdir"],
+/*117*/["Əmtəələşdirilmiş rəqəmsal xidmət üçün yeganə fərqləndirici amil hansıdır?",4,"onun ölçüsüdür","onun keyfiyyətidir","onun marjinal xərcləridir","onun transaksiya xərcləridir","onun qiymətidir"],
+/*118*/["Əmtəələşdirilmiş rəqəmsal xidmətlər əsasən nə ilə rəqabət aparır?",2,"yalnız reklamla","bunların heç biri ilə","yalnız qiymətlə","yalnız standartlarla","yalnız keyfiyyətlə"],
+/*119*/["Provayderləri eyni rəqəmsal xidmətlər təqdim etməyə nə məcbur edir?",1,"İstehlakçı","Standartlar","Qiymətlər","Bazar","Bunlardan heç biri"],
+/*120*/["Aşağıdakılardan hansı əmtəələşdirilmiş rəqəmsal xidmətlərə aid deyil?",3,"İnternetə giriş və bitlərin daşınması","məlumatların emalı","beynəlxalq xəbər bülletenləri","Sosial şəbəkələr","məlumatların saxlanması"],
+/*121*/["Rəqəmsal əmtəələşdirmə nədir?",1,"standartlaşdırılmamış və ümumi təyinatlı rəqəmsal texnologiyaların giriş imkanlarının və istifadəsinin genişlənməsinin rəqabət üstünlüyü üzərindəki azalan təsirini nəzərdə tutur","standartlaşdırılmış və ümumi təyinatlı rəqəmsal texnologiyaların giriş imkanlarının və istifadəsinin genişlənməsinin rəqabət üstünlüyü üzərindəki azalan təsirini nəzərdə tutur","əvvəlki cavabların hamısı doğrudur","standartlaşdırılmış və ümumi təyinatlı rəqəmsal texnologiyaların giriş imkanlarının və istifadəsinin genişlənməsinin rəqabət üstünlüyü üzərindəki artan təsirini nəzərdə tutur","cavabların hamısı yalnışdır"],
+/*122*/["Əmtəələşdirmə nədir?",3,"Əmtəələşdirmə rəqəmsal xidmətlərin istehlakçı baxımından fərqlənməsi prosesidir","Əmtəələşdirmə rəqəmsal xidmətlərin istehsalçı baxımından fərqlənməməsi prosesidir","Əmtəələrin yaradılması prosesidir","Əmtəələşdirmə rəqəmsal xidmətlərin istehlakçı baxımından fərqlənməməsi prosesidir","Bunların hamısı doğrudur"],
+/*123*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyatda bazarın uğursuzluğunun səbəblərindən biridir?",4,"malların pulsuz olması","malların şəbəkəyə qoşulması","malların rəqəmsal olması","malların virtual olması","malların sıfır marjinal xərcli olması"],
+/*124*/["Aşağıdakılardan hansı bazar uğursuzluqlarına səbəb olan dinamik amillərə aiddir?",1,"Qeyri-təkmil rəqabət bazarları","Əsas fondların yetərsizliyi","Asimmetrik məlumat","Gəlir və sərvət bərabərsizliyinə bağlı olaraq yaranan sosial və siyasi problemlər","İctimai malların mövcudluğu"],
+/*125*/["Aşağıdakılardan hansı bazar uğursuzluqlarına səbəb olan dinamik amillərə aid deyil?",1,"zamanın müəyyənləşdirilməsi və zamandan adekvat istifadə edə bilməməkdən yaranan digər problemlər","bazar çatışmazlığı","makroiqtisadi problemlərə yol açan qeyri-kafi iqtisadi artım","əsas fondların yetərsizliyi","iqtisadi qeyri-sabitlik"],
+/*126*/["Aşağıdakılardan hansı bazar uğursuzluqlarına səbəb olan statik amillərə aiddir?",3,"makroiqtisadi problemlərə yol açan qeyri-kafi iqtisadi artım","zamanın müəyyənləşdirilməsi və zamandan adekvat istifadə edə bilməməkdən yaranan digər problemlər","əsas fondların yetərsizliyi","Asimmetrik məlumat","iqtisadi qeyri-sabitlik"],
+/*127*/["Aşağıdakılardan hansı bazar uğursuzluqlarına səbəb olan statik amillərə aid deyil?",0,"İqtisadi qeyri-sabitlik","Gəlir və sərvət bərabərsizliyinə bağlı olaraq yaranan sosial və siyasi problemlər","Qeyri-təkmil rəqabət bazarları","Asimmetrik məlumat","İctimai malların mövcudluğu"],
+/*128*/["İqtisadi nəzəriyyədə hansı mallar tez-tez bazar uğursuzluğuna meyilli olurlar?",1,"şəxsi mallar","ictimai mallar","şəxsi və klub malları","klub malları","Ümumi hovuz resursları"],
+/*129*/["World of Warcraft …",0,"klub malıdır və kənarlaşdırıla biləndir","şəxsi maldır və kənarlaşdırıla bilməyəndir","ictimai maldır və kənarlaşdırıla biləndir","şəxsi maldır və kənarlaşdırıla biləndir","ümumi hovuz malıdır və kənarlaşdırıla biləndir"],
+/*130*/["Netflix …",2,"şəxsi maldır və kənarlaşdırıla biləndir","şəxsi maldır və kənarlaşdırıla bilməyəndir","klub malıdır və kənarlaşdırıla biləndir","ictimai maldır və kənarlaşdırıla biləndir","ümumi hovuz malıdır və kənarlaşdırıla biləndir"],
+/*131*/["Vikipediya …",0,"Rəqib olmayan və kənarlaşdırıla bilməyəndir","Rəqib və kənarlaşdırıla bilməyəndir","Rəqib və kənarlaşdırıla biləndir","Rəqib olmayan və kənarlaşdırıla biləndir","Bunlardan heç biri"],
+/*132*/["Aşağıdakı ifadələrdən hansı yalnışdır?",2,"Kənarlaşdırıla bilməyən mallar istehlakçıların malı əldə etməsinə və ya istifadəsinə mane oluna bilməyən mal və ya xidmətdir","Klub malları istehlakda rəqabətin olmadığı, lakin istehlakdan kənarlaşdırılmasının mümkün olduğu ictimai mallar kateqoriyasıdır","Rəqəmsal xidmətlər təbiətcə rəqibdir","Rəqib olmayan mal istehlakla azalmır","Kənarlaşdırıla bilən mal və xidmətlər istehlakçıların malı əldə etməsinin və ya istifadəsinin qarşısını almaq mümkün olan mal və ya xidmətlərdir"],
+/*133*/["İctimai mallar …",2,"Bunlardan heç biri","Rəqib olmayan və kənarlaşdırıla bilən","Rəqib olmayan və kənarlaşdırıla bilməyən","Rəqib və kənarlaşdırıla bilməyən","Rəqib və kənarlaşdırıla bilən"],
+/*134*/["Klub malları …",1,"Rəqib olmayan və kənarlaşdırıla bilməyən","Rəqib olmayan və kənarlaşdırıla bilən","Rəqib və kənarlaşdırıla bilən","Bunlardan heç biri","Rəqib və kənarlaşdırıla bilməyən"],
+/*135*/["Elektron dövlət xidmətləri …",3,"ümumi hovuz resursudur və kənarlaşdırıla biləndir","Şəxsi maldır və kənarlaşdırıla bilməyəndir","Klub malıdır və kənarlaşdırıla biləndir","İctimai maldır və kənarlaşdırıla bilməyəndir","Şəxsi mallar və kənarlaşdırıla bilən"],
+/*136*/["Şəxsi mallar …",0,"Rəqib və kənarlaşdırıla bilən","Rəqib olmayan və kənarlaşdırıla bilməyən","Bunlardan heç biri","Rəqib və kənarlaşdırıla bilməyən","Rəqib olmayan və kənarlaşdırıla bilən"],
+/*137*/["Ümumi hovuz resursları …",2,"Rəqib və kənarlaşdırıla bilən","Rəqib olmayan və kənarlaşdırıla bilməyən","Rəqib və kənarlaşdırıla bilməyən","Rəqib olmayan və kənarlaşdırıla bilən","Bunlardan heç biri"],
+/*138*/["Kabel televiziyası aşağıdakılardan hansına aiddir?",3,"şəxsi mallara","bunlardan heç birinə","ümumi hovuz resurslarına (ortaq mallar)","klub mallara","ictimai mallara"],
+/*139*/["Mobil xidmət təminatçısı üçün ümumi gəlir necə hesablanır?",0,"ARPU-nu istifadəçilərin (abunəçilərin) sayına vurmaqla","ARPU ilə istifadəçilərin (abunəçilərin) sayının fərqi kimi","ARPU ilə istifadəçilərin (abunəçilərin) sayının cəmi kimi","ARPU-nu istifadəçilərin (abunəçilərin) sayına bölməklə","Cavabların hamısı yalnışdır"],
+/*140*/["İstifadəçi başına orta gəlir (ARPU) nədir?",3,"ARPU rəqəmsal şirkətlərin orta istifadəçisinin müəyyən bir müddət ərzində nə qədər gəlir əldə etdiyini bildirir","ARPU rəqəmsal şirkətlərin orta istifadəçisinin müəyyən bir müddət ərzində nə qədər mənfəət əldə etdiyini bildirir","ARPU rəqəmsal bizneslərin istifadəçilərinin il ərzində nə qədər gəlir əldə etdiyini bildirir","ARPU rəqəmsal şirkətlərin orta istifadəçidən müəyyən bir müddət ərzində nə qədər gəlir əldə etdiyini bildirir","ARPU rəqəmsal bizneslərin il ərzində nə qədər gəlir əldə etdiyini bildirir"],
+/*141*/["Sənayeləşmə prosesini daha tez başa çatdıran ölkələrdə uğurlu sənayeləşmənin əsas zəmini hesab olunan əlamət hansıdır?",0,"bunların hamısı","Xüsusi mülkiyyətin olması və xüsusi mülkiyyətin qorunması","Azad bazar münasibətlərinin olması","Sahibkarların (azad sahibkarlıq fəaliyyətinin) və sahibkarlıq mədəniyyətinin olması","Sahibkarları stimullaşdıran hüquqi və siyasi institutların mövcudluğu"],
+/*142*/["Aşağıdakılardan hansı rəqəmsal mal və xidmətlərin xüsusiyyətlərinə aiddir?",4,"Rəqəmsal mal və xidmətlər bəzən istehlakçılara pulsuz təklif olunur","Rəqəmsal mallar isə bitlərin ardıcıllığı ilə qurulur və yalnız kompüterlərdə və ya digər saxlama cihazlarında saxlanılan proqram kimi mövcuddur","Rəqəmsal mallar və xidmətlər istehlakçılara təqdim edilməzdən əvvəl daha böyük və mürəkkəb rəqəmsal mal və xidmətlər yaratmaq üçün birləşdirilə bilər","Rəqəmsal mallar və xidmətlər zamanın funksiyası kimi xarab olmurlar","Cavabların hamısı"],
+/*143*/["Rəqəmsal mal və xidmətlərin marjinal xərcləri …",0,"sıfırdır və ya sıfıra yaxındır","bunların hamısı yalnışdır","vahiddən böyükdür","vahiddən kiçikdir","vahidə bərabərdir"],
+/*144*/["Aşağıdakılardan hansı rəqəmsal xidmətə aid deyil?",1,"E-poçt","Dropbox hesablarında saxlanılan şəxsi məlumatlar","Çox oyunçulu onlayn oyun","Elektron bankçılıq","İnternetə çıxış"],
+/*145*/["Aşağıdakı ifadələrdən hansı yalnışdır?",1,"Facebook hesabındakı məlumatlar rəqəmsal məhsuldur","Rəqəmsal xidmətlərin tərifinə şəbəkəyə giriş daxil deyil","Musiqi dinləmək üçün Spotify-dan istifadə isə rəqəmsal xidmətdir","Facebook-un hər hansı bir məqsəd üçün istifadəsi rəqəmsal xidmətdir","Spotify serverlərində saxlanılan musiqi parçaları rəqəmsal mallardır"],
+/*146*/["Rəqəmsal xidmət nədir?",4,"Rəqəmsal xidmət yalnız fərdlər üçün dəyəri olan şəbəkəyə qoşulmamış və marjinal xərci sıfır olan xidmətidir","Rəqəmsal xidmət yalnız təşkilatlar üçün dəyəri olan şəbəkəyə qoşulmamış və marjinal xərci sıfır olan xidmətidir","Bunların heç biri doğru deyil","Rəqəmsal xidmət fərdlər və ya təşkilatlar üçün dəyəri olan şəbəkəyə qoşulmamış və marjinal xərci sıfır olan xidmətidir","Rəqəmsal xidmət fərdlər və ya təşkilatlar üçün dəyəri olan şəbəkəyə qoşulmuş və marjinal xərci sıfır olan xidmətidir"],
+/*147*/["Aşağıdakılardan hansı rəqəmsal mala aid deyil?",2,"iPhone-dakı proqramlar","İnternetdəki veb səhifələr","Sosial media","Microsoft Word sənədləri","Spotify-da musiqi parçaları"],
+/*148*/["Aşağıdakı ifadələrdən hansı yalnışdır?",3,"Mobil baza stansiyalarında marjinal xərcləri sıfır deyil","Virtual obyektlər heç bir xərc çəkmədən təkrarlana bilər","Virtual obyektlər rabitə şəbəkəsi vasitəsilə istehlakçılara çatdırıla bilər","Virtual obyekt maddidir","Mobil baza stansiyaları virtual obyekt deyil"],
+/*149*/["Rəqəmsal məhsul nədir?",0,"Rəqəmsal məhsul, fərdlər və ya təşkilatlar üçün dəyəri olan şəbəkəyə qoşulmuş sıfır marjinal xərcli virtual obyekt kimi müəyyən edilir","Rəqəmsal məhsul, fərdlər və ya təşkilatlar üçün dəyəri olan şəbəkəyə qoşulmuş sıfır marjinal xərcli virtual olmayan kimi müəyyən edilir","Rəqəmsal məhsul, yalnız təşkilatlar üçün dəyəri olan şəbəkəyə qoşulmuş sıfır marjinal xərcli virtual obyekt kimi müəyyən edilir","Bunların heç biri doğru deyil","Rəqəmsal məhsul, yalnız fərdlər üçün dəyəri olan şəbəkəyə qoşulmuş sıfır marjinal xərcli virtual obyekt kimi müəyyən edilir"],
+/*150*/["Aşağıdakılardan hansı məlumatların toplanması və təhlili biznesinə diqqət yetirir?",4,"Alqoritmik iqtisadiyyat","Platforma iqtisadiyyatı","Paylaşma iqtisadiyyatı","Bolluq iqtisadiyyatı","Məlumat iqtisadiyyatı"],
+/*151*/["Aşağıdakılardan hansı Mürəkkəblik iqtisadiyyatının əlaməti deyil?",4,"İqtisadi tarazlıq: Sıfır olmayan cəmi (balanssız)","Səbəb əlaqəsi: Sintez","Fərdlər rasionallığı: Məhdud məlumat və vaxt","İqtisadi dəyər: Heterogen","Sistem Modeli: Qapalı Sistem (Xətti)"],
+/*152*/["Aşağıdakılardan hansını Mürəkkəblik iqtisadiyyatı üçün demək olmaz?",1,"Oyunçuların özlərini təşkil etmək gücü var və ya olmalıdır","Bazar oyunçuları, fərdlər heterojen deyil, homojendirlər","Mürəkkəblik iqtisadiyyatında əsas arqument ondan ibarətdir ki, iqtisadiyyat daim dəyişir və heç vaxt sabit vəziyyətə gələ bilməz","İqtisadiyyatda heç də həmişə hər ölkəyə aid olan əsas qanunlar və perspektivlər olmur","Mürəkkəblik nəzəriyyəsi bütün neoklassik iqtisadi nəzəriyyənin prinsiplərinə qarşıdır"],
+/*153*/["Aşağıdakılardan hansı rəqəmsal iqtisadiyyat ekosisteminə daxil deyil?",0,"Milli valyuta","Müştərilər","Rəqəmsal bazarlar","Rəqəmsal mal və xidmətlər","İKT infrastrukturu"],
+/*154*/["Rəqəmsal iqtisadiyyat ekosisteminin inkişafı aşağıdakı vəziyyətlərdən hansı üçün uyğundur?",2,"Sabit vəziyyət","Xətti vəziyyət","Müvəqqəti vəziyyət","Bunlardan heç biri","Təbii vəziyyət"],
+/*155*/["Aşağıdakılardan hansı neo-klassik iqtisadiyyatın ən fundamental fərziyyələrindən birinə yəni, resursların qıt olmasına meydan oxuyur?",3,"Diqqət iqtisadiyyatı","Paylaşma iqtisadiyyatı","Şəbəkə iqtisadiyyatı","Bolluq iqtisadiyyatı","Virtual iqtisadiyyat"],
+/*156*/["Aşağıdakılardan hansı malların tələbi və təklifi, ticarət və şəbəkə rəyi ilə bağlı real iqtisadiyyatı əks etdirir?",1,"Paylaşma iqtisadiyyatı","Virtual iqtisadiyyat","Diqqət iqtisadiyyatı","Şəbəkə iqtisadiyyatı","Bolluq iqtisadiyyatı"],
+/*157*/["Şəbəkə iqtisadiyyatı nədir?",3,"Şəbəkə iqtisadiyyatı texnoloji dəyərin böyük hissəsinin şəbəkə təsirləri tərəfindən yaradıldığı bizneslərə yönəlir","Bunların heç biri doğru deyil","Şəbəkə iqtisadiyyatı mənəvi dəyərin böyük hissəsinin şəbəkə təsirləri tərəfindən yaradıldığı bizneslərə yönəlir","Şəbəkə iqtisadiyyatı iqtisadi dəyərin böyük hissəsinin şəbəkə təsirləri tərəfindən yaradıldığı bizneslərə yönəlir","Şəbəkə iqtisadiyyatı sosial dəyərin böyük hissəsinin şəbəkə təsirləri tərəfindən yaradıldığı bizneslərə yönəlir"],
+/*158*/["Aşağıdakılardan hansı Rəqəmsal İqtisadiyyat anlayışına daxil deyil?",1,"Paylaşma iqtisadiyyatı","Diqqət iqtisadiyyatı","Alqoritmik iqtisadiyyat","Şəbəkə iqtisadiyyatı","Bolluq iqtisadiyyatı"],
+/*159*/["Rəqəmsal iqtisad nədir?",0,"Rəqəmsal iqtisad rəqəmsal malları və xidmətləri/bazarları öyrənən elmdir","Rəqəmsal iqtisad rəqəmsal firmaları öyrənən elmdir","Rəqəmsal iqtisad rəqəmsal davranışları öyrənən elmdir","Rəqəmsal iqtisad rəqəmsal şəbəkələri öyrənən elmdir","Rəqəmsal iqtisad rəqəmsal əlaqələri öyrənən elmdir"],
+/*160*/["Moore qanunu nə vaxt yaranıb?",2,"1962-ci ildə","1967-ci ildə","1965-ci ildə","1978-ci ildə","1975-ci ildə"],
+/*161*/["Moore qanununa görə",2,"sıx inteqral sxemlərdə tranzistorların sayı hər üç ildən bir iki dəfə artacaq və bununla da dəfələrlə artım nümayiş etdiriləcək","sıx inteqral sxemlərdə tranzistorların sayı hər il iki dəfə artacaq və bununla da dəfələrlə artım nümayiş etdiriləcək","sıx inteqral sxemlərdə tranzistorların sayı hər iki ildən bir iki dəfə artacaq və bununla da dəfələrlə artım nümayiş etdiriləcək","sıx inteqral sxemlərdə tranzistorların sayı hər iki ildən bir bir dəfə artacaq və bununla da dəfələrlə artım nümayiş etdiriləcək","sıx inteqral sxemlərdə tranzistorların sayı hər dörd ildən bir iki dəfə artacaq və bununla da dəfələrlə artım nümayiş etdiriləcək"],
+/*162*/["Aşağıdakılardan hansı rəqəmsal xidmət deyildir?",3,"İstənilən proqram təminatı","Spotify-da musiqi parçaları","Mətn, video və səsli ünsiyyət","Rəqəmsal olaraq saxlanılan fayllar","Smartfon proqramları"],
+/*163*/["Aşağıdakılardan hansı “Dağıdıcı yenilik” nəticəsində bazar payını azaldıb?",2,"Facebook","Microsoft","Myspace","Google","Amazon"],
+/*164*/["Rəqəmsal iqtisadiyyata səbəb olan texnoloji təkamüllər hansılardır?",0,"məlumatların rəqəmsallaşdırılması, rəqəmsal İKT infrastrukturlarının inkişafı, rəqəmsal emal və saxlama","məlumatların rəqəmsallaşdırılması, rəqəmsal İKT infrastrukturlarının inkişafı, e-bankçılığın yaranması","məlumatların rəqəmsallaşdırılması, e-hökumətin formalaşması, rəqəmsal emal və saxlama","e-ticarətin yaranması, rəqəmsal İKT infrastrukturlarının inkişafı, rəqəmsal emal və saxlama","e-hökumətin formalaşması, rəqəmsal İKT infrastrukturlarının inkişafı, e-ticarətin yaranması"],
+/*165*/["Dağıdıcı innovasiya nədir?",0,"Dağıdıcı innovasiya yeni bazar yaradan, çox vaxt bazar liderliyində dəyişikliyə və ciddi iştirakçılara çevrilən yeni şirkətlərin yaranmasına səbəb olan innovasiyadır","Bunlardan heç biri doğru deyil","Dağıdıcı innovasiya yeni bazar yaratmayan, çox vaxt bazar liderliyində dəyişikliyə və ciddi iştirakçılara çevrilən yeni şirkətlərin yaranmasına səbəb olan innovasiyadır","Dağıdıcı innovasiya yalnız yeni sosial xidmət yaradan, çox vaxt bazar liderliyində dəyişikliyə və ciddi iştirakçılara çevrilən yeni şirkətlərin yaranmasına səbəb olan innovasiyadır","Cavablardan a və c bəndləri doğrudur"],
+/*166*/["Aşağıdakı fikirlərdən hansı yalnışdır?",3,"İctimai mobil şəbəkələrin istifadəçilərinin sayı dünyadakı insanların sayını ötüb","Mobil genişzolaqlı mobil sistemlər (3G, 4G və 5G) İnternetə daxil olmaq üçün smartfonlardan istifadəni dəstəkləyir","İKT dağıdıcı bir innovasiyanın əsasını təşkil etdikdə, bazar tez-tez fiziki məhsulların istehsalından rəqəmsal mal və xidmətlərin istehsalına dəyişir","İKT-yə əsaslanan dağıdıcı innovasiyalardan əhəmiyyətli dərəcədə təsirlənmiş bazar sahəsi kənd təsərrüfatıdır","Mobil dar zolaqlı mobil sistemlər (2G) telefon zəngləri və SMS kimi qlobal xidmətlər təklif edir"],
+/*167*/["Rəqəmsal iqtisadiyyatın ölçüsü və təsiri nə ilə müəyyən edilir?",3,"Bunlardan heç biri ilə","Mobil və simsiz şəbəkələrin həcimi ilə","Vasitəçilərin çox olması ilə","İnsanların informasiya komunikasiya texnologiyalarını mənimsəməsi ilə","İnternetin gücü ilə"],
+/*168*/["Aşağıdakılardan hansı yeni iqtisadiyyatın fərqli xüsusiyyətlərinə aid deyil?",0,"Əks qloballaşma","Dərhallıq","İstehlak edərək istehsal etmə","Yaxınlaşma","İnnovasiya"],
+/*169*/["Yeni iqtisadiyyatın hansı fərqli xüsusiyyətinə görə yeni dövrdə texnoloji cəhətdən savadlı və savadsız insanlar arasında uçurum getdikcə artır və bu vəziyyət gələcəkdə cəmiyyətdə ciddi problemlər yarada bilər?",1,"Rəqəmsallaşdırma","Uyğunsuzluq","Şəbəkələr arası əlaqə","İnnovasiya","Vasitəçinin olmaması"],
+/*170*/["Yeni iqtisadiyyatın hansı fərqli xüsusiyyətinə görə müştərilər satın alacaqları məhsul və ya xidmətlər haqqında fikirlərini ifadə edə, məhsul və ya xidmətə əlavə və ya düzəlişlər edə, onun xüsusiyyətlərini müəyyən edə bilərlər?",0,"İstehlak edərək istehsal etmə","Vasitəçilərin çox olması","Virtuallaşdırma","Şəbəkələr arası əlaqə","İnnovasiya"],
+/*171*/["Yeni iqtisadiyyatın hansı fərqli xüsusiyyətinə görə mikro səviyyədə ayrı-ayrı təşkilatlar yalnız yeni texnologiya şəbəkələri sayəsində həm kiçik şirkətlərin üstünlüklərindən faydalanacaq, həm də iyerarxiyadan və dəyişikliklərə ayaqlaşa bilməməkdən irəli gələn lazımsız xərclərdən qurtulacaqlar?",1,"Yaxınlaşma","Şəbəkələr arası əlaqə","İstehlak edərək istehsal etmə","Virtuallaşdırma","İnnovasiya"],
+/*172*/["Yeni iqtisadiyyatın hansı fərqli xüsusiyyətinə görə ənənəvi təşkilati strukturlar daha dəyişkən və çevik iş mühiti olan təşkilatlara çevrilir?",3,"Vasitəçilərin çox olması","Virtuallaşdırma","Şəbəkələr arası əlaqə","Kiçik parçalara bölünmə","Rəqəmsallaşdırma"],
+/*173*/["Aşağıdakılardan hansı yeni iqtisadiyyatın fərqli xüsusiyyətlərinə aid deyil?",3,"Rəqəmsallaşdırma","Virtuallaşdırma","Şəbəkələr arası əlaqə","Vasitəçilərin çox olması","Kiçik parçalara bölünmə"],
+/*174*/["“Rəqəmsal iqtisadiyyat” anlayışı ilk dəfə kim tərəfindən işlədilmişdir?",4,"Nikolas Neqroponte","bunlardan heç biri","Qordon Moore və Nikolas Neqroponte","Qordon Moore","Don Tapskott"],
+/*175*/["Şəbəkə nemətləri aşağıdakı əlamətlərdən hansına malik olan nemətlərdir?",3,"Komplementarlıq (birbirini tamamlayan), uyuşmaqlıq (uyğunluq) və standartlıq","Kilidlənmə (Tələ) effektləri","Şəbəkə təsirləri (şəbəkənin xarici təsirləri)","Bunların hamısına","İstehsal miqyasından əhəmiyyətli qənaət"],
+/*176*/["Aşağıdakı ifadələrdən hansı yalnışdır?",3,"İnformasiya cəmiyyətində istehsalın sənaye cəmiyyətində olduğu qədər yüksək dərəcədə təmərküzləşməsinə ehtiyac yoxdur","İnformasiya cəmiyyətində informasiya hökmranlıq edir","Sənaye cəmiyyətinin əsasını kapital və əmək təşkil edirdir","İnformasiya cəmiyyətində bürokratik idarəetmənin əhəmiyyəti xeyli dərəcədə artır","Bunların hamısı yalnışdır"],
+/*177*/["Bunu dördüncü sənaye inqilabının ilkin əlaməti hesab edirlər:",0,"bunların hamısını","müxtəlif sahələrdə robotlaşmanın artması və insan həyatında sürətlə yayılması","“süni intellekt”in yaradılması","kvant texnologiyaları","“3D printing” və məhsulları"],
+/*178*/["Dördüncü sənaye inqilabının əsas hərəkətverici qüvvəsinin nə olması gözlənilir?",0,"kiber-fiziki sistemlər","alternativ enerji mənbələri","nanotexnologiyalar","informasiya-kommunikasiya texnologiyaları","innovasiyalar"],
+/*179*/["Üçüncü sənaye çevrilişi (inqilabı) nə vaxt başlayıb?",0,"XX əsrin 50-ci illərində","II Dünya müharibəsindən sonra","XX əsrin sonlarında","XX əsrin 90-cı illərində","XX əsrin 70-ci illərində"],
+/*180*/["III sənaye çevrilişinin yaratdığı yeni sənaye sahəsi hesab olunur",2,"dərman istehsalı sənayesi","özünüidarəedən nəqliyyat vasitələrinin (smartsistemlərin) istehsalı","biotexnologiyalar","kvant texnologiyaları","nanotexnologiyaların tətbiqi"],
+/*181*/["III sənaye çevrilişinin yaratdığı yeni sənaye sahəsi hesab olunur:",1,"Robotqayırma","Bunların hamısı","Kosmik sənaye","Mikroelektronika","Hesablama texnikası"],
+/*182*/["Aşağıdakılardan hansı III sənaye çevrilişinin əsas hərəkətverici qüvvələri sırasında deyil?",2,"informasiya-kommunikasiya texnologiyaları","universal hesablama texnikası və fərdi kompüterlər","nanotexnologiyaların tətbiqi","internetin yaranması","fərdi portativ kommunikasiya qurğularının (mobil telefonlar və s.) kütləvi tətbiqi"],
+/*183*/["Üçüncü sənaye çevrilişinin (inqilabının) əsasını təşkil edən budur:",4,"kütləvi istehsaldan seriyalı istehsallara qayıdış","əl əməyindən maşınlı sənayeyə keçid","elektrikləşdirmə","mexanikləşdirilmiş sistemlərdən avtomatlaşdırılmış sistemlərə keçid","analoqlu texnologiyalardan rəqəmsal texnologiyalara keçid"],
+/*184*/["Üçüncü sənaye çevrilişi (inqilabı) hansı adla tanınır?",1,"“kimyəvi inqilab”","“rəqəmsal inqilab”","“kiber-fiziki sistemlər” inqilabı","“elektrikləşmə inqilabı”","“irimaşınlı sənaye inqilabı”"],
+/*185*/["Aşağıdakılardan hansı II sənaye çevrilişi dövründə sənayenin sürətli inkişafının iqtisadi hadisə və proseslərin tənzimlənməsinə gətirdiyi əhəmiyyətli yenilik hesab oluna bilər?",2,"inhisar birliklərinin və antiinhisar qanunvericiliyinin meydana çıxmasını","həmkarlar ittifaqları hərəkatlarının formalaşmasını","bunların hamısını","fond bazarlarının və maliyyə vasitəçiliyinin inkişafı","korporasiyaların və səhm bazarlarının yaranmasını"],
+/*186*/["II sənaye çevrilişi dövründə baş verən aşağıdakı hadisələrdən hansı bazar iqtisadiyyatında dövlətin rolunun artmasının əleyhinə hesab olunur?",3,"Keynsçiliyin meydana çıxması və geniş tətbiqi","1929-1933-cü illər dünya iqtisadi böhranının aradan qaldırılması üsulları","Bir sıra ölkələrin müharibədə dağılan iqtisadiyyatlarının bərpası prosesi","liberal iqtisadi cərəyan olan monetarizmin güclənməsi","“Geç sənayeləşmiş” ölkələrin sənayeləşmə təcrübələri"],
+/*187*/["Bunlardan hansı II sənaye çevrilişi dövründə cəmiyyətin rifah səviyyəsinin yüksəlməsində rol oynamış amil deyil?",3,"su kəmərləri və istilik sistemləri","elektrik enerjisi","məişət texnikası","əl əməyinin maşınlarla əvəz olunması","avtomobil və aviasiya"],
+/*188*/["Bunlardan hansı II sənaye çevrilişinin və sənayenin sürətli inkişafının əsas sosial-iqtisadi nəticələri sırasına aiddir?",3,"Fabrik sahiblərinin daha nüfuzlu sahibkar təbəqəsinə çevrilməsi və sənaye burjaziyasının yaranması","Qadın və uşaq əməyinin kütləvi tətbiqi","beynəlxalq ticarətin genişlənməsi, rəqabətin qloballaşması və ölkələrarası ticarət birliklərinin yaranması","Kapitalın təmərküzləşməsi və mərkəzləşməsi proseslərinin güclənməsi","Məşğulluğun təmin edilməsində üstünlüyün kənd təsərrüfatından sənayeyə keçməsi"],
+/*189*/["Bunlardan hansı II sənaye çevrilişinin və sənayenin sürətli inkişafının əsas sosial-iqtisadi nəticələri sırasına aid edilə bilməz?",3,"əmək məhsuldarlığının və məhsul buraxılışının sürətlə artması","həmkarlar ittifaqları hərəkatlarının formalaşması","inhisar birliklərinin və antiinhisar qanunvericiliyinin meydana çıxması","İrimaşınlı sənayenin yaranması və kapitalizm cəmiyyətinin maddi-texniki bazasının formalaşması","elm və istehsalın əlaqəsinin güclənməsi"],
+/*190*/["Aşağıdakılardan hansı II sənaye çevrilişinin xarakteristikası deyil?",2,"atom enerjisinin meydana çıxması və tətbiqi","Axınlı istehsalın yaranması və axın xəttlərinin tətbiqi","İrimaşınlı sənayeyə keçid","İstehsalın avtomatlaşdırılması","Kimyəvi materialların, kimyəvi liflərin və plastmassın istehsala tətbiqi"],
+/*191*/["Bunlardan hansı II sənaye çevrilişi dövründə yaranan və sürətlə inkişaf edən yeni sənaye sahəsi deyil?",3,"aviasiya sənayesinin yaranması","məişət texnikasının istehsalı","rabitə və əyləncə vasitələrinin (telefon, radio, kinematoqraf və s.) ixtirası və geniş tətbiqi","toxuculuq sənayesi","avtomobilqayırma sənayesi"],
+/*192*/["Aşağıdakılardan hansı II sənaye çevrilişinin hərəkətverici qüvvələri sırasında deyil?",2,"kimyəvi materialların, plastmassın və kimyəvi liflərin tətbiqi","elektrik enerjisinin böyük məsafələrə ötürülməsi","daş kömürün yandırılmasından alınan istilik enerjisinin mexaniki enerjiyə çevrilməsi","poladın bessemerləmə üsulunun kəşfi və tətbiqi","daxili yanma mühərrikinin ixtirası və tətbiqi"],
+/*193*/["Hesab olunur ki, II sənaye çevrilişi bu hadisədən başlayıb:",3,"İstehsal proseslərinin və insanların məişət həyatının genişmiqyaslı elektrikləşdirilməsinə başlanılması","Daxili yanma mühərrikinin kəşfi","D.A. Laçinov tərəfindən elektrik enerjisinin böyük məsafələrə ötürülməsi şərtlərinin ortaya çıxarılması (1880)","Pyer Marten tərəfindən poladın bessemerləmə (ərinmiş çuqundan polad alınması) üsulunun kəşfi (1860) və Marten sobasının tətbiqi ilə","Maykl Faradey tərəfindən elektrik mühərrikinin ixtira edilməsi"],
+/*194*/["Amerikada sənayeləşmə prosesi hansı sahədən başlayıb?",4,"metallurgiya sənayesindən","neft sənayesindən","dəmiryol nəqliyyatından","kömür hasilatı sənayesindən","pambıq-parça sənayesindən"],
+/*195*/["Sənaye çevrilişinə başlayan və onu uğurla başa çatdıran ilk ölkə hansıdır?",3,"ABŞ","Almaniya","Fransa","İngiltərə","Böyük Britaniya krallığı"],
+/*196*/["Aşağıdakılardan hansı Birinci sənaye çevrilişi dövründə sürətlə inkişaf edən sənaye sahələri sırasına daxil deyil?",2,"Toxuculuq sənayesi","Daş kömür hasilatı","neft sənayesi","Gəmiqayırma sənayesi","Dəmir filizi hasilatı və metallurgiya sənayesi"],
+/*197*/["Birinci sənaye çevrilişinin (inqilabının) əsas mənbəyi nə hesab olunur?",3,"M. Faradey tərəfindən elektrik mühərrikinin ixtirası","Hargrivsin pambıqəyirmə maşınının ixtirası","Kartraytın mexanikləşdirilmiş toxuculuq dəzgahının ixtirası","C. Uatt tərəfindən buxar maşınının ixtirası","ilk toxuculuq dəzgahının ixtirası"],
+/*198*/["Müasir dünya sənayesinin inkişafında neçə sənaye çevrilişi (sənaye inqilabı) fərqləndirilir?",3,"3","2","5","4","6"],
+/*199*/["“Sənaye inqilabı” termini nəyi ifadə edirdi?",3,"məhsuldar qüvvələrin gücünün artmasını","məhsuldar qüvvələrin artımını","məhsuldar qüvvələrin tədrici inkişafını","məhsuldar qüvvələrin inkişafındakı keyfiyyət sıçrayışını","məhsuldar qüvvələrin inkişafındakı dəyişikliyi"],
+/*200*/["“Sənaye inqilabı” terminini elmi dövriyyəyə gətirən kim olub?",0,"ingilis alimi A. Toynbi","alman alimi V. Maybax","amerikalı alim C. Stiqler","ingilis alimi C. Uatt","ingilis alimi M. Faradey"]
+];
+
+/* ===================== PROQRAM ===================== */
+var N=30;
+var KEEP=/heç biri|hamısı|hamısına|hamısını|Bunların|Bunlardan|bunlardan|Cavab|cavab/;
+var BANK=DATA.map(function(r,i){return {id:i+1,q:r[0],a:r[1],o:r.slice(2)};});
+var S={qs:[],ans:[],cur:0,mode:'practice',name:'',left:0,total:0,timer:null,done:false,wrong:[],filter:'wrong'};
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pad(n){return n<10?'0'+n:''+n;}
+function fmt(sec){sec=Math.max(0,sec);return pad(Math.floor(sec/60))+':'+pad(sec%60);}
+function show(id){['s-start','s-quiz','s-result'].forEach(function(x){$(x).classList.toggle('hide',x!==id);});window.scrollTo(0,0);}
+function correctText(q){for(var i=0;i<q.opts.length;i++){if(q.opts[i].c)return q.opts[i].t;}return '';}
+
+function setMode(m){
+  S.mode=m;
+  $('m-practice').className='mode'+(m==='practice'?' on':'');
+  $('m-exam').className='mode'+(m==='exam'?' on':'');
+}
+
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function hist(){try{return JSON.parse(lsGet('rq_hist')||'[]');}catch(e){return [];}}
+
+function renderHist(){
+  var h=hist();
+  if(!h.length){$('histCard').classList.add('hide');return;}
+  var out='';
+  h.slice(0,5).forEach(function(r){
+    out+='<div><span>'+esc(r.d)+(r.n?' · '+esc(r.n):'')+'</span><b>'+r.s+' / '+r.t+' ('+Math.round(r.s*100/r.t)+'%)</b></div>';
+  });
+  $('hist').innerHTML=out;
+  $('histCard').classList.remove('hide');
+}
+
+function goHome(){clearInterval(S.timer);show('s-start');renderHist();}
+
+function startQuiz(pool){
+  var nm=$('nm').value.trim();
+  lsSet('rq_name',nm);
+  var items=shuffle((pool&&pool.length?pool:BANK).slice()).slice(0,N);
+  S.qs=items.map(function(it){
+    var o=it.o.map(function(t,k){return {t:t,c:k===it.a};});
+    var keep=o.some(function(x){return KEEP.test(x.t);});
+    if(!keep)shuffle(o);
+    return {id:it.id,q:it.q,opts:o};
+  });
+  S.ans=S.qs.map(function(){return null;});
+  S.cur=0;S.name=nm;S.done=false;
+  S.total=S.qs.length*60;S.left=S.total;
+  clearInterval(S.timer);
+  S.timer=setInterval(tick,1000);
+  show('s-quiz');
+  render();updateTimer();
+}
+
+function tick(){
+  S.left--;
+  updateTimer();
+  if(S.left<=0)finish(true);
+}
+function updateTimer(){
+  var t=$('tm');
+  t.textContent=fmt(S.left);
+  t.className='tm'+(S.left<=300?' low':'');
+}
+
+function render(){
+  var q=S.qs[S.cur],n=S.qs.length;
+  $('qnum').textContent='Sual '+(S.cur+1)+' / '+n;
+  $('pb').style.width=Math.round((S.cur+1)*100/n)+'%';
+  $('qt').textContent=q.q;
+  renderOpts();renderGrid();
+  $('bPrev').disabled=S.cur===0;
+  $('bNext').textContent=S.cur===n-1?'Testi bitir ✓':'Növbəti →';
+}
+
+function renderOpts(){
+  var q=S.qs[S.cur],a=S.ans[S.cur],h='',k,c;
+  for(k=0;k<q.opts.length;k++){
+    c='opt';
+    if(S.mode==='practice'&&a!==null){
+      if(q.opts[k].c)c+=' ok';else if(k===a)c+=' bad';
+      c+=' lock';
+    }else if(a===k){c+=' sel';}
+    h+='<button type="button" class="'+c+'" onclick="pick('+k+')"><span class="ltr">'+'ABCDE'.charAt(k)+'</span><span class="txt">'+esc(q.opts[k].t)+'</span></button>';
+  }
+  $('opts').innerHTML=h;
+  var fb=$('fb');
+  if(S.mode==='practice'&&a!==null){
+    if(q.opts[a].c){fb.className='fb ok';fb.textContent='Düzgündür ✓';}
+    else{fb.className='fb bad';fb.textContent='Səhvdir ✗  Düzgün cavab: '+correctText(q);}
+  }else{fb.className='fb';fb.textContent='';}
+}
+
+function renderGrid(){
+  var h='',i,c,a;
+  for(i=0;i<S.qs.length;i++){
+    c='dot';a=S.ans[i];
+    if(a!==null){
+      if(S.mode==='practice')c+=S.qs[i].opts[a].c?' ok':' bad';
+      else c+=' done';
+    }
+    if(i===S.cur)c+=' cur';
+    h+='<button type="button" class="'+c+'" onclick="go('+i+')">'+(i+1)+'</button>';
+  }
+  $('grid').innerHTML=h;
+}
+
+function pick(k){
+  if(S.done)return;
+  if(S.mode==='practice'&&S.ans[S.cur]!==null)return;
+  S.ans[S.cur]=k;
+  renderOpts();renderGrid();
+}
+function go(i){if(S.done)return;S.cur=i;render();window.scrollTo(0,0);}
+function next(){if(S.cur<S.qs.length-1)go(S.cur+1);else finish(false);}
+function prev(){if(S.cur>0)go(S.cur-1);}
+
+function finish(auto){
+  if(S.done)return;
+  if(!auto){
+    var un=S.ans.filter(function(a){return a===null;}).length;
+    if(un>0&&!confirm('Cavabsız sual sayı: '+un+'. Yenə də testi bitirmək istəyirsiniz?'))return;
+  }
+  S.done=true;clearInterval(S.timer);
+  var sc=0;S.wrong=[];
+  S.qs.forEach(function(q,i){
+    var a=S.ans[i];
+    if(a!==null&&q.opts[a].c)sc++;else S.wrong.push(q.id);
+  });
+  var n=S.qs.length,pct=Math.round(sc*100/n),spent=S.total-Math.max(0,S.left);
+  var g=pct>=90?'Əla nəticə! 🎯':pct>=70?'Yaxşı nəticə':pct>=50?'Kafi — bir az da təkrar edin':'Mövzuları təkrar etmək lazımdır';
+  $('rName').textContent=S.name||'';
+  $('rScore').textContent=sc;$('rTotal').textContent=n;
+  $('rPct').textContent=pct+'%';$('rGrade').textContent=g;
+  $('rMeter').style.width=pct+'%';
+  $('rTime').textContent='Sərf olunan vaxt: '+fmt(spent)+' · Rejim: '+(S.mode==='practice'?'Məşq':'İmtahan');
+  $('bRetry').style.display=S.wrong.length?'':'none';
+  var d=new Date();
+  var ds=pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  var h=hist();h.unshift({d:ds,n:S.name,s:sc,t:n});
+  lsSet('rq_hist',JSON.stringify(h.slice(0,20)));
+  show('s-result');
+  showReview(S.wrong.length?'wrong':'all');
+}
+
+function showReview(f){
+  S.filter=f;
+  $('tabW').className='tab'+(f==='wrong'?' on':'');
+  $('tabA').className='tab'+(f==='all'?' on':'');
+  var out='',cnt=0;
+  S.qs.forEach(function(q,i){
+    var a=S.ans[i],ok=a!==null&&q.opts[a].c;
+    if(f==='wrong'&&ok)return;
+    cnt++;
+    out+='<div class="rv"><div class="rvh"><span class="n">#'+(i+1)+'</span><span class="tag '+(ok?'ok">Düzgün':(a===null?'skip">Cavabsız':'bad">Səhv'))+'</span></div>';
+    out+='<div class="rq">'+esc(q.q)+'</div>';
+    if(!ok&&a!==null)out+='<div class="ra bad">Sizin cavabınız: '+esc(q.opts[a].t)+'</div>';
+    out+='<div class="ra ok">Düzgün cavab: '+esc(correctText(q))+'</div></div>';
+  });
+  if(!cnt)out='<p class="sub">Səhv cavab yoxdur — təbriklər! 🎉</p>';
+  $('review').innerHTML=out;
+}
+
+function retryWrong(){
+  var pool=BANK.filter(function(b){return S.wrong.indexOf(b.id)>-1;});
+  if(pool.length)startQuiz(pool);
+}
+
+document.onkeydown=function(e){
+  if($('s-quiz').classList.contains('hide')||S.done)return;
+  var t=e.target&&e.target.tagName;
+  if(t==='INPUT'||t==='TEXTAREA')return;
+  var k=e.key;
+  if(k>='1'&&k<='5'){pick(parseInt(k,10)-1);}
+  else if(k==='ArrowRight'){next();}
+  else if(k==='ArrowLeft'){prev();}
+};
+
+(function init(){
+  var nm=lsGet('rq_name');
+  if(nm)$('nm').value=nm;
+  renderHist();
+})();
+</script>
+</body>
+</html>
