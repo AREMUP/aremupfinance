@@ -544,6 +544,24 @@
   <div class="grid">
 
 
+    <!-- RƏQƏMSAL İQTİSADİYYAT MIDTERM - 3-CÜ KURS -->
+
+    <a href="reqemsal_iqtisadiyyat_quiz.html" class="card">
+
+      <div class="tag">Rəqəmsal iqtisadiyyat • 3-cü Kurs • Midterm</div>
+
+      <h3>Rəqəmsal iqtisadiyyat midterm</h3>
+
+      <p>
+        3-cü kurs Rəqəmsal iqtisadiyyat fənni üzrə aralıq imtahanı
+        (Midterm) mövzularını əhatə edən interaktiv test.
+      </p>
+
+      <span class="btn">Testə Başla →</span>
+
+    </a>
+
+
     <!-- 2-Cİ KURS LETTER -->
 
     <a href="letter-practice-studio (3).html" class="card">
@@ -735,6 +753,28 @@
   </h2>
 
   <div class="grid">
+
+
+    <!-- RƏQƏMSAL İQTİSADİYYAT WORD SƏNƏDİ -->
+
+    <a
+      href="Reqemsal_iqtisadiyyat_suallar.docx"
+      class="card"
+      download="Reqemsal_iqtisadiyyat_suallar.docx">
+
+      <div class="tag">Word sənədi • DOCX • 3-cü Kurs</div>
+
+      <h3>Rəqəmsal iqtisadiyyat midterm – Test sualları</h3>
+
+      <p>
+        3-cü kurs Rəqəmsal iqtisadiyyat fənni üzrə hazırlanmış
+        midterm suallarının Word formatında materialı. Sənədi
+        endirərək oxuya, redaktə edə və çap edə bilərsiniz.
+      </p>
+
+      <span class="btn">DOCX faylını endir ↓</span>
+
+    </a>
 
 
     <!-- MARKETİNQ WORD SƏNƏDİ -->
@@ -1020,69 +1060,4 @@ function openModal(k) {
 
   document.getElementById('mTitle').textContent = INFO[k].title;
 
-  document.getElementById('mBody').innerHTML = INFO[k].body;
-
-  document.getElementById('infoModal').classList.add('open');
-
-}
-
-
-function closeModal() {
-
-  document.getElementById('infoModal').classList.remove('open');
-
-}
-
-
-/* REKLAM SAHƏLƏRİNİ AKTİVLƏŞDİR */
-
-function activateAdSlots() {
-
-  const sideAd = document.getElementById('ad-side');
-  const bottomAd = document.getElementById('ad-bottom');
-  const pageLayout = document.querySelector('.page-layout');
-
-  if (
-    sideAd &&
-    sideAd.querySelector('iframe, script, ins')
-  ) {
-
-    sideAd.style.display = 'block';
-
-    if (pageLayout) {
-      pageLayout.classList.add('has-side-ad');
-    }
-
-  }
-
-  if (
-    bottomAd &&
-    bottomAd.querySelector('iframe, script, ins')
-  ) {
-
-    bottomAd.style.display = 'block';
-
-  }
-
-}
-
-
-document.addEventListener('DOMContentLoaded', function() {
-
-  activateAdSlots();
-
-});
-
-
-document.addEventListener('keydown', function(event) {
-
-  if (event.key === 'Escape') {
-    closeModal();
-  }
-
-});
-
-</script>
-
-</body>
-</html>
+  document.getEleme
