@@ -402,6 +402,7 @@
 <div class="wrapper">
 
   <header>
+    <div style="text-align:left;margin-bottom:10px;"><a href="index.html" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold);text-decoration:none;">← Ana səhifə</a></div>
     <div class="eyebrow">✦ Formal English Writing ✦</div>
     <h1>Letter <em>Practice</em> Studio</h1>
     <p>Məktubunu yaz — səhvlərini tapaq, birlikdə düzəldək.</p>
@@ -463,6 +464,18 @@
 
   <!-- Feedback -->
   <div id="feedback-panel"></div>
+
+  <!-- Optional AI Key -->
+  <details style="margin-top:24px;background:rgba(255,255,255,0.7);border:1.5px dashed var(--border);border-radius:4px;padding:12px 16px;">
+    <summary style="cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;color:var(--gold);letter-spacing:0.08em;">⚙️ AI Dərin Yoxlama Rejimi (İxtiyari)</summary>
+    <p style="font-size:13px;color:var(--ink-light);margin:10px 0;line-height:1.6;">Əsas yoxlama mühərriki <strong>tam oflayn və açarsız</strong> işləyir. Əlavə olaraq canlı AI rəyi istəsəniz, öz Anthropic API açarınızı daxil edib saxlaya bilərsiniz (yalnız öz brauzerinizdə saxlanılır).</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="password" id="lp-api-key" placeholder="Anthropic API açarı (sk-ant-...)" autocomplete="off" style="flex:1;min-width:200px;padding:9px 12px;border:1.5px solid var(--border);border-radius:4px;font-family:'DM Mono',monospace;font-size:13px;">
+      <button type="button" class="btn-clear" style="padding:9px 16px;" onclick="saveApiKey()">Saxla</button>
+      <button type="button" class="btn-clear" style="padding:9px 16px;" onclick="clearApiKey()">Sil</button>
+    </div>
+    <div id="lp-key-status" style="font-size:12px;color:var(--green);margin-top:6px;"></div>
+  </details>
 
 </div>
 
@@ -576,7 +589,43 @@ let currentType = 'application';
 let currentLevel = 'A2';
 let currentScenario = SCENARIOS.application[0];
 
-const CONTRACTIONS = ["don't","can't","it's","i'm","i've","i'll","won't","isn't","aren't","wasn't","weren't","hasn't","haven't","didn't","doesn't","couldn't","wouldn't","shouldn't","that's","there's","they're","we're","you're","he's","she's","who's","what's"];
+const CONTRACTIONS_MAP = {
+  "don't": "do not", "can't": "cannot", "it's": "it is", "i'm": "I am",
+  "i've": "I have", "i'll": "I will", "i'd": "I would", "won't": "will not",
+  "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not",
+  "hasn't": "has not", "haven't": "have not", "hadn't": "had not", "didn't": "did not",
+  "doesn't": "does not", "couldn't": "could not", "wouldn't": "would not", "shouldn't": "should not",
+  "that's": "that is", "there's": "there is", "they're": "they are", "they've": "they have",
+  "we're": "we are", "we've": "we have", "you're": "you are", "you've": "you have",
+  "you'll": "you will", "he's": "he is", "she's": "she is", "who's": "who is", "what's": "what is",
+  "let's": "let us"
+};
+const CONTRACTIONS = Object.keys(CONTRACTIONS_MAP);
+const LP_KEY_STORE = 'letterPractice1st.apiKey';
+
+function escHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function normalizeApostrophes(str) {
+  return String(str).replace(/[\u2018\u2019\u02BC`]/g, "'");
+}
+
+function detectContractions(text) {
+  const norm = normalizeApostrophes(text).toLowerCase();
+  return CONTRACTIONS.filter(c => {
+    const re = new RegExp('\\b' + c + '\\b', 'i');
+    return re.test(norm);
+  });
+}
+
+function expectedSignOff(salutation) {
+  return /dear\s+(?:mr|mrs|ms|miss|dr)\b/i.test(salutation || '') ? 'Yours sincerely,' : 'Yours faithfully,';
+}
 
 function setType(type, btn) {
   currentType = type;
@@ -597,17 +646,18 @@ function newPrompt() {
   currentScenario = list[Math.floor(Math.random() * list.length)];
 
   document.getElementById('prompt-text').innerHTML =
-    currentScenario.task +
+    escHtml(currentScenario.task) +
     '<br><br><span style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--gold)">' +
-    currentScenario.source + '</span>';
+    escHtml(currentScenario.source) + '</span>';
 
   const noName = currentScenario.closing.startsWith('[');
+  const signOff = expectedSignOff(currentScenario.salutation);
   document.getElementById('sc-salutation').textContent = currentScenario.salutation;
   document.getElementById('sc-closing').textContent = noName ? 'Ad yazma!' : currentScenario.closing;
   document.getElementById('sc-name-row').style.display = 'flex';
 
   document.getElementById('letter').placeholder =
-    currentScenario.salutation + '\n\nI am writing to...\n\n...\n\nYours faithfully,\n' +
+    currentScenario.salutation + '\n\nI am writing to...\n\n...\n\n' + signOff + '\n' +
     (noName ? '[Ad yazma!]' : currentScenario.closing);
 
   document.getElementById('feedback-panel').style.display = 'none';
@@ -615,6 +665,43 @@ function newPrompt() {
 
 // Init
 newPrompt();
+
+(function initKeyUI() {
+  try {
+    const k = localStorage.getItem(LP_KEY_STORE);
+    if (k) {
+      document.getElementById('lp-api-key').placeholder = 'Açar saxlanılıb ✓';
+      document.getElementById('lp-key-status').textContent = 'API açarı aktivdir (canlı AI rejimi işləyəcək).';
+    }
+  } catch (e) {}
+})();
+
+function saveApiKey() {
+  const inp = document.getElementById('lp-api-key');
+  const val = inp.value.trim();
+  const st = document.getElementById('lp-key-status');
+  if (!val) { st.style.color = 'var(--red)'; st.textContent = 'Zəhmət olmasa açarı daxil edin.'; return; }
+  try {
+    localStorage.setItem(LP_KEY_STORE, val);
+    inp.value = '';
+    inp.placeholder = 'Açar saxlanılıb ✓';
+    st.style.color = 'var(--green)';
+    st.textContent = 'API açarı bu brauzerdə saxlanıldı ✓';
+  } catch (e) {
+    st.style.color = 'var(--red)';
+    st.textContent = 'Yaddaş xətası baş verdi.';
+  }
+}
+
+function clearApiKey() {
+  try { localStorage.removeItem(LP_KEY_STORE); } catch (e) {}
+  const inp = document.getElementById('lp-api-key');
+  inp.value = '';
+  inp.placeholder = 'Anthropic API açarı (sk-ant-...)';
+  const st = document.getElementById('lp-key-status');
+  st.style.color = 'var(--ink-light)';
+  st.textContent = 'API açarı silindi. Oflayn yoxlama aktivdir.';
+}
 
 // Word count + contraction check
 document.getElementById('letter').addEventListener('input', function() {
@@ -629,11 +716,10 @@ document.getElementById('letter').addEventListener('input', function() {
   else if (words >= 80) { el.className = 'warn'; bar.style.background = '#c87941'; }
   else { el.className = ''; bar.style.background = 'var(--border)'; }
 
-  const lower = val.toLowerCase();
-  const found = CONTRACTIONS.filter(c => lower.includes(c));
+  const found = detectContractions(val);
   const warnEl = document.getElementById('contraction-warn');
   if (found.length) {
-    document.getElementById('contraction-list').innerHTML = found.map(c => '<strong>' + c + '</strong>').join(', ');
+    document.getElementById('contraction-list').innerHTML = found.map(c => '<strong>' + escHtml(c) + '</strong>').join(', ');
     warnEl.style.display = 'block';
   } else {
     warnEl.style.display = 'none';
@@ -648,6 +734,327 @@ function clearAll() {
   document.getElementById('wc-bar').style.background = 'var(--border)';
   document.getElementById('contraction-warn').style.display = 'none';
   document.getElementById('feedback-panel').style.display = 'none';
+}
+
+// ── Built-in Offline Linguistic & Rubric Evaluator ──
+const LP_SPELL = {
+  recieve:'receive', recieved:'received', definately:'definitely', definetly:'definitely', seperate:'separate',
+  untill:'until', wich:'which', becouse:'because', becuase:'because', beleive:'believe', adress:'address',
+  occured:'occurred', necesary:'necessary', neccessary:'necessary', truely:'truly', enviroment:'environment',
+  goverment:'government', tommorow:'tomorrow', tomorow:'tomorrow', begining:'beginning', writting:'writing',
+  wether:'whether', freind:'friend', alot:'a lot', thier:'their', proffesional:'professional',
+  experiance:'experience', accomodation:'accommodation', acommodation:'accommodation', refered:'referred',
+  sincerly:'sincerely', dissapointed:'disappointed', dissappointed:'disappointed', disapointed:'disappointed',
+  recomend:'recommend', reccomend:'recommend', garantee:'guarantee', guarentee:'guarantee',
+  replacment:'replacement', reciept:'receipt', recipt:'receipt', purchace:'purchase', usefull:'useful',
+  tuiton:'tuition', scholorship:'scholarship', scolarship:'scholarship', aplication:'application',
+  availible:'available', avaliable:'available', intrested:'interested', interrested:'interested',
+  intersted:'interested', curently:'currently', sucessful:'successful', succesful:'successful',
+  buisness:'business', bussiness:'business', comming:'coming', probaly:'probably', dificult:'difficult',
+  diffrent:'different', exellent:'excellent', excelent:'excellent', immediatly:'immediately', knowlege:'knowledge',
+  lenght:'length', libary:'library', maintainance:'maintenance', managment:'management',
+  posible:'possible', prefered:'preferred', realy:'really', relevent:'relevant',
+  stoped:'stopped', sugest:'suggest', transfered:'transferred', unfortunatly:'unfortunately',
+  batery:'battery', baterry:'battery', brokened:'broken'
+};
+const LP_APOS = {
+  dont:'do not', cant:'cannot', wont:'will not', didnt:'did not', doesnt:'does not', isnt:'is not',
+  wasnt:'was not', werent:'were not', havent:'have not', hasnt:'has not', couldnt:'could not',
+  wouldnt:'would not', shouldnt:'should not', im:'I am', ive:'I have', youre:'you are', theyre:'they are'
+};
+const LP_UNC = {
+  informations:'information', advices:'advice', equipments:'equipment', furnitures:'furniture',
+  knowledges:'knowledge', homeworks:'homework', feedbacks:'feedback'
+};
+const LP_IRR = {
+  buyed:'bought', bringed:'brought', goed:'went', taked:'took', maked:'made', gived:'gave',
+  comed:'came', thinked:'thought', teached:'taught', runned:'ran', writed:'wrote', speaked:'spoke',
+  keeped:'kept', leaved:'left', payed:'paid', sended:'sent', telled:'told', finded:'found',
+  losed:'lost', breaked:'broke'
+};
+const LP_INFORMAL = {
+  wanna:'want to', gonna:'going to', gotta:'have to', pls:'please', plz:'please', thx:'thank you',
+  thanks:'thank you', kids:'children', guys:'everyone', ok:'acceptable', okay:'acceptable', stuff:'items'
+};
+const LP_LINKERS = [
+  { w:'firstly', label:'Firstly', sug:'Firstly — "Firstly, I would like to explain..." (fikirləri sıralamaq üçün)' },
+  { w:'first of all', label:'First of all', sug:'First of all — "First of all, I have relevant experience..."' },
+  { w:'furthermore', label:'Furthermore', sug:'Furthermore — "Furthermore, I am fluent in English..." (əlavə arqument üçün)' },
+  { w:'moreover', label:'Moreover', sug:'Moreover — "Moreover, the staff refused to assist me."' },
+  { w:'in addition', label:'In addition', sug:'In addition — "In addition, I have worked with customers before."' },
+  { w:'however', label:'However', sug:'However — "However, it stopped working after two days." (ziddiyyət bildirmək üçün)' },
+  { w:'unfortunately', label:'Unfortunately', sug:'Unfortunately — "Unfortunately, I was unable to attend..."' },
+  { w:'therefore', label:'Therefore', sug:'Therefore — "Therefore, I would like to request a full refund." (nəticə üçün)' },
+  { w:'consequently', label:'Consequently', sug:'Consequently — "Consequently, my work was delayed."' },
+  { w:'as a result', label:'As a result', sug:'As a result — "As a result, I could not complete my work."' },
+  { w:'although', label:'Although', sug:'Although — "Although I followed the instructions, the issue remained."' },
+  { w:'because', label:'Because', sug:'Because — səbəb-nəticə əlaqəsi qurmaq üçün' },
+  { w:'since', label:'Since', sug:'Since — rəsmi səbəb bağlayıcısı kimi ("Since I have strong skills...")' },
+  { w:'finally', label:'Finally', sug:'Finally — sonuncu bəndi təqdim etmək üçün' }
+];
+const LP_FORMAL_WORDS = [
+  'writing','apply','position','advertisement','experience','skills','opportunity','interview','grateful',
+  'apologise','apologize','sincerely','inconvenience','unfortunately','unexpected','absence','arrange',
+  'complain','complaint','dissatisfied','disappointed','purchased','bought','refund','replacement','repair',
+  'request','assist','assistance','response','reply','look forward','faithfully','regards','suitable',
+  'responsible','organised','organized','communication','quality','warranty','immediately','appreciate'
+];
+
+function capMatch(orig, rep) {
+  return /^[A-Z]/.test(orig) ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep;
+}
+
+function evaluateOffline(rawLetter) {
+  const normText = normalizeApostrophes(rawLetter).trim();
+  const wordsArr = normText.split(/\s+/).filter(Boolean);
+  const wordCount = wordsArr.length;
+  const foundContractions = detectContractions(normText);
+
+  const errors = [];
+  let fixed = normText.replace(/[ \t]{2,}/g, ' ');
+
+  function recordErr(wrong, right, reason) {
+    if (wrong && right && wrong !== right && !errors.some(e => e.wrong.toLowerCase() === wrong.toLowerCase())) {
+      errors.push({ wrong, right, reason });
+    }
+  }
+
+  // 1. Expand contractions in fixed letter
+  Object.keys(CONTRACTIONS_MAP).forEach(k => {
+    const re = new RegExp('\\b' + k + '\\b', 'gi');
+    fixed = fixed.replace(re, m => capMatch(m, CONTRACTIONS_MAP[k]));
+  });
+
+  // 2. Missing-apostrophe contractions
+  Object.keys(LP_APOS).forEach(k => {
+    const re = new RegExp('\\b' + k + '\\b', 'gi');
+    fixed = fixed.replace(re, m => {
+      const rep = capMatch(m, LP_APOS[k]);
+      recordErr(m, rep, 'Apostrof buraxılıb və rəsmi məktubda tam forma yazılmalıdır.');
+      return rep;
+    });
+  });
+
+  // 3. Spelling mistakes
+  Object.keys(LP_SPELL).forEach(k => {
+    const re = new RegExp('\\b' + k + '\\b', 'gi');
+    fixed = fixed.replace(re, m => {
+      const rep = capMatch(m, LP_SPELL[k]);
+      recordErr(m, rep, 'Orfoqrafiya (yazılış) səhvi.');
+      return rep;
+    });
+  });
+
+  // 4. Irregular past tense mistakes
+  Object.keys(LP_IRR).forEach(k => {
+    const re = new RegExp('\\b' + k + '\\b', 'gi');
+    fixed = fixed.replace(re, m => {
+      const rep = capMatch(m, LP_IRR[k]);
+      recordErr(m, rep, 'Qaydasız feilin keçmiş zaman forması yanlışdır.');
+      return rep;
+    });
+  });
+
+  // 5. Uncountable plural nouns
+  Object.keys(LP_UNC).forEach(k => {
+    const re = new RegExp('\\b' + k + '\\b', 'gi');
+    fixed = fixed.replace(re, m => {
+      const rep = capMatch(m, LP_UNC[k]);
+      recordErr(m, rep, 'Sayılmayan isim (uncountable noun) cəmdə işlənmir.');
+      return rep;
+    });
+  });
+
+  // 6. Common grammar patterns
+  const gramRules = [
+    { re: /\bi\b/g, fix: () => 'I', reason: 'İngilis dilində "I" (mən) əvəzliyi həmişə böyük hərflə yazılır.' },
+    { re: /\bI\s+(is|are|has|does)\b/g, fix: (m, v) => 'I ' + ({is:'am',are:'am',has:'have',does:'do'}[v]), reason: '"I" mübtədası ilə feil uzlaşması yanlışdır.' },
+    { re: /\b(he|she|it)\s+(have|do|are)\b/gi, fix: (m, s, v) => s + ' ' + ({have:'has',do:'does',are:'is'}[v.toLowerCase()]), reason: '3-cü şəxsin təkində (he/she/it) has / does / is işlənməlidir.' },
+    { re: /\b(they|we|you)\s+(is|was|has|does)\b/gi, fix: (m, s, v) => s + ' ' + ({is:'are',was:'were',has:'have',does:'do'}[v.toLowerCase()]), reason: 'Cəm mübtəda (we/you/they) ilə feil uzlaşması yanlışdır.' },
+    { re: /\ba\s+([aeiou][a-z]{2,})\b/gi, skip: m => /^(uni|use|usu|uti|eu|one|once)/i.test(m[1]), fix: (m, w) => capMatch(m, 'an') + ' ' + w, reason: 'Sait səslə başlayan sözdən əvvəl "an" artiklı işlənir.' },
+    { re: /\ban\s+([b-df-hj-np-tv-z][a-z]{2,})\b/gi, skip: m => /^(hour|honest|honou?r|heir|mba)/i.test(m[1]), fix: (m, w) => capMatch(m, 'a') + ' ' + w, reason: 'Samit səslə başlayan sözdən əvvəl "a" artiklı işlənir.' },
+    { re: /\blook(?:ing)?\s+forward\s+to\s+(hear|receive|see|meet|work)\b/gi, fix: (m, v) => m.replace(/\w+$/, v.toLowerCase().replace(/e$/, '') + 'ing'), reason: '"look forward to" ifadəsindən sonra feil -ing (gerund) qəbul edir.' },
+    { re: /\binterested\s+(?:on|at|for|about)\b/gi, fix: m => capMatch(m, 'interested in'), reason: '"interested in" sözönü ilə işlənir.' },
+    { re: /\bexplain\s+me\b/gi, fix: m => capMatch(m, 'explain to me'), reason: '"explain" feilindən sonra şəxs gələndə "to" işlənir ("explain to me").' },
+    { re: /\bdiscuss\s+about\b/gi, fix: m => capMatch(m, 'discuss'), reason: '"discuss" feilindən sonra "about" işlənmir.' },
+    { re: /\bI\s+am\s+agree\b/gi, fix: () => 'I agree', reason: '"agree" feildir, qarşısında "am" işlənmir ("I agree").' },
+    { re: /\b(?:a|the|my|this)\s+complain\b/gi, fix: m => m + 't', reason: '"complain" feildir; isim forması "complaint" yazılmalıdır.' }
+  ];
+
+  gramRules.forEach(rule => {
+    fixed = fixed.replace(rule.re, function(...args) {
+      if (rule.skip && rule.skip(args)) return args[0];
+      const rep = rule.fix(...args);
+      recordErr(args[0], rep, rule.reason);
+      return rep;
+    });
+  });
+
+  // 7. Informal words
+  Object.keys(LP_INFORMAL).forEach(k => {
+    const re = new RegExp('\\b' + k + '\\b', 'gi');
+    fixed = fixed.replace(re, m => {
+      const rep = capMatch(m, LP_INFORMAL[k]);
+      recordErr(m, rep, 'Qeyri-rəsmi (informal) ifadədir; rəsmi məktub üslubuna uyğun deyil.');
+      return rep;
+    });
+  });
+
+  // 8. Check required Salutation & Closing
+  const reqSal = currentScenario.salutation;
+  const reqSalClean = reqSal.replace(/,\s*$/, '').trim();
+  const hasExactSal = new RegExp('^\\s*' + reqSalClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*,?', 'i').test(normText);
+  const hasAnyDear = /^\s*dear\s+\S+/i.test(normText);
+  const noName = currentScenario.closing.startsWith('[');
+  const reqSignOff = expectedSignOff(reqSal);
+  const hasSignOff = /yours\s+(?:faithfully|sincerely)|sincerely|best\s+regards|kind\s+regards/i.test(normText);
+
+  const lines = normText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const lastLine = lines.length ? lines[lines.length - 1] : '';
+  let closingOk = true;
+  let closingIssue = '';
+
+  if (!hasExactSal) {
+    recordErr(hasAnyDear ? lines[0] : '[Salamlaşma yoxdur]', reqSal, 'Tapşırıqda tələb olunan salamlaşma dəqiq yazılmalıdır: "' + reqSal + '"');
+  }
+
+  if (noName) {
+    const signIdx = lines.findIndex(l => /^(?:yours\s+(?:faithfully|sincerely)|sincerely|kind\s+regards|regards)[,.]?$/i.test(l));
+    if (signIdx !== -1 && signIdx < lines.length - 1) {
+      const trailing = lines.slice(signIdx + 1).join(' ').trim();
+      if (trailing && !/^\[.*\]$/.test(trailing)) {
+        closingOk = false;
+        closingIssue = 'Bu tapşırıqda sonda ad yazmaq QADAĞANDIR ("' + trailing + '" silinməlidir).';
+        recordErr(trailing, '[Ad yazılmamalıdır]', closingIssue);
+      }
+    }
+  } else {
+    const nameRe = new RegExp(currentScenario.closing.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    if (!nameRe.test(normText)) {
+      closingOk = false;
+      closingIssue = 'Tapşırıqda verilən imza adı mütləq sonda qeyd olunmalıdır: "' + currentScenario.closing + '".';
+      recordErr(lastLine || '[İmza yoxdur]', reqSignOff + ' ' + currentScenario.closing, closingIssue);
+    }
+  }
+
+  // Ensure fixed letter has clean salutation and closing
+  fixed = fixed.trim();
+  if (!hasAnyDear) {
+    fixed = reqSal + '\n\n' + fixed;
+  } else if (!hasExactSal) {
+    fixed = fixed.replace(/^\s*Dear\s+[^\n]+/i, reqSal);
+  }
+  if (noName) {
+    fixed = fixed.replace(/((?:Yours\s+(?:faithfully|sincerely)|Sincerely|Kind\s+regards)[,.]?)\s*\r?\n[^\n]+$/i, '$1');
+  }
+  if (!hasSignOff) {
+    fixed += '\n\n' + reqSignOff + (noName ? '' : '\n' + currentScenario.closing);
+  } else if (!noName && !new RegExp(currentScenario.closing.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(fixed)) {
+    fixed += '\n' + currentScenario.closing;
+  }
+
+  // 9. Linking words check
+  const lowerNorm = normText.toLowerCase();
+  const foundLinkers = [];
+  const missingLinkers = [];
+  LP_LINKERS.forEach(item => {
+    const re = new RegExp('\\b' + item.w.replace(/\s+/g, '\\s+') + '\\b', 'i');
+    if (re.test(lowerNorm)) foundLinkers.push(item.label);
+    else missingLinkers.push(item.sug);
+  });
+
+  // 10. Topic / Content checks by letterType
+  let topicHits = 0;
+  if (currentType === 'application') {
+    if (/\b(apply|applying|application|position|role|job|internship|advertisement)\b/i.test(normText)) topicHits++;
+    if (/\b(experience|skill|skills|worked|study|student|university|organised|organized|computer|fluent|communicate|communication)\b/i.test(normText)) topicHits++;
+    if (/\b(fit|suitable|candidate|interview|opportunity|contribute|hear from you|hearing from you)\b/i.test(normText)) topicHits++;
+  } else if (currentType === 'apology') {
+    if (/\b(apologise|apologize|sorry|apology|regret|forgive)\b/i.test(normText)) topicHits++;
+    if (/\b(missed|absent|late|unable|unexpected|unwell|doctor|broke|mistake|accidentally|emergency)\b/i.test(normText)) topicHits++;
+    if (/\b(next|new|future|reschedule|arrange|avoid|steps|online|possibility|possible)\b/i.test(normText)) topicHits++;
+  } else {
+    if (/\b(complain|complaint|dissatisfied|disappointed|unhappy|poor|problem|issue)\b/i.test(normText)) topicHits++;
+    if (/\b(bought|purchased|ordered|stayed|enrolled|stopped|broken|wrong|crack|dirty|outdated|unhelpful|refused)\b/i.test(normText)) topicHits++;
+    if (/\b(refund|replace|replacement|repair|expect|request|resolve|action|reply)\b/i.test(normText)) topicHits++;
+  }
+
+  // 11. Scoring (out of 20)
+  let contentScore = Math.min(5, (wordCount >= 120 ? 2 : 1) + topicHits);
+  if (wordCount >= 130 && topicHits >= 2) contentScore = 5;
+
+  let structureScore = 2;
+  if (hasExactSal) structureScore += 1;
+  if (hasSignOff && closingOk) structureScore += 1;
+  if (lines.length >= 4) structureScore += 1;
+  structureScore = Math.min(5, structureScore);
+
+  const errPenalty = Math.min(3, Math.floor((errors.length + foundContractions.length) / 2));
+  let grammarScore = Math.max(2, 5 - errPenalty);
+  if (errors.length === 0 && foundContractions.length === 0) grammarScore = 5;
+
+  const formalHits = LP_FORMAL_WORDS.filter(w => lowerNorm.includes(w)).length;
+  let vocabScore = 2;
+  if (formalHits >= 4) vocabScore++;
+  if (formalHits >= 8) vocabScore++;
+  if (foundLinkers.length >= 2) vocabScore++;
+  vocabScore = Math.min(5, vocabScore);
+
+  const totalScore = contentScore + structureScore + grammarScore + vocabScore;
+  const scoreLevel = totalScore >= 13 ? 'good' : (totalScore >= 9 ? 'mid' : 'low');
+
+  const praise = [];
+  if (wordCount >= 120) praise.push('Söz sayı tələbini (' + wordCount + ' söz) uğurla yerinə yetirmisən.');
+  if (hasExactSal) praise.push('Tapşırıqda tələb olunan rəsmi salamlaşmanı ("' + reqSal + '") düzgün işlətmisən.');
+  if (foundContractions.length === 0) praise.push('Məktubda contraction işlətməmisən — rəsmi üslub qorunub.');
+  if (topicHits >= 3) praise.push('Tapşırığın bütün əsas məzmun bəndlərini aydın şəkildə əhatə etmisən.');
+  if (foundLinkers.length >= 2) praise.push('Məktubda məntiqi bağlayıcılardan (' + foundLinkers.slice(0, 4).join(', ') + ') yaxşı istifadə etmisən.');
+  if (!praise.length) praise.push('Mövzuya uyğun rəsmi məktub yazmağa yaxşı cəhd göstərmisən.');
+
+  const tips = [];
+  if (!hasExactSal) tips.push('Məktuba həmişə tapşırıqda verilən dəqiq salamlaşma ilə başla: "' + reqSal + '".');
+  if (!hasSignOff) tips.push('Məktubun sonunda "' + reqSignOff + '" ifadəsini əlavə etməyi unutma.');
+  if (!closingOk && closingIssue) tips.push(closingIssue);
+  if (lines.length < 4) tips.push('Məktubu aydın abzaslara böl: Giriş (məqsəd), Əsas hissə (detallar) və Yekun (gözlənti + sağollaşma).');
+  if (foundLinkers.length < 3) tips.push('Cümlələr arasında əlaqəni gücləndirmək üçün "Furthermore", "However", "Therefore" kimi bağlayıcılar əlavə et.');
+  if (!/look forward to hearing from you/i.test(normText)) {
+    tips.push('Rəsmi məktubu yekunlaşdırarkən "I look forward to hearing from you." cümləsi çox peşəkar səslənir.');
+  }
+
+  return {
+    score: totalScore + '/20',
+    score_level: scoreLevel,
+    rubric: {
+      content: {
+        score: contentScore + '/5',
+        comment: topicHits >= 3 ? 'Tapşırığın bütün şərtləri və məqsədi tam əhatə olunub.' : 'Mövzu aydındır, lakin tapşırıqdakı bütün alt-sualları daha dolğun açmaq olar.'
+      },
+      structure: {
+        score: structureScore + '/5',
+        comment: (hasExactSal && hasSignOff && closingOk) ? 'Salamlaşma, abzas bölgüsü və yekun imza qaydalara uyğundur.' : 'Salamlaşma, abzas bölgüsü və ya yekun imza hissəsinə diqqət yetir.'
+      },
+      grammar: {
+        score: grammarScore + '/5',
+        comment: (errors.length === 0 && foundContractions.length === 0) ? 'Cümlə quruluşu və qrammatika səliqəlidir.' : 'Aşağıda qeyd olunan qrammatik/orfoqrafik məqamları nəzərdən keçir.'
+      },
+      vocabulary: {
+        score: vocabScore + '/5',
+        comment: formalHits >= 6 ? 'Rəsmi işgüzar lüğət ehtiyatı (' + currentLevel + ' səviyyəsi üçün) çox yaxşıdır.' : 'Daha çox rəsmi ifadələr və bağlayıcı sözlər işlətməklə balı artıra bilərsən.'
+      }
+    },
+    praise: praise,
+    errors: errors.slice(0, 6),
+    contraction_check: {
+      found: foundContractions,
+      ok: foundContractions.length === 0
+    },
+    linking_words: {
+      found: foundLinkers,
+      missing_suggestions: missingLinkers.slice(0, 4)
+    },
+    style_tips: tips.slice(0, 4),
+    improved_letter: fixed
+  };
 }
 
 async function checkLetter() {
@@ -667,32 +1074,45 @@ async function checkLetter() {
   btn.innerHTML = '<span class="spinner"></span>Yoxlanılır...';
   panel.style.display = 'none';
 
-  const noName = currentScenario.closing.startsWith('[');
-  const requiredClosing = noName ? 'No name required — student must NOT write their name' : currentScenario.closing;
-
-  const systemPrompt = 'You are an English writing tutor for UNEC students at ' + currentLevel + ' (CEFR). Letter type: ' + currentType + '. Respond ONLY with valid JSON, no markdown:\n\n{"score":"X/20","score_level":"good|mid|low","rubric":{"content":{"score":"X/5","comment":"Az. dil"},"structure":{"score":"X/5","comment":"Az. dil"},"grammar":{"score":"X/5","comment":"Az. dil"},"vocabulary":{"score":"X/5","comment":"Az. dil"}},"praise":["specific point"],"errors":[{"wrong":"exact phrase","right":"correction","reason":"Az. explanation"}],"contraction_check":{"found":[],"ok":true},"linking_words":{"found":[],"missing_suggestions":["word — Az. example"]},"style_tips":["Az. tip"],"improved_letter":"full corrected letter"}\n\nRules: errors max 5 | contraction_check.ok=false if contractions found | score_level: good>=13, mid=9-12, low<9 | Be lenient and generous in scoring — these are beginner-level students; reward communication success and effort, do not heavily penalise minor grammar or vocabulary mistakes | all comments in Azerbaijani | improved_letter must have no contractions | for complaint letters check: problem description, emotional impact, action request';
-
-  const userMsg = 'Letter type: ' + currentType + ' | Level: ' + currentLevel + '\nTask: ' + currentScenario.task + '\nRequired salutation (must appear in letter): "' + currentScenario.salutation + '"\nRequired closing: "' + requiredClosing + '"\n\nStudent letter:\n"""\n' + letter + '\n"""';
+  let apiKey = '';
+  try { apiKey = (localStorage.getItem(LP_KEY_STORE) || '').trim(); } catch (e) {}
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 2500,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: userMsg }]
-      })
-    });
-    const data = await res.json();
-    const rawText = data.content.map(c => c.text || '').join('');
-    const clean = rawText.replace(/```json|```/g, '').trim();
-    const fb = JSON.parse(clean);
+    if (apiKey) {
+      const noName = currentScenario.closing.startsWith('[');
+      const requiredClosing = noName ? 'No name required — student must NOT write their name' : currentScenario.closing;
+      const systemPrompt = 'You are an English writing tutor for UNEC students at ' + currentLevel + ' (CEFR). Letter type: ' + currentType + '. Respond ONLY with valid JSON, no markdown:\n\n{"score":"X/20","score_level":"good|mid|low","rubric":{"content":{"score":"X/5","comment":"Az. dil"},"structure":{"score":"X/5","comment":"Az. dil"},"grammar":{"score":"X/5","comment":"Az. dil"},"vocabulary":{"score":"X/5","comment":"Az. dil"}},"praise":["specific point"],"errors":[{"wrong":"exact phrase","right":"correction","reason":"Az. explanation"}],"contraction_check":{"found":[],"ok":true},"linking_words":{"found":[],"missing_suggestions":["word — Az. example"]},"style_tips":["Az. tip"],"improved_letter":"full corrected letter"}\n\nRules: errors max 5 | contraction_check.ok=false if contractions found | score_level: good>=13, mid=9-12, low<9 | Be lenient and generous in scoring — these are beginner-level students; reward communication success and effort, do not heavily penalise minor grammar or vocabulary mistakes | all comments in Azerbaijani | improved_letter must have no contractions | for complaint letters check: problem description, emotional impact, action request';
+      const userMsg = 'Letter type: ' + currentType + ' | Level: ' + currentLevel + '\nTask: ' + currentScenario.task + '\nRequired salutation (must appear in letter): "' + currentScenario.salutation + '"\nRequired closing: "' + requiredClosing + '"\n\nStudent letter:\n---\n' + letter + '\n---';
+
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 2500,
+          system: systemPrompt,
+          messages: [{ role: 'user', content: userMsg }]
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const rawText = (data.content || []).map(c => c.text || '').join('');
+        const clean = rawText.replace(/```json|```/g, '').trim();
+        const fb = JSON.parse(clean);
+        renderFeedback(fb);
+        return;
+      }
+    }
+    const fb = evaluateOffline(letter);
     renderFeedback(fb);
   } catch (e) {
-    panel.style.display = 'block';
-    panel.innerHTML = '<div class="fb-body"><div class="error-msg">Xeta: ' + (e.message || 'Bilinmeyen xeta') + '. Yeniden ced et.</div></div>';
+    const fb = evaluateOffline(letter);
+    renderFeedback(fb);
   } finally {
     btn.disabled = false;
     btn.innerHTML = '✦ Məktubu Yoxla';
@@ -706,32 +1126,32 @@ function renderFeedback(fb) {
   let rubricHTML = '';
   if (fb.rubric) {
     const r = fb.rubric;
-    rubricHTML = '<div class="fb-section"><h3 style="color:var(--ink);font-family:\'DM Mono\',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:8px;">📊 A2 Rubrika Nəticəsi</h3><div class="rubric-grid"><div class="rubric-cell"><span class="rc-label rc-content">✅ Content ' + (r.content&&r.content.score||'') + '</span>' + (r.content&&r.content.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-structure">🔗 Structure ' + (r.structure&&r.structure.score||'') + '</span>' + (r.structure&&r.structure.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-grammar">⚙ Grammar ' + (r.grammar&&r.grammar.score||'') + '</span>' + (r.grammar&&r.grammar.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-vocab">📚 Vocabulary ' + (r.vocabulary&&r.vocabulary.score||'') + '</span>' + (r.vocabulary&&r.vocabulary.comment||'') + '</div></div></div>';
+    rubricHTML = '<div class="fb-section"><h3 style="color:var(--ink);font-family:\'DM Mono\',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:8px;">📊 ' + escHtml(currentLevel) + ' Rubrika Nəticəsi</h3><div class="rubric-grid"><div class="rubric-cell"><span class="rc-label rc-content">✅ Content ' + escHtml(r.content&&r.content.score||'') + '</span>' + escHtml(r.content&&r.content.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-structure">🔗 Structure ' + escHtml(r.structure&&r.structure.score||'') + '</span>' + escHtml(r.structure&&r.structure.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-grammar">⚙ Grammar ' + escHtml(r.grammar&&r.grammar.score||'') + '</span>' + escHtml(r.grammar&&r.grammar.comment||'') + '</div><div class="rubric-cell"><span class="rc-label rc-vocab">📚 Vocabulary ' + escHtml(r.vocabulary&&r.vocabulary.score||'') + '</span>' + escHtml(r.vocabulary&&r.vocabulary.comment||'') + '</div></div></div>';
   }
 
   let contrHTML = '';
   if (fb.contraction_check && !fb.contraction_check.ok && fb.contraction_check.found && fb.contraction_check.found.length) {
-    contrHTML = '<div class="fb-section"><h3 class="h3-error">✂ Contraction Xətası</h3><div class="err-block">Aşağıdakı contractionlar tapıldı: ' + fb.contraction_check.found.map(c => '<span class="wrong">' + c + '</span>').join(', ') + '<br><span class="reason">Formal məktubda heç vaxt contraction işlətmə. don\'t → do not, can\'t → cannot, it\'s → it is</span></div></div>';
+    contrHTML = '<div class="fb-section"><h3 class="h3-error">✂ Contraction Xətası</h3><div class="err-block">Aşağıdakı contractionlar tapıldı: ' + fb.contraction_check.found.map(c => '<span class="wrong">' + escHtml(c) + '</span>').join(', ') + '<br><span class="reason">Formal məktubda heç vaxt contraction işlətmə. don\'t → do not, can\'t → cannot, it\'s → it is</span></div></div>';
   }
 
   let errorsHTML = '';
   if (fb.errors && fb.errors.length) {
-    errorsHTML = '<div class="fb-section"><h3 class="h3-error">⚠ Səhvlər — Corrections</h3>' + fb.errors.map(e => '<div class="err-block"><span class="wrong">' + e.wrong + '</span> → <span class="right">' + e.right + '</span><span class="reason">' + e.reason + '</span></div>').join('') + '</div>';
+    errorsHTML = '<div class="fb-section"><h3 class="h3-error">⚠ Səhvlər — Corrections</h3>' + fb.errors.map(e => '<div class="err-block"><span class="wrong">' + escHtml(e.wrong) + '</span> → <span class="right">' + escHtml(e.right) + '</span><span class="reason">' + escHtml(e.reason) + '</span></div>').join('') + '</div>';
   }
 
   let linkHTML = '';
   if (fb.linking_words) {
     const lw = fb.linking_words;
-    const foundHTML = lw.found && lw.found.length ? '<div class="lw-found">' + lw.found.map(w => '<span class="lw-tag">' + w + '</span>').join('') + '</div>' : '<p class="lw-missing">Heç bir linking word tapılmadı.</p>';
-    const missHTML = lw.missing_suggestions && lw.missing_suggestions.length ? '<p style="font-size:12px;color:var(--gold);margin-top:12px;margin-bottom:4px;font-family:\'DM Mono\',monospace;letter-spacing:0.1em;">ƏLAVƏ EDƏ BİLƏRDİN</p><ul style="margin-top:4px">' + lw.missing_suggestions.map(s => '<li>' + s + '</li>').join('') + '</ul>' : '';
+    const foundHTML = lw.found && lw.found.length ? '<div class="lw-found">' + lw.found.map(w => '<span class="lw-tag">' + escHtml(w) + '</span>').join('') + '</div>' : '<p class="lw-missing">Heç bir linking word tapılmadı.</p>';
+    const missHTML = lw.missing_suggestions && lw.missing_suggestions.length ? '<p style="font-size:12px;color:var(--gold);margin-top:12px;margin-bottom:4px;font-family:\'DM Mono\',monospace;letter-spacing:0.1em;">ƏLAVƏ EDƏ BİLƏRDİN</p><ul style="margin-top:4px">' + lw.missing_suggestions.map(s => '<li>' + escHtml(s) + '</li>').join('') + '</ul>' : '';
     linkHTML = '<div class="fb-section"><h3 style="color:#4a6fa5;font-family:\'DM Mono\',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:8px;">🔗 Linking Words</h3><p style="font-size:12px;color:var(--gold);margin-bottom:4px;font-family:\'DM Mono\',monospace;letter-spacing:0.1em;">İSTİFADƏ EDİLƏNLƏR</p>' + foundHTML + missHTML + '</div>';
   }
 
-  const praiseHTML = fb.praise && fb.praise.length ? '<div class="fb-section"><h3 class="h3-praise">✓ Yaxşı tərəflər</h3><ul>' + fb.praise.map(p => '<li>' + p + '</li>').join('') + '</ul></div>' : '';
-  const tipsHTML = fb.style_tips && fb.style_tips.length ? '<div class="fb-section"><h3 class="h3-tip">💡 Məsləhətlər</h3><ul>' + fb.style_tips.map(t => '<li>' + t + '</li>').join('') + '</ul></div>' : '';
-  const rewriteHTML = fb.improved_letter ? '<div class="fb-section"><h3 class="h3-rewrite">✏ Düzəldilmiş Məktub</h3><div class="rewrite-block">' + fb.improved_letter + '</div></div>' : '';
+  const praiseHTML = fb.praise && fb.praise.length ? '<div class="fb-section"><h3 class="h3-praise">✓ Yaxşı tərəflər</h3><ul>' + fb.praise.map(p => '<li>' + escHtml(p) + '</li>').join('') + '</ul></div>' : '';
+  const tipsHTML = fb.style_tips && fb.style_tips.length ? '<div class="fb-section"><h3 class="h3-tip">💡 Məsləhətlər</h3><ul>' + fb.style_tips.map(t => '<li>' + escHtml(t) + '</li>').join('') + '</ul></div>' : '';
+  const rewriteHTML = fb.improved_letter ? '<div class="fb-section"><h3 class="h3-rewrite">✏ Düzəldilmiş Məktub</h3><div class="rewrite-block">' + escHtml(fb.improved_letter) + '</div></div>' : '';
 
-  panel.innerHTML = '<div class="fb-header"><h2>📋 Nəticə — Feedback</h2><span class="score-badge ' + scoreCls + '">Bal: ' + fb.score + '</span></div><div class="fb-body">' + praiseHTML + rubricHTML + contrHTML + errorsHTML + linkHTML + tipsHTML + rewriteHTML + '</div>';
+  panel.innerHTML = '<div class="fb-header"><h2>📋 Nəticə — Feedback</h2><span class="score-badge ' + scoreCls + '">Bal: ' + escHtml(fb.score) + '</span></div><div class="fb-body">' + praiseHTML + rubricHTML + contrHTML + errorsHTML + linkHTML + tipsHTML + rewriteHTML + '</div>';
 
   panel.style.display = 'block';
   panel.scrollIntoView({ behavior: 'smooth', block: 'start' });

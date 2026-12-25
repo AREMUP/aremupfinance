@@ -603,6 +603,7 @@
 
 <!-- START -->
 <div id="start-screen" class="screen active">
+  <div style="margin-bottom:18px;"><a href="index.html" style="color:var(--gold);text-decoration:none;font-size:14px;font-weight:500;">← Ana səhifə</a></div>
   <div class="badge">UNEC · 01223</div>
   <h1 class="main-title">Karyera<br>Planlaması</h1>
   <p class="subtitle">Yekun imtahan testinə hazırlaşmaq üçün random seçilmiş 50 sualı cavablandır</p>
@@ -1002,9 +1003,29 @@ function shuffle(arr) {
   return a;
 }
 
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+const K_KEEP_RE = /[abcde]\s*və\s*[abcde]\s*bənd|yuxarıdakı|aşağıdakıların hamısı/i;
+
 function startQuiz() {
-  // Pick 50 random questions
-  questions = shuffle(ALL_QUESTIONS).slice(0, 50);
+  // Pick 50 random questions and shuffle options cleanly
+  questions = shuffle(ALL_QUESTIONS).slice(0, 50).map(item => {
+    if (item.o.some(opt => K_KEEP_RE.test(opt))) {
+      return { q: item.q, o: [...item.o], a: item.a };
+    }
+    const indices = shuffle(item.o.map((_, idx) => idx));
+    return {
+      q: item.q,
+      o: indices.map(idx => item.o[idx]),
+      a: indices.indexOf(item.a)
+    };
+  });
   userAnswers = new Array(50).fill(null);
   currentQ = 0;
   secondsLeft = 50 * 60;
@@ -1070,7 +1091,7 @@ function renderQuestion() {
 
     li.innerHTML = `
       <div class="option-letter">${LETTERS[idx]}</div>
-      <div class="option-text">${opt}</div>
+      <div class="option-text">${escHtml(opt)}</div>
     `;
 
     if (answered === null) {
@@ -1083,7 +1104,7 @@ function renderQuestion() {
   document.getElementById('btn-prev').style.display = currentQ === 0 ? 'none' : '';
   const isLast = currentQ === 49;
   document.getElementById('btn-next').style.display = isLast ? 'none' : '';
-  document.getElementById('btn-finish').style.display = isLast ? '' : 'none';
+  document.getElementById('btn-finish').style.display = '';
 
   updateDots();
 }
@@ -1112,7 +1133,7 @@ function startTimer() {
     updateTimerDisplay();
     if (secondsLeft <= 0) {
       clearInterval(timerInterval);
-      finishQuiz();
+      finishQuiz(true);
     }
   }, 1000);
 }
@@ -1125,7 +1146,13 @@ function updateTimerDisplay() {
   el.className = secondsLeft <= 300 ? 'warning' : '';
 }
 
-function finishQuiz() {
+function finishQuiz(auto) {
+  if (!auto) {
+    const unanswered = userAnswers.filter(a => a === null).length;
+    if (unanswered > 0 && !confirm(`${unanswered} sual cavabsız qalıb. Testi bitirmək istəyirsiniz?`)) {
+      return;
+    }
+  }
   clearInterval(timerInterval);
 
   let correct = 0, wrong = 0, skip = 0;
@@ -1178,15 +1205,15 @@ function finishQuiz() {
 
     let ansHtml = '';
     if (isSkip) {
-      ansHtml = `<span class="r-label r-correct-text">Düzgün cavab:</span>${q.o[q.a]}`;
+      ansHtml = `<span class="r-label r-correct-text">Düzgün cavab:</span>${escHtml(q.o[q.a])}`;
     } else if (isCorrect) {
-      ansHtml = `<span class="r-label r-correct-text">✓ Düzgün:</span>${q.o[q.a]}`;
+      ansHtml = `<span class="r-label r-correct-text">✓ Düzgün:</span>${escHtml(q.o[q.a])}`;
     } else {
-      ansHtml = `<span class="r-label r-wrong-text">✗ Sizin:</span>${q.o[ua]} &nbsp;|&nbsp; <span class="r-label r-correct-text">Düzgün:</span>${q.o[q.a]}`;
+      ansHtml = `<span class="r-label r-wrong-text">✗ Sizin:</span>${escHtml(q.o[ua])} &nbsp;|&nbsp; <span class="r-label r-correct-text">Düzgün:</span>${escHtml(q.o[q.a])}`;
     }
 
     item.innerHTML = `
-      <div class="review-q">${i + 1}. ${q.q}</div>
+      <div class="review-q">${i + 1}. ${escHtml(q.q)}</div>
       <div class="review-ans">${ansHtml}</div>
     `;
     reviewList.appendChild(item);

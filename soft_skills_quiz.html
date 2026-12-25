@@ -530,9 +530,10 @@ body {
 <div class="screen active" id="welcome-screen">
   <div class="welcome-bg"></div>
   <div class="welcome-card">
+    <div style="text-align:left;margin-bottom:14px;"><a href="index.html" style="color:var(--accent2);text-decoration:none;font-size:13px;font-weight:500;">← Ana səhifə</a></div>
     <div class="badge">🎓 UNEC — Yekun İmtahan</div>
     <h1 class="welcome-title">Yumşaq Bacarıqlar<br>Test Quizi</h1>
-    <p class="welcome-subtitle">Yekun imtahana hazırlaşmaq üçün 300 sualdan random seçilmiş 50 sual — 50 dəqiqəlik vaxt limiti</p>
+    <p class="welcome-subtitle">Yekun imtahana hazırlaşmaq üçün <span id="bank-total-txt">304</span> sualdan random seçilmiş 50 sual — 50 dəqiqəlik vaxt limiti</p>
     <div class="info-grid">
       <div class="info-item">
         <div class="info-icon">📋</div>
@@ -546,7 +547,7 @@ body {
       </div>
       <div class="info-item">
         <div class="info-icon">🎲</div>
-        <div class="info-val">300</div>
+        <div class="info-val" id="bank-total-val">304</div>
         <div class="info-label">Sual bazası</div>
       </div>
       <div class="info-item">
@@ -580,9 +581,13 @@ body {
   <div class="quiz-body" id="quiz-body">
     <!-- questions rendered here -->
   </div>
-  <div class="quiz-footer">
+  <div class="quiz-footer" style="flex-wrap:wrap;gap:10px;">
     <div class="score-mini">Düzgün: <span id="live-score">0</span> / <span id="live-total">0</span></div>
-    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Növbəti →</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button class="btn-back" id="btn-prev" onclick="prevQuestion()">← Əvvəlki</button>
+      <button class="btn-back" id="btn-finish-early" onclick="confirmEndQuiz()">🏁 Bitir</button>
+      <button class="btn-next visible" id="btn-next" onclick="nextQuestion()">Növbəti →</button>
+    </div>
   </div>
 </div>
 
@@ -664,16 +669,24 @@ function shuffle(arr) {
   return a;
 }
 
+document.getElementById('bank-total-txt').textContent = ALL_QUESTIONS.length;
+document.getElementById('bank-total-val').textContent = ALL_QUESTIONS.length;
+
+const SS_KEEP_RE = /hamısı|heç biri|bütün variantlar|hər ikisi/i;
+
 function startQuiz() {
   quizQuestions = shuffle(ALL_QUESTIONS).slice(0, 50).map(q => ({
     ...q,
-    shuffledOptions: shuffle(q.options)
+    shuffledOptions: q.options.some(o => SS_KEEP_RE.test(o)) ? [...q.options] : shuffle(q.options)
   }));
   currentIdx = 0;
   userAnswers = new Array(50).fill(null);
   correctCount = 0;
   timeLeft = 50 * 60;
   quizFinished = false;
+
+  const ring = document.getElementById('ring-fill');
+  if (ring) ring.style.strokeDashoffset = '326.7';
 
   showScreen('quiz-screen');
   buildNavDots();
@@ -752,12 +765,14 @@ function renderQuestion() {
     '<div class="options-list">' + optHtml + '</div>' +
     fbHtml;
 
+  const prevBtn = document.getElementById('btn-prev');
+  if (prevBtn) prevBtn.disabled = (currentIdx === 0);
   const nextBtn = document.getElementById('btn-next');
-  if (answered) {
-    nextBtn.classList.add('visible');
-    nextBtn.textContent = currentIdx < 49 ? 'Növbəti →' : '🏁 Bitir';
+  nextBtn.classList.add('visible');
+  if (currentIdx < 49) {
+    nextBtn.textContent = answered ? 'Növbəti →' : 'Keç →';
   } else {
-    nextBtn.classList.remove('visible');
+    nextBtn.textContent = '🏁 Bitir';
   }
 
   const answered2 = userAnswers.filter(a => a !== null).length;
@@ -774,7 +789,7 @@ function escHtml(str) {
 }
 
 function selectAnswer(optIdx) {
-  if (userAnswers[currentIdx] !== null) return;
+  if (quizFinished || userAnswers[currentIdx] !== null) return;
   const q = quizQuestions[currentIdx];
   const chosen = q.shuffledOptions[optIdx];
   userAnswers[currentIdx] = chosen;
@@ -783,13 +798,29 @@ function selectAnswer(optIdx) {
   renderQuestion();
 }
 
+function prevQuestion() {
+  if (currentIdx > 0) {
+    currentIdx--;
+    renderQuestion();
+    updateDots();
+  }
+}
+
+function confirmEndQuiz() {
+  const skipped = userAnswers.filter(a => a === null).length;
+  if (skipped > 0 && !confirm(`${skipped} sual cavabsız qalıb. Quizi bitirmək istəyirsiniz?`)) {
+    return;
+  }
+  endQuiz();
+}
+
 function nextQuestion() {
   if (currentIdx < 49) {
     currentIdx++;
     renderQuestion();
     updateDots();
   } else {
-    endQuiz();
+    confirmEndQuiz();
   }
 }
 

@@ -30,6 +30,7 @@
 </head>
 <body>
 
+<div style="margin-bottom:10px;"><a href="index.html" style="color:#0b3d91;text-decoration:none;font-size:14px;font-weight:bold;">&larr; Ana səhifə (Portal)</a></div>
 <div id="quiz-container">
     <div class="hero">
         <div class="badge">UNEC &middot; Finance</div>
@@ -552,16 +553,34 @@ const allQuestions = [
 
 let selectedQuestions = [];
 let userAnswers = {};
+let isSubmitted = false;
+
+function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function escHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
 
 function startQuiz() {
-    // 500 sualı qarışdırıb ilk 30-nu seçirik
-    const shuffledQuestions = [...allQuestions].sort(() => 0.5 - Math.random()).slice(0, 30);
+    // 500 sualı Fisher-Yates ilə qarışdırıb ilk 30-nu seçirik
+    const shuffledQuestions = shuffleArray(allQuestions).slice(0, 30);
     
-    // Seçilmiş 30 sualın HƏM ÖZÜNÜ, HƏM DƏ VARİANTLARINI qarışdırırıq (A cavabları həmişə A olmasın deyə)
+    // Seçilmiş 30 sualın variantlarını indekslə qarışdırırıq
     selectedQuestions = shuffledQuestions.map(q => {
-        let correctText = q.o[q.a]; // Əsl düzgün cavabın mətni
-        let shuffledOptions = [...q.o].sort(() => 0.5 - Math.random()); // Variantları qarışdır
-        let newCorrectIndex = shuffledOptions.indexOf(correctText); // Düzgün cavabın yeni yerini tap
+        const indices = shuffleArray(q.o.map((_, idx) => idx));
+        const shuffledOptions = indices.map(idx => q.o[idx]);
+        const newCorrectIndex = indices.indexOf(q.a);
         
         return {
             q: q.q,
@@ -571,30 +590,39 @@ function startQuiz() {
     });
 
     userAnswers = {};
-    let html = `<h3>UNEC Finance &middot; Forrest Gump &mdash; 30 random questions</h3>`;
+    isSubmitted = false;
+    let html = `<div id="score-board-slot"></div><h3>UNEC Finance &middot; Forrest Gump &mdash; 30 random questions</h3>`;
     
     selectedQuestions.forEach((q, index) => {
         html += `
             <div class="card" id="q-box-${index}">
-                <p><strong>${index + 1}. ${q.q}</strong></p>
+                <p><strong>${index + 1}. ${escHtml(q.q)}</strong></p>
                 ${q.o.map((opt, i) => `
                     <label class="option" id="opt-${index}-${i}">
-                        <input type="radio" name="q${index}" value="${i}" onchange="selectOption(${index}, ${i})"> ${opt}
+                        <input type="radio" name="q${index}" value="${i}" onchange="selectOption(${index}, ${i})"> ${escHtml(opt)}
                     </label>
                 `).join('')}
             </div>
         `;
     });
 
-    html += `<button onclick="submitQuiz()">Show Results</button>`;
+    html += `<button id="submit-btn" onclick="submitQuiz()">Show Results</button>`;
     document.getElementById('quiz-container').innerHTML = html;
+    window.scrollTo(0, 0);
 }
 
 function selectOption(qIndex, optIndex) {
+    if (isSubmitted) return;
     userAnswers[qIndex] = optIndex;
 }
 
 function submitQuiz() {
+    if (isSubmitted) return;
+    const unanswered = selectedQuestions.length - Object.keys(userAnswers).length;
+    if (unanswered > 0 && !confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) {
+        return;
+    }
+    isSubmitted = true;
     let score = 0;
 
     selectedQuestions.forEach((q, index) => {
@@ -612,16 +640,22 @@ function submitQuiz() {
         }
     });
 
-    const scoreHTML = `
+    // Lock all radio inputs without wiping their checked state
+    document.querySelectorAll('#quiz-container input[type="radio"]').forEach(inp => {
+        inp.disabled = true;
+    });
+    const submitBtn = document.getElementById('submit-btn');
+    if (submitBtn) submitBtn.style.display = 'none';
+
+    const pct = Math.round((score / selectedQuestions.length) * 100);
+    document.getElementById('score-board-slot').innerHTML = `
         <div class="card" id="score-board">
             <h2>Test Finished!</h2>
-            <p>Your score: <strong>${score}</strong> out of 30.</p>
+            <p>Your score: <strong>${score}</strong> out of ${selectedQuestions.length} (${pct}%).</p>
             <button onclick="startQuiz()">Try Another 30 Random Questions</button>
         </div>
-    ` + document.getElementById('quiz-container').innerHTML;
-
-    document.getElementById('quiz-container').innerHTML = scoreHTML;
-    window.scrollTo(0, 0); // Səhifənin ən yuxarısına qayıdır
+    `;
+    window.scrollTo(0, 0);
 }
 </script>
 

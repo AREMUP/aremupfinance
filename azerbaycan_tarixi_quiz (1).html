@@ -533,12 +533,14 @@
   }
 
   .dot {
-    width: 8px; height: 8px;
+    width: 10px; height: 10px;
     border-radius: 50%;
     background: var(--border);
     flex-shrink: 0;
-    transition: background 0.3s;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
   }
+  .dot:hover { transform: scale(1.3); }
 
   .dot.answered-correct { background: var(--correct); }
   .dot.answered-wrong { background: var(--wrong); }
@@ -550,6 +552,7 @@
 
 <!-- INTRO -->
 <div id="intro-screen" class="screen active">
+  <div style="margin-bottom:20px;"><a href="index.html" style="color:var(--accent);text-decoration:none;font-size:14px;font-weight:600;">← Ana səhifə</a></div>
   <div class="intro-emblem">🏛️</div>
   <div class="intro-title">Azərbaycanın Tarixi</div>
   <div class="intro-subtitle">Yekun İmtahan Testi · UNEC</div>
@@ -923,6 +926,7 @@ let answers = {}; // idx -> chosen option index
 let correctAnswers = {}; // idx -> bool
 let timerInterval = null;
 let secondsLeft = 50 * 60;
+let isFinished = false;
 const TOTAL_Q = 50;
 const TOTAL_SECONDS = 50 * 60;
 const CIRCUMFERENCE = 2 * Math.PI * 23; // r=23
@@ -930,6 +934,14 @@ const CIRCUMFERENCE = 2 * Math.PI * 23; // r=23
 // ============================================================
 //  UTILITIES
 // ============================================================
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -942,11 +954,13 @@ function shuffle(arr) {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
 }
 
 function formatTime(s) {
-  const m = Math.floor(s / 60);
-  const sec = s % 60;
+  const cl = Math.max(0, s);
+  const m = Math.floor(cl / 60);
+  const sec = cl % 60;
   return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
 }
 
@@ -959,10 +973,8 @@ document.getElementById('total-pool').textContent = ALL_QUESTIONS.length;
 //  START
 // ============================================================
 function startQuiz() {
-  // Pick 50 random questions, shuffle their options
   const pool = shuffle(ALL_QUESTIONS).slice(0, TOTAL_Q);
   questions = pool.map(q => {
-    // Create index mapping for shuffled options
     const indices = shuffle([...Array(q.opts.length).keys()]);
     const shuffledOpts = indices.map(i => q.opts[i]);
     const newAns = indices.indexOf(q.ans);
@@ -973,10 +985,9 @@ function startQuiz() {
   correctAnswers = {};
   currentIdx = 0;
   secondsLeft = TOTAL_SECONDS;
+  isFinished = false;
 
-  // Build mini-progress dots
   buildMiniProgress();
-
   showScreen('quiz-screen');
   renderQuestion();
   startTimer();
@@ -992,6 +1003,8 @@ function buildMiniProgress() {
     const dot = document.createElement('div');
     dot.className = 'dot';
     dot.id = `dot-${i}`;
+    dot.title = `Sual ${i + 1}`;
+    dot.onclick = () => { currentIdx = i; renderQuestion(); };
     container.appendChild(dot);
   }
 }
@@ -1014,28 +1027,28 @@ function updateDots() {
 // ============================================================
 function renderQuestion() {
   const q = questions[currentIdx];
+  const chosen = answers[currentIdx];
+  const badgeSuffix = isFinished && chosen === undefined ? ' · Buraxılıb' : '';
   document.getElementById('q-current').textContent = currentIdx + 1;
-  document.getElementById('q-badge').textContent = `Sual ${currentIdx + 1}`;
+  document.getElementById('q-badge').textContent = `Sual ${currentIdx + 1}${badgeSuffix}`;
   document.getElementById('q-text').textContent = q.q;
 
   const progress = ((currentIdx + 1) / TOTAL_Q) * 100;
   document.getElementById('progress-bar').style.width = progress + '%';
 
-  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
   const container = document.getElementById('options-container');
   container.innerHTML = '';
 
   q.opts.forEach((opt, i) => {
     const btn = document.createElement('button');
     btn.className = 'option-btn';
-    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${escHtml(opt)}</span>`;
 
-    const chosen = answers[currentIdx];
-    if (chosen !== undefined) {
+    if (chosen !== undefined || isFinished) {
       btn.disabled = true;
       if (i === q.ans) btn.classList.add('correct');
-      if (i === chosen && chosen !== q.ans) btn.classList.add('wrong');
-      if (i === chosen && chosen === q.ans) btn.classList.add('correct');
+      if (chosen !== undefined && i === chosen && chosen !== q.ans) btn.classList.add('wrong');
     } else {
       btn.onclick = () => selectAnswer(i);
     }
@@ -1045,8 +1058,20 @@ function renderQuestion() {
 
   // Nav buttons
   document.getElementById('btn-prev').disabled = currentIdx === 0;
-  document.getElementById('btn-next').textContent = currentIdx === TOTAL_Q - 1 ? 'Bitir ✓' : 'Növbəti →';
-  document.getElementById('btn-next').onclick = currentIdx === TOTAL_Q - 1 ? () => finishQuiz(false) : () => goQuestion(1);
+  const skipBtn = document.getElementById('btn-skip');
+  if (isFinished) {
+    skipBtn.disabled = false;
+    skipBtn.textContent = '📊 Nəticəyə Qayıt';
+    skipBtn.onclick = () => showScreen('result-screen');
+    document.getElementById('btn-next').textContent = currentIdx === TOTAL_Q - 1 ? '📊 Nəticə' : 'Növbəti →';
+    document.getElementById('btn-next').onclick = currentIdx === TOTAL_Q - 1 ? () => showScreen('result-screen') : () => goQuestion(1);
+  } else {
+    skipBtn.textContent = 'Keç →';
+    skipBtn.disabled = currentIdx === TOTAL_Q - 1;
+    skipBtn.onclick = skipQuestion;
+    document.getElementById('btn-next').textContent = currentIdx === TOTAL_Q - 1 ? 'Bitir ✓' : 'Növbəti →';
+    document.getElementById('btn-next').onclick = currentIdx === TOTAL_Q - 1 ? () => finishQuiz(false) : () => goQuestion(1);
+  }
 
   updateDots();
   updateScoreLive();
@@ -1056,7 +1081,7 @@ function renderQuestion() {
 //  SELECT ANSWER
 // ============================================================
 function selectAnswer(i) {
-  if (answers[currentIdx] !== undefined) return;
+  if (isFinished || answers[currentIdx] !== undefined) return;
   answers[currentIdx] = i;
   correctAnswers[currentIdx] = (i === questions[currentIdx].ans);
   renderQuestion();
@@ -1100,6 +1125,7 @@ function startTimer() {
     updateTimerDisplay();
     if (secondsLeft <= 0) {
       clearInterval(timerInterval);
+      isFinished = true;
       showScreen('timeout-screen');
     }
   }, 1000);
@@ -1124,6 +1150,13 @@ function updateTimerDisplay() {
 //  FINISH
 // ============================================================
 function finishQuiz(timedOut) {
+  if (!timedOut && !isFinished) {
+    const unanswered = TOTAL_Q - Object.keys(answers).length;
+    if (unanswered > 0 && !confirm(`${unanswered} sual cavabsız qalıb. Testi bitirmək istəyirsiniz?`)) {
+      return;
+    }
+  }
+  isFinished = true;
   clearInterval(timerInterval);
 
   const correct = Object.values(correctAnswers).filter(Boolean).length;

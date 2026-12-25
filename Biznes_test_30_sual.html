@@ -135,7 +135,10 @@ function startScreen(){
     }, 500);
     quizScreen(true);
   };
+  var homeLink = el('a', { href: 'index.html', class: 'small muted', text: '← Ana səhifə' });
+  homeLink.style.cssText = 'display:inline-block;margin-bottom:10px;text-decoration:none;';
   show(el('div', { class: 'card start' },
+    homeLink,
     el('h1', { text: 'Biznesin əsasları' }),
     el('div', { class: 'muted', text: 'Fənn 00200 · Test' }),
     el('p', { text: BANK.length + ' sualdan təsadüfi seçilmiş ' + SIZE + ' sual. Hər sualın bir düzgün cavabı var. Nəticə test bitdikdən sonra göstərilir.' }),
