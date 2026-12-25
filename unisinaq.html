@@ -1,0 +1,3977 @@
+<!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AREMUP Finance — Qeydiyyatsız və 100% oflayn işləyən sınaq imtahanı və yazılı imtahan hazırlıq platforması (PDF, DOC, DOCX, TXT).">
+<title>AREMUP FINANCE — Sınaq imtahanı</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --surface: #ffffff;
+    --surface-soft: #f5f8f6;
+    --surface-muted: #eef2ef;
+    --border: #e3e7e4;
+    --border-dash: #94ada4;
+    --text: #14201d;
+    --muted: #667570;
+    --accent: #0d4a3e;
+    --accent-hover: #09382f;
+    --accent-soft: #e8f1ee;
+    --accent-text: #ffffff;
+    --plan-bg: #0b483c;
+    --plan-text: #ffffff;
+    --plan-muted: rgba(255, 255, 255, 0.78);
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --shadow: 0 2px 12px rgba(13, 38, 31, 0.04);
+    --radius-lg: 18px;
+    --radius-md: 12px;
+  }
+
+  body.dark {
+    --bg: #0e1419;
+    --surface: #151e26;
+    --surface-soft: #19252e;
+    --surface-muted: #202e39;
+    --border: #263642;
+    --border-dash: #3e5c55;
+    --text: #edf3f1;
+    --muted: #8fa29c;
+    --accent: #176b5a;
+    --accent-hover: #1e8470;
+    --accent-soft: rgba(23, 107, 90, 0.24);
+    --accent-text: #ffffff;
+    --plan-bg: #0d3d33;
+    --plan-text: #f1f7f5;
+    --plan-muted: rgba(241, 247, 245, 0.76);
+    --ok: #4ade80;
+    --ok-bg: rgba(34, 197, 94, 0.16);
+    --bad: #f87171;
+    --bad-bg: rgba(239, 68, 68, 0.16);
+    --warn: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.16);
+    --shadow: 0 6px 22px rgba(0, 0, 0, 0.32);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .page-wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 22px 24px 64px;
+  }
+
+  /* HEADER */
+  header.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.32rem;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .home-link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: 0.16s;
+  }
+
+  .home-link:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .circle-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.16s;
+  }
+
+  .circle-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .lang-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .lang-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* MODE TABS */
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.93rem;
+    cursor: pointer;
+    transition: 0.18s;
+  }
+
+  .mode-pill:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .mode-pill.active {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(13, 74, 62, 0.2);
+  }
+
+  .file-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .file-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .file-chip.active {
+    border-color: var(--accent);
+    color: var(--text);
+    background: var(--accent-soft);
+  }
+
+  .file-chip .del-x {
+    opacity: 0.65;
+    font-weight: 800;
+    padding: 0 2px;
+  }
+
+  .file-chip .del-x:hover {
+    opacity: 1;
+    color: var(--bad);
+  }
+
+  /* TOP DASHBOARD ROW */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1.48fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 820px) {
+    .dash-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stats-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .stats-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .current-doc-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .cards-btn {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid transparent;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 0.87rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.16s;
+    flex-shrink: 0;
+  }
+
+  body.dark .cards-btn {
+    color: #5eead4;
+  }
+
+  .cards-btn:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .cards-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 500px) {
+    .metrics-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .metric-box .m-lbl {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .metric-box .m-val {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: var(--text);
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-muted);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* PLAN CARD */
+  .plan-card {
+    background: var(--plan-bg);
+    color: var(--plan-text);
+    border-radius: var(--radius-lg);
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .plan-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .plan-date-lbl {
+    font-size: 0.85rem;
+    color: var(--plan-muted);
+    font-weight: 500;
+  }
+
+  .plan-date-input {
+    background: #ffffff;
+    color: #14201d;
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .plan-body h3 {
+    font-size: 1.32rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .plan-body p {
+    font-size: 0.89rem;
+    color: var(--plan-muted);
+    line-height: 1.45;
+  }
+
+  /* SECTION CARDS (01, 02, 03) */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .step-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body.dark .step-num {
+    color: #5eead4;
+  }
+
+  .step-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+
+  /* DROPZONE */
+  .upload-zone {
+    border: 1.5px dashed var(--border-dash);
+    background: var(--surface-soft);
+    border-radius: 14px;
+    padding: 34px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.18s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .upload-icon {
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+
+  body.dark .upload-icon {
+    color: #5eead4;
+  }
+
+  .upload-filename {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .upload-hint {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.16s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: var(--surface-muted);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-weight: 600;
+    font-size: 0.87rem;
+    cursor: pointer;
+    transition: 0.16s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  .raw-editor-details {
+    margin-top: 14px;
+  }
+
+  .raw-editor-toggle {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+  }
+
+  .raw-editor-toggle:hover {
+    color: var(--text);
+  }
+
+  .raw-editor-box {
+    display: none;
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+  }
+
+  .raw-editor-box.open {
+    display: block;
+  }
+
+  .input-ctrl, textarea.input-ctrl, select.input-ctrl {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.16s;
+  }
+
+  .input-ctrl:focus {
+    border-color: var(--accent);
+  }
+
+  .cross-mode-banner {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 11px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-size: 0.87rem;
+    font-weight: 600;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cross-mode-banner.show {
+    display: flex;
+  }
+
+  /* STEP 02 CONFIG CONTROLS */
+  .cfg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .cfg-field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .pill-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .opt-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .opt-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .range-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .checks-inline {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .chk-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .chk-label input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+  }
+
+  /* STEP 03: ITEMS LIST & ATTEMPTS */
+  .sub-tabs {
+    display: inline-flex;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .sub-tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sub-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  .filter-toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .filter-toolbar .input-ctrl {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .item-row {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    transition: 0.15s;
+  }
+
+  .item-row-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .item-num {
+    font-weight: 800;
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  body.dark .item-num {
+    color: #5eead4;
+  }
+
+  .star-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 9px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .star-btn.starred {
+    color: var(--warn);
+    border-color: var(--warn);
+    background: var(--warn-bg);
+  }
+
+  .mini-opt {
+    margin-top: 6px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.86rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mini-opt.is-ans {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  /* ACTIVE RUNNER VIEWS (TEST / WRITTEN / FLASHCARDS) */
+  .screen-view {
+    display: none;
+  }
+
+  .screen-view.active {
+    display: block;
+  }
+
+  .runner-top {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 22px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+
+  .timer-badge {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.95rem;
+  }
+
+  body.dark .timer-badge {
+    color: #5eead4;
+  }
+
+  .timer-badge.danger {
+    background: var(--bad-bg);
+    color: var(--bad);
+  }
+
+  .runner-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 880px) {
+    .runner-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .question-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    box-shadow: var(--shadow);
+  }
+
+  .q-stem-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.55;
+    margin: 14px 0 20px;
+    white-space: pre-wrap;
+  }
+
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .choice-key {
+    width: 27px;
+    height: 27px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+
+  .choice-btn.picked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .choice-btn.picked .choice-key {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .choice-btn.right {
+    border-color: var(--ok) !important;
+    background: var(--ok-bg) !important;
+  }
+
+  .choice-btn.right .choice-key {
+    background: var(--ok) !important;
+    color: #fff !important;
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--bad) !important;
+    background: var(--bad-bg) !important;
+  }
+
+  .choice-btn.wrong .choice-key {
+    background: var(--bad) !important;
+    color: #fff !important;
+  }
+
+  .palette-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 20px;
+  }
+
+  .pal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+    gap: 6px;
+    max-height: 310px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+
+  .pal-btn {
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .pal-btn.cur {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .pal-btn.done {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  body.dark .pal-btn.done {
+    color: #5eead4;
+  }
+
+  .pal-btn.ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .pal-btn.bad {
+    background: var(--bad-bg);
+    color: var(--bad);
+    border-color: var(--bad);
+  }
+
+  /* WRITTEN EXAM ANSWER AREA */
+  .written-textarea {
+    width: 100%;
+    min-height: 230px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    line-height: 1.65;
+    resize: vertical;
+    outline: none;
+  }
+
+  .written-textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .rubric-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .score-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .score-pill.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* FLASHCARDS */
+  .flashcard-stage {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .flashcard-face {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    min-height: 290px;
+    padding: 34px 30px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.16s, border-color 0.16s;
+  }
+
+  .flashcard-face:hover {
+    border-color: var(--accent);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 99;
+    background: var(--accent);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 11px;
+    font-size: 0.87rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    display: none;
+  }
+
+  .toast.show {
+    display: block;
+  }
+
+  .empty-hint {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand-left">
+      <a href="unisinaq.html" class="brand-mark">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>AREMUP FINANCE</span>
+      </a>
+      <a href="index.html" class="home-link" id="lblHomeLink">← Ana səhifə</a>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="circle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Tema">
+        <svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <div class="lang-pill" role="group" aria-label="Dil seçimi">
+        <button type="button" class="lang-btn active" data-lang="az" onclick="setLang('az')">AZ</button>
+        <button type="button" class="lang-btn" data-lang="ru" onclick="setLang('ru')">RU</button>
+        <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== DASHBOARD SCREEN ==================== -->
+  <div id="screen-dashboard" class="screen-view active">
+
+    <!-- MODE PILLS + USER UPLOADED FILE SWITCHER -->
+    <div class="mode-bar">
+      <div class="mode-tabs">
+        <button type="button" class="mode-pill" id="tabTestsBtn" onclick="switchMainMode('tests')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span data-i18n="modeTests">Testlər</span>
+        </button>
+        <button type="button" class="mode-pill active" id="tabWrittenBtn" onclick="switchMainMode('written')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span data-i18n="modeWritten">Yazılı imtahan</span>
+        </button>
+      </div>
+
+      <div class="file-chips" id="userFilesBar"></div>
+    </div>
+
+    <!-- TOP STATS + STUDY PLAN ROW -->
+    <div class="dash-grid">
+      <div class="stats-card">
+        <div class="stats-card-head">
+          <div class="current-doc-title" id="currentDocName">Fayl seçilməyib</div>
+          <button type="button" class="cards-btn" id="openCardsBtn" onclick="openFlashcards()" data-i18n="btnCards">Kartlar</button>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <div class="m-lbl" data-i18n="statSeen">Baxılıb</div>
+            <div class="m-val" id="valSeen">0 / 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-lbl" data-i18n="statUnanswered">Cavabsız</div>
+            <div class="m-val" id="valUnanswered">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-lbl" data-i18n="statStarred">Seçilmiş</div>
+            <div class="m-val" id="valStarred">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-lbl" data-i18n="statAttempts">Cəhdlər</div>
+            <div class="m-val" id="valAttempts">0</div>
+          </div>
+        </div>
+
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="mainProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-top">
+          <span class="plan-date-lbl" data-i18n="examDateLbl">İmtahan tarixi</span>
+          <input type="date" class="plan-date-input" id="examDateInput" onchange="onExamDateChange()">
+        </div>
+        <div class="plan-body">
+          <h3 data-i18n="planTitle">Hazırlıq planı</h3>
+          <p id="planSummaryText">Yükü bölmək üçün tarix seçin.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 01: FILE UPLOAD & TEXT EDITOR -->
+    <section class="step-card">
+      <div class="step-head">
+        <div class="step-title-wrap">
+          <span class="step-num">01</span>
+          <h2 class="step-title" id="step01Title">İmtahan mövzuları</h2>
+        </div>
+      </div>
+
+      <div class="upload-zone" id="uploadDropzone" onclick="document.getElementById('hiddenFileInput').click()">
+        <input type="file" id="hiddenFileInput" accept=".pdf,.doc,.docx,.txt,.json" hidden onchange="onFilePicked(event)">
+        <div class="upload-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="upload-filename" id="dropzoneFileLabel">Faylı bura sürüşdürün və ya seçin</div>
+        <div class="upload-hint" id="dropzoneHintText">PDF / DOC / DOCX / TXT · hər sətirdə bir mövzu</div>
+        <button type="button" class="btn-primary" style="margin-top:6px;" onclick="event.stopPropagation(); document.getElementById('hiddenFileInput').click();" data-i18n="btnChooseFile">Fayl seç</button>
+      </div>
+
+      <div class="cross-mode-banner" id="crossModeBanner">
+        <span id="crossModeText"></span>
+        <button type="button" class="btn-primary btn-sm" id="crossModeSwitchBtn"></button>
+      </div>
+
+      <div class="raw-editor-details">
+        <button type="button" class="raw-editor-toggle" onclick="toggleRawEditor()">
+          <span id="rawEditorArrow">▸</span>
+          <span data-i18n="toggleEditText">Mətni əlavə et və ya dəyiş</span>
+        </button>
+        <div class="raw-editor-box" id="rawEditorBox">
+          <div style="margin-bottom:10px;">
+            <input type="text" id="manualDocTitleInput" class="input-ctrl" placeholder="Fənn və ya sənəd adı (məs: Mikroiqtisadiyyat.pdf)">
+          </div>
+          <textarea id="manualRawTextarea" class="input-ctrl" rows="8" placeholder=""></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap;">
+            <span style="font-size:0.8rem; color:var(--muted);" id="rawFormatHelper"></span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-secondary btn-sm" onclick="clearCurrentDoc()" data-i18n="btnClear">Təmizlə</button>
+              <button type="button" class="btn-primary btn-sm" onclick="saveManualText()" data-i18n="btnSaveText">Yadda saxla</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 02: SESSION CONFIGURATION & LAUNCH -->
+    <section class="step-card">
+      <div class="step-head">
+        <div class="step-title-wrap">
+          <span class="step-num">02</span>
+          <h2 class="step-title" id="step02Title" data-i18n="step02Heading">Sınaq parametrləri</h2>
+        </div>
+      </div>
+
+      <div class="cfg-grid">
+        <div class="cfg-field" id="subModeFieldWrap">
+          <label data-i18n="lblRunFormat">Çalışma rejimi</label>
+          <div class="pill-group" id="runFormatPills">
+            <button type="button" class="opt-pill active" data-rf="exam" onclick="setRunFormat('exam')" id="rfExamBtn">Sınaq imtahanı</button>
+            <button type="button" class="opt-pill" data-rf="practice" onclick="setRunFormat('practice')" id="rfPracticeBtn">Məşq (dərhal cavab)</button>
+          </div>
+        </div>
+
+        <div class="cfg-field">
+          <label data-i18n="lblSourceFilter">Mənbə filtri</label>
+          <select id="cfgPoolSelect" class="input-ctrl">
+            <option value="all" data-i18n="poolAll">Bütün siyahı (aralıq üzrə)</option>
+            <option value="unseen" data-i18n="poolUnseen">Yalnız baxılmayanlar</option>
+            <option value="unanswered" data-i18n="poolUnanswered">Yalnız cavabsız / səhvlər</option>
+            <option value="starred" data-i18n="poolStarred">Yalnız seçilmişlər (★)</option>
+          </select>
+        </div>
+
+        <div class="cfg-field">
+          <label data-i18n="lblRange">Sual / Mövzu aralığı</label>
+          <div class="range-inputs">
+            <input type="number" id="cfgRangeFrom" class="input-ctrl" min="1" value="1">
+            <span style="color:var(--muted);">–</span>
+            <input type="number" id="cfgRangeTo" class="input-ctrl" min="1" value="1">
+          </div>
+        </div>
+
+        <div class="cfg-field">
+          <label id="lblCountField" data-i18n="lblCount">Sınaqdakı say</label>
+          <select id="cfgCountSelect" class="input-ctrl"></select>
+        </div>
+
+        <div class="cfg-field">
+          <label data-i18n="lblTimer">Vaxt limiti</label>
+          <select id="cfgTimerSelect" class="input-ctrl">
+            <option value="0" data-i18n="timerNone">Limitsiz</option>
+            <option value="30">30 dəq</option>
+            <option value="45">45 dəq</option>
+            <option value="60" selected>60 dəq</option>
+            <option value="90">90 dəq</option>
+            <option value="120">120 dəq</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checks-inline">
+        <label class="chk-item chk-label">
+          <input type="checkbox" id="cfgShuffleItems" checked>
+          <span data-i18n="chkShuffleQ">Təsadüfi sıra ilə qarışdır</span>
+        </label>
+        <label class="chk-item chk-label" id="cfgShuffleOptsWrap" style="display:none;">
+          <input type="checkbox" id="cfgShuffleOpts" checked>
+          <span data-i18n="chkShuffleOpt">Variantları qarışdır</span>
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn-primary" id="startSessionBtn" onclick="launchSession()">
+          <span id="startBtnLabel">Sınağa başla →</span>
+        </button>
+        <button type="button" class="btn-secondary" id="secondaryCardsBtn" onclick="openFlashcards()" data-i18n="btnStudyCards">Kartlarla təkrarla</button>
+      </div>
+    </section>
+
+    <!-- STEP 03: BROWSE EXTRACTED ITEMS & ATTEMPTS -->
+    <section class="step-card">
+      <div class="step-head">
+        <div class="step-title-wrap">
+          <span class="step-num">03</span>
+          <h2 class="step-title" id="step03Title">Siyahı və cəhdlər</h2>
+        </div>
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" id="subTabItems" onclick="switchStep03Tab('items')">Siyahı</button>
+          <button type="button" class="sub-tab" id="subTabAttempts" onclick="switchStep03Tab('attempts')">Cəhdlər</button>
+        </div>
+      </div>
+
+      <div id="step03ItemsPane">
+        <div class="filter-toolbar">
+          <input type="search" id="listSearchInput" class="input-ctrl" placeholder="Axtar..." oninput="renderItemsList(true)">
+          <select id="listStatusFilter" class="input-ctrl" style="max-width:190px;" onchange="renderItemsList(true)">
+            <option value="all" data-i18n="fltAll">Hamısı</option>
+            <option value="unseen" data-i18n="poolUnseen">Baxılmayanlar</option>
+            <option value="unanswered" data-i18n="poolUnanswered">Cavabsız / Səhv</option>
+            <option value="starred" data-i18n="poolStarred">Seçilmişlər</option>
+          </select>
+          <label class="chk-label" id="showAnswersToggleWrap" style="display:none; font-size:0.83rem;">
+            <input type="checkbox" id="chkListShowAns" checked onchange="renderItemsList(false)">
+            <span data-i18n="lblShowAns">Cavabları göstər</span>
+          </label>
+        </div>
+        <div id="itemsListContainer"></div>
+        <div style="text-align:center; margin-top:12px;">
+          <button type="button" class="btn-secondary btn-sm" id="loadMoreItemsBtn" style="display:none;" onclick="loadMoreListItems()">Daha çox göstər ↓</button>
+        </div>
+      </div>
+
+      <div id="step03AttemptsPane" style="display:none;">
+        <div id="attemptsListContainer"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== ACTIVE MCQ TEST SCREEN ==================== -->
+  <div id="screen-test-runner" class="screen-view">
+    <div class="runner-top">
+      <div>
+        <div style="font-weight:800; font-size:1.02rem;" id="testRunTitle"></div>
+        <div style="font-size:0.8rem; color:var(--muted);" id="testRunSub"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="timer-badge" id="testTimerBadge">00:00</div>
+        <button type="button" class="btn-secondary btn-sm" onclick="exitRunnerToDashboard()" data-i18n="btnExit">Çıxış</button>
+        <button type="button" class="btn-primary btn-sm" onclick="finishTestSession()" data-i18n="btnFinish">Bitir</button>
+      </div>
+    </div>
+
+    <div class="runner-layout">
+      <div class="question-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:0.84rem; font-weight:700; color:var(--accent);" id="testQCounter">1 / 10</span>
+          <button type="button" class="star-btn" id="testStarBtn" onclick="toggleRunnerStar()">☆ Seçilmiş</button>
+        </div>
+        <div class="q-stem-title" id="testQStem"></div>
+        <div id="testOptionsWrap"></div>
+        <div id="testInstantMsg" style="margin-top:10px; font-size:0.88rem; font-weight:600;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:22px; padding-top:16px; border-top:1px solid var(--border);">
+          <button type="button" class="btn-secondary" id="testPrevBtn" onclick="stepTestQ(-1)">← Əvvəlki</button>
+          <button type="button" class="btn-primary" id="testNextBtn" onclick="stepTestQ(1)">Növbəti →</button>
+        </div>
+      </div>
+
+      <aside class="palette-box">
+        <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700;">
+          <span data-i18n="lblQuestions">Suallar</span>
+          <span id="testPalStat" style="color:var(--muted);">0 / 0</span>
+        </div>
+        <div class="pal-grid" id="testPaletteGrid"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== ACTIVE WRITTEN EXAM SCREEN ==================== -->
+  <div id="screen-written-runner" class="screen-view">
+    <div class="runner-top">
+      <div>
+        <div style="font-weight:800; font-size:1.02rem;" id="writtenRunTitle"></div>
+        <div style="font-size:0.8rem; color:var(--muted);" id="writtenRunSub">Yazılı imtahan bileti</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="timer-badge" id="writtenTimerBadge">00:00</div>
+        <button type="button" class="btn-secondary btn-sm" onclick="exitRunnerToDashboard()" data-i18n="btnExit">Çıxış</button>
+        <button type="button" class="btn-primary btn-sm" id="writtenSubmitBtn" onclick="enterWrittenGrading()" data-i18n="btnFinishCheck">Bitir və yoxla</button>
+      </div>
+    </div>
+
+    <div id="writtenWritingStage" class="runner-layout">
+      <div class="question-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:0.84rem; font-weight:700; color:var(--accent);" id="writtenQCounter">Bilet sualı 1 / 5</span>
+          <button type="button" class="star-btn" id="writtenStarBtn" onclick="toggleWrittenRunnerStar()">☆ Seçilmiş</button>
+        </div>
+
+        <div class="q-stem-title" id="writtenTopicPrompt"></div>
+
+        <textarea id="writtenAnswerBox" class="written-textarea" placeholder="Cavabınızı ətraflı şəkildə bura yazın (tərif, əsas mahiyyət, düstur/nümunə və nəticə)..." oninput="onWrittenInput()"></textarea>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:0.8rem; color:var(--muted); flex-wrap:wrap; gap:8px;">
+          <span id="writtenWordStat">0 söz · 0 simvol</span>
+          <span>Avtomatik yadda saxlanılır</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+          <button type="button" class="btn-secondary" id="writtenPrevBtn" onclick="stepWrittenQ(-1)">← Əvvəlki</button>
+          <button type="button" class="btn-primary" id="writtenNextBtn" onclick="stepWrittenQ(1)">Növbəti →</button>
+        </div>
+      </div>
+
+      <aside class="palette-box">
+        <div style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">Bilet sualları</div>
+        <div class="pal-grid" id="writtenPaletteGrid"></div>
+        <div style="margin-top:16px; font-size:0.79rem; color:var(--muted); line-height:1.5;">
+          <b>Yazılı cavab strukturu:</b><br>
+          1. Anlayışın dəqiq tərifi<br>
+          2. İqtisadi/nəzəri mexanizm<br>
+          3. Qrafik, düstur və ya misal<br>
+          4. Qısa yekun nəticə
+        </div>
+      </aside>
+    </div>
+
+    <!-- WRITTEN SELF-GRADING STAGE -->
+    <div id="writtenGradingStage" style="display:none;">
+      <div class="step-card">
+        <h3 style="margin-bottom:6px;">Yazılı Cavabların Qiymətləndirilməsi (Hər sual: 0 – 10 bal)</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:18px;">
+          Yazdığınız cavabları nəzərdən keçirin və özünüzü qiymətləndirin. 0 bal verilən və ya boş buraxılan mövzular avtomatik <b>Cavabsız</b> siyahısına düşür.
+        </p>
+        <div id="writtenGradingList"></div>
+        <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn-primary" onclick="finalizeWrittenAttempt()">Nəticəni yadda saxla ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESULTS SUMMARY SCREEN ==================== -->
+  <div id="screen-results" class="screen-view">
+    <div class="step-card" style="text-align:center;">
+      <div style="font-size:2.3rem; font-weight:900; color:var(--accent);" id="resBigScore">0%</div>
+      <h2 style="margin:6px 0;" id="resTitleLine">Nəticə</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:20px;" id="resDetailLine"></p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="resRetryMissedBtn" onclick="retryMissedFromResult()">Cavabsız və səhvləri işlə</button>
+        <button type="button" class="btn-secondary" onclick="exitRunnerToDashboard()">← Lövhəyə qayıt</button>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <h3 style="margin-bottom:14px;">Ətraflı icmal</h3>
+      <div id="resReviewItems"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FLASHCARDS (KARTLAR) SCREEN ==================== -->
+  <div id="screen-cards" class="screen-view">
+    <div class="runner-top">
+      <div>
+        <div style="font-weight:800;" id="fcDocTitle">Kartlar</div>
+        <div style="font-size:0.8rem; color:var(--muted);" id="fcCounterText">1 / 1</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary btn-sm" onclick="shuffleFlashcards()">🔀 Qarışdır</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="exitRunnerToDashboard()">← Bağla</button>
+      </div>
+    </div>
+
+    <div class="flashcard-stage">
+      <div class="flashcard-face" onclick="flipFlashcard()">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--muted);">
+          <span id="fcSideBadge">SUAL / MÖVZU</span>
+          <button type="button" class="star-btn" id="fcStarBtn" onclick="event.stopPropagation(); toggleFlashcardStar();">☆ Seçilmiş</button>
+        </div>
+        <div style="font-size:1.22rem; font-weight:700; text-align:center; margin:28px 0; white-space:pre-wrap;" id="fcMainText"></div>
+        <div style="text-align:center; font-size:0.8rem; color:var(--muted);">Çevirmək üçün kartın üzərinə klikləyin (Space)</div>
+      </div>
+
+      <div id="fcNoteEditorWrap" style="margin-top:14px; display:none;">
+        <textarea id="fcNoteInput" class="input-ctrl" rows="3" placeholder="Bu mövzu üzrə qısa konspekt / açar qeydlərinizi yazın (arxa üzdə görünəcək)..." onchange="saveFlashcardNote()"></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:18px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" onclick="stepFlashcard(-1)">← Əvvəlki</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-secondary" style="border-color:var(--bad); color:var(--bad);" onclick="markFlashcardStatus(false)">Təkrar lazımdır</button>
+          <button type="button" class="btn-primary" onclick="markFlashcardStatus(true)">✓ Öyrəndim</button>
+        </div>
+        <button type="button" class="btn-secondary" onclick="stepFlashcard(1)">Növbəti →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toastMsg"></div>
+
+<script>
+/* =========================================================================
+   1. MULTILINGUAL DICTIONARY (AZ / RU / EN)
+   ========================================================================= */
+const I18N = {
+  az: {
+    home: '← Ana səhifə',
+    modeTests: 'Testlər',
+    modeWritten: 'Yazılı imtahan',
+    noFile: 'Fayl seçilməyib',
+    btnCards: 'Kartlar',
+    statSeen: 'Baxılıb',
+    statUnanswered: 'Cavabsız',
+    statStarred: 'Seçilmiş',
+    statAttempts: 'Cəhdlər',
+    examDateLbl: 'İmtahan tarixi',
+    planTitle: 'Hazırlıq planı',
+    planNoDate: 'Yükü bölmək üçün tarix seçin.',
+    step01Written: 'İmtahan mövzuları',
+    step01Tests: 'Test sualları',
+    dropPrompt: 'Faylı bura sürüşdürün və ya seçin',
+    hintWritten: 'PDF / DOC / DOCX / TXT · hər sətirdə bir mövzu',
+    hintTests: 'PDF / DOC / DOCX / TXT · test sualları və variantlar',
+    btnChooseFile: 'Fayl seç',
+    toggleEditText: 'Mətni əlavə et və ya dəyiş',
+    btnClear: 'Təmizlə',
+    btnSaveText: 'Yadda saxla',
+    step02Heading: 'Sınaq parametrləri',
+    lblRunFormat: 'Çalışma rejimi',
+    rfExamWritten: 'Yazılı bilet sınağı',
+    rfPracticeWritten: 'Tək-tək məşq',
+    rfExamTests: 'Sınaq imtahanı',
+    rfPracticeTests: 'Məşq (dərhal cavab)',
+    lblSourceFilter: 'Mənbə filtri',
+    poolAll: 'Bütün siyahı (aralıq üzrə)',
+    poolUnseen: 'Yalnız baxılmayanlar',
+    poolUnanswered: 'Yalnız cavabsız / səhvlər',
+    poolStarred: 'Yalnız seçilmişlər (★)',
+    lblRange: 'Sual / Mövzu aralığı',
+    lblCount: 'Sınaqdakı say',
+    lblTimer: 'Vaxt limiti',
+    timerNone: 'Limitsiz',
+    chkShuffleQ: 'Təsadüfi sıra ilə qarışdır',
+    chkShuffleOpt: 'Variantları qarışdır',
+    startWritten: 'Yazılı sınağa başla →',
+    startTests: 'Testə başla →',
+    btnStudyCards: 'Kartlarla təkrarla',
+    fltAll: 'Hamısı',
+    lblShowAns: 'Cavabları göstər',
+    btnExit: 'Çıxış',
+    btnFinish: 'Bitir',
+    btnFinishCheck: 'Bitir və yoxla',
+    lblQuestions: 'Suallar',
+    subItems: 'Siyahı',
+    subAttempts: 'Cəhdlər'
+  },
+  ru: {
+    home: '← На главную',
+    modeTests: 'Тесты',
+    modeWritten: 'Письменный экзамен',
+    noFile: 'Файл не выбран',
+    btnCards: 'Карточки',
+    statSeen: 'Просмотрено',
+    statUnanswered: 'Без ответа',
+    statStarred: 'Избранное',
+    statAttempts: 'Попытки',
+    examDateLbl: 'Дата экзамена',
+    planTitle: 'План подготовки',
+    planNoDate: 'Выберите дату, чтобы распределить нагрузку.',
+    step01Written: 'Темы экзамена',
+    step01Tests: 'Тестовые вопросы',
+    dropPrompt: 'Перетащите файл сюда или выберите',
+    hintWritten: 'PDF / DOC / DOCX / TXT · одна тема на строку',
+    hintTests: 'PDF / DOC / DOCX / TXT · вопросы с вариантами ответа',
+    btnChooseFile: 'Выбрать файл',
+    toggleEditText: 'Добавить или изменить текст',
+    btnClear: 'Очистить',
+    btnSaveText: 'Сохранить',
+    step02Heading: 'Параметры экзамена',
+    lblRunFormat: 'Режим работы',
+    rfExamWritten: 'Экзаменационный билет',
+    rfPracticeWritten: 'Тренировка по темам',
+    rfExamTests: 'Пробный экзамен',
+    rfPracticeTests: 'Тренировка (сразу ответ)',
+    lblSourceFilter: 'Фильтр вопросов',
+    poolAll: 'Весь список (по диапазону)',
+    poolUnseen: 'Только непросмотренные',
+    poolUnanswered: 'Без ответа / с ошибкой',
+    poolStarred: 'Только избранные (★)',
+    lblRange: 'Диапазон',
+    lblCount: 'Количество в попытке',
+    lblTimer: 'Лимит времени',
+    timerNone: 'Без лимита',
+    chkShuffleQ: 'Перемешать порядок',
+    chkShuffleOpt: 'Перемешать варианты',
+    startWritten: 'Начать письменный экзамен →',
+    startTests: 'Начать тест →',
+    btnStudyCards: 'Учить по карточкам',
+    fltAll: 'Все',
+    lblShowAns: 'Показать ответы',
+    btnExit: 'Выход',
+    btnFinish: 'Завершить',
+    btnFinishCheck: 'Завершить и проверить',
+    lblQuestions: 'Вопросы',
+    subItems: 'Список',
+    subAttempts: 'Попытки'
+  },
+  en: {
+    home: '← Home',
+    modeTests: 'Tests',
+    modeWritten: 'Written exam',
+    noFile: 'No file selected',
+    btnCards: 'Cards',
+    statSeen: 'Reviewed',
+    statUnanswered: 'Unanswered',
+    statStarred: 'Starred',
+    statAttempts: 'Attempts',
+    examDateLbl: 'Exam date',
+    planTitle: 'Study plan',
+    planNoDate: 'Select a date to split your workload.',
+    step01Written: 'Exam topics',
+    step01Tests: 'Test questions',
+    dropPrompt: 'Drag & drop your file here or browse',
+    hintWritten: 'PDF / DOC / DOCX / TXT · one topic per line',
+    hintTests: 'PDF / DOC / DOCX / TXT · questions and answer choices',
+    btnChooseFile: 'Choose file',
+    toggleEditText: 'Add or edit text manually',
+    btnClear: 'Clear',
+    btnSaveText: 'Save text',
+    step02Heading: 'Exam settings',
+    lblRunFormat: 'Study mode',
+    rfExamWritten: 'Mock exam ticket',
+    rfPracticeWritten: 'Single-topic practice',
+    rfExamTests: 'Timed mock exam',
+    rfPracticeTests: 'Practice (instant check)',
+    lblSourceFilter: 'Question pool',
+    poolAll: 'All items (within range)',
+    poolUnseen: 'Unreviewed only',
+    poolUnanswered: 'Unanswered / missed only',
+    poolStarred: 'Starred only (★)',
+    lblRange: 'Item range',
+    lblCount: 'Items per session',
+    lblTimer: 'Time limit',
+    timerNone: 'Unlimited',
+    chkShuffleQ: 'Shuffle order',
+    chkShuffleOpt: 'Shuffle answer choices',
+    startWritten: 'Start written exam →',
+    startTests: 'Start test →',
+    btnStudyCards: 'Study with flashcards',
+    fltAll: 'All',
+    lblShowAns: 'Show answers',
+    btnExit: 'Exit',
+    btnFinish: 'Finish',
+    btnFinishCheck: 'Finish & review',
+    lblQuestions: 'Questions',
+    subItems: 'Items',
+    subAttempts: 'Attempts'
+  }
+};
+
+/* =========================================================================
+   2. PURE-JS OFFLINE EXTRACTORS (PDF, DOCX, DOC, TXT) — RICH LINE METADATA
+   ========================================================================= */
+async function runDecompress(u8, fmt) {
+  const out = [];
+  try {
+    const ds = new DecompressionStream(fmt);
+    const writer = ds.writable.getWriter();
+    const reader = ds.readable.getReader();
+    const writeP = writer.write(u8).then(() => writer.close()).catch(() => {});
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) out.push(value);
+    }
+    await writeP;
+  } catch (e) {}
+  if (!out.length) return null;
+  let total = 0;
+  for (const c of out) total += c.length;
+  const res = new Uint8Array(total);
+  let off = 0;
+  for (const c of out) { res.set(c, off); off += c.length; }
+  return res;
+}
+
+async function inflateRaw(u8) {
+  const res = await runDecompress(u8, 'deflate-raw');
+  if (!res) throw new Error('ZIP/DOCX sıxılma xətası');
+  return res;
+}
+
+async function inflateZlib(u8) {
+  let end = u8.length;
+  while (end > 2 && (u8[end - 1] === 10 || u8[end - 1] === 13 || u8[end - 1] === 32)) end--;
+  const trimmed = u8.subarray(0, end);
+  return (await runDecompress(trimmed, 'deflate')) || (await runDecompress(trimmed, 'deflate-raw'));
+}
+
+function decodeXmlEntities(s) {
+  return s
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)));
+}
+
+async function unzipEntries(buf) {
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('DOCX ZIP strukturu tapılmadı');
+  const cdCount = dv.getUint16(eocd + 10, true);
+  const cdOffset = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder('utf-8');
+  const files = {};
+  let pos = cdOffset;
+  for (let i = 0; i < cdCount && pos + 46 <= u8.length; i++) {
+    if (dv.getUint32(pos, true) !== 0x02014b50) break;
+    const method = dv.getUint16(pos + 10, true);
+    const compSize = dv.getUint32(pos + 20, true);
+    const fnLen = dv.getUint16(pos + 28, true);
+    const extraLen = dv.getUint16(pos + 30, true);
+    const commentLen = dv.getUint16(pos + 32, true);
+    const localOff = dv.getUint32(pos + 42, true);
+    const name = dec.decode(u8.subarray(pos + 46, pos + 46 + fnLen));
+    pos += 46 + fnLen + extraLen + commentLen;
+    if (name.startsWith('word/') && name.endsWith('.xml')) {
+      const lFnLen = dv.getUint16(localOff + 26, true);
+      const lExLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lFnLen + lExLen;
+      const slice = u8.subarray(dataStart, dataStart + compSize);
+      const raw = method === 0 ? slice : (method === 8 ? await inflateRaw(slice) : null);
+      if (raw) files[name] = dec.decode(raw);
+    }
+  }
+  return files;
+}
+
+async function extractDocxRich(buf) {
+  const files = await unzipEntries(buf);
+  const docXml = files['word/document.xml'];
+  if (!docXml) throw new Error('word/document.xml tapılmadı');
+
+  const numBullet = {};
+  const numXml = files['word/numbering.xml'] || '';
+  if (numXml) {
+    const absMap = {};
+    const absRe = /<w:abstractNum\b[^>]*w:abstractNumId="([^"]+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g;
+    let m;
+    while ((m = absRe.exec(numXml))) {
+      const lvl0 = m[2].match(/<w:lvl\b[^>]*w:ilvl="0"[^>]*>([\s\S]*?)<\/w:lvl>/) || [null, m[2]];
+      const lt = lvl0[1].match(/<w:lvlText\b[^>]*w:val="([^"]*)"/);
+      const nf = lvl0[1].match(/<w:numFmt\b[^>]*w:val="([^"]*)"/);
+      absMap[m[1]] = { text: lt ? decodeXmlEntities(lt[1]) : '', fmt: nf ? nf[1] : '' };
+    }
+    const numRe = /<w:num\b[^>]*w:numId="([^"]+)"[^>]*>([\s\S]*?)<\/w:num>/g;
+    while ((m = numRe.exec(numXml))) {
+      const aid = m[2].match(/<w:abstractNumId\b[^>]*w:val="([^"]+)"/);
+      if (aid && absMap[aid[1]]) numBullet[m[1]] = absMap[aid[1]];
+    }
+  }
+
+  const cleanDoc = docXml.replace(/<w:tbl\b[\s\S]*?<\/w:tbl>/g, (tbl) => {
+    if (/Mündəricat|Table of Contents/i.test(tbl) && tbl.length < 30000) return '';
+    return tbl;
+  });
+
+  const richLines = [];
+  const pRe = /<w:p\b[^>]*>([\s\S]*?)<\/w:p>/g;
+  let pm;
+  while ((pm = pRe.exec(cleanDoc))) {
+    const pBody = pm[1];
+    const pPr = (pBody.match(/<w:pPr\b[^>]*>([\s\S]*?)<\/w:pPr>/) || ['', ''])[1];
+    const pStyle = (pPr.match(/<w:pStyle\b[^>]*w:val="([^"]+)"/) || ['', ''])[1];
+    const numId = (pPr.match(/<w:numId\b[^>]*w:val="([^"]+)"/) || ['', ''])[1];
+    const shdFill = (pPr.match(/<w:shd\b[^>]*w:fill="([^"]+)"/) || ['', ''])[1];
+
+    let text = '';
+    let boldChars = 0, totalChars = 0, hasHighlight = false, hasSpecialColor = false, isUnderlined = false;
+    const tokenRe = /<w:r\b[^>]*>([\s\S]*?)<\/w:r>|<w:tab\s*\/>|<w:br\b[^>]*\/>/g;
+    let rm;
+    while ((rm = tokenRe.exec(pBody))) {
+      if (rm[0].startsWith('<w:tab')) { text += ' '; continue; }
+      if (rm[0].startsWith('<w:br')) { text += '\n'; continue; }
+      const rBody = rm[1] || '';
+      const rPr = (rBody.match(/<w:rPr\b[^>]*>([\s\S]*?)<\/w:rPr>/) || ['', ''])[1];
+      const isBold = /<w:b(?:\s*\/>|\s+w:val="(?:true|1)")/.test(rPr);
+      if (/<w:u\b/.test(rPr) && !/w:val="none"/.test(rPr)) isUnderlined = true;
+      if (/<w:highlight\b/.test(rPr) && !/w:val="none"/.test(rPr)) hasHighlight = true;
+      const col = (rPr.match(/<w:color\b[^>]*w:val="([0-9A-Fa-f]{6})"/) || ['', ''])[1].toUpperCase();
+      if (col && !['000000', 'AUTO', '1F3864', '6B7280', '333333', '222222', '111111'].includes(col)) hasSpecialColor = true;
+
+      let rText = '';
+      const tRe = /<w:t(?:\s+[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\s*\/>|<w:br\b[^>]*\/>/g;
+      let tm;
+      while ((tm = tRe.exec(rBody))) {
+        if (tm[0].startsWith('<w:tab')) rText += ' ';
+        else if (tm[0].startsWith('<w:br')) rText += '\n';
+        else rText += decodeXmlEntities(tm[1]);
+      }
+      text += rText;
+      const trimmedLen = rText.trim().length;
+      totalChars += trimmedLen;
+      if (isBold) boldChars += trimmedLen;
+    }
+
+    text = normalizeUnicodeGlyphs(text).replace(/[ \t]+/g, ' ').trim();
+    if (!text || /düzgün cavabı göstərir|Düzgün cavablar qalın/i.test(text) || /^Heading|Title|Subtitle/i.test(pStyle)) continue;
+
+    const bulletInfo = numId ? numBullet[numId] : null;
+    const bulletChar = bulletInfo ? normalizeUnicodeGlyphs(bulletInfo.text) : '';
+    const isCorrectStyle = /correct/i.test(pStyle)
+      || /[✓✔✅☑√]/.test(bulletChar)
+      || /^[✓✔✅☑√]\s*/.test(text)
+      || (shdFill && /^(?:E4F2E5|D9EAD3|C6EFCE|E2EFDA|FFF2CC)$/i.test(shdFill))
+      || hasHighlight;
+
+    text = text.replace(/^[✓✔✅☑√]\s*/, '').trim();
+    const isAllBold = totalChars > 0 && boldChars === totalChars;
+    const isBulletOpt = (bulletInfo && bulletInfo.fmt === 'bullet')
+      || /^option|correct$/i.test(pStyle)
+      || /^[+\-*•●√]?\s*[A-Ea-e]\s*[).]\s+/.test(text);
+
+    if (isBulletOpt) {
+      const cleanOpt = text.replace(/^[•●○■\-]\s*/, '');
+      const radio = isCorrectStyle ? '+' : ((isAllBold || hasSpecialColor || isUnderlined) ? '~' : '-');
+      richLines.push({ fs: 8, x: 0, s: cleanOpt, radio });
+    } else {
+      richLines.push({ fs: isAllBold ? 12 : 8, x: 0, s: text, radio: '' });
+    }
+  }
+  return richLines;
+}
+
+function normalizeUnicodeGlyphs(str) {
+  if (!str) return '';
+  return str
+    .replace(/[\uF0B7\uF0A7\uF0D8\uF076\uF0B2\uF02A\u25CF\u25AA\u25E6]/g, '•')
+    .replace(/[\uF0FC\uF0FE]/g, '✓')
+    .replace(/[\uE000-\uF8FF]/g, '')
+    .replace(/\u00A0/g, ' ');
+}
+
+function extractLegacyDocRich(buf) {
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  const headAscii = new TextDecoder('latin1').decode(u8.subarray(0, 64));
+  let txt = '';
+
+  if (headAscii.startsWith('{\\rtf')) {
+    txt = new TextDecoder('latin1').decode(u8)
+      .replace(/\\par\b|\\line\b/g, '\n')
+      .replace(/\\u(-?\d+)\??/g, (_, c) => String.fromCharCode((+c) < 0 ? (+c) + 65536 : +c))
+      .replace(/\\'([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/\{\\(?:fonttbl|colortbl|stylesheet|info|pict)[\s\S]*?\}/g, '')
+      .replace(/\\[a-zA-Z]+-?\d*\s?/g, '')
+      .replace(/[{}]/g, '');
+  } else if (/^\s*<(!doctype|html|body|meta)/i.test(headAscii)) {
+    txt = new TextDecoder('utf-8').decode(u8)
+      .replace(/<\/(p|div|li|tr|h[1-6])>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ');
+  } else {
+    const isValidCp = (cp) => (
+      cp === 0x0D || cp === 0x0A || cp === 0x09 ||
+      (cp >= 0x20 && cp <= 0x7E) || (cp >= 0x00A0 && cp <= 0x024F) ||
+      cp === 0x0259 || cp === 0x018F || (cp >= 0x0400 && cp <= 0x04FF) ||
+      (cp >= 0x2010 && cp <= 0x203A) || cp === 0x2116 || cp === 0x2713 || cp === 0x2714 || cp === 0x221A
+    );
+    const chunks = [];
+    let cur = '';
+    for (let i = 0; i + 1 < u8.length; i += 2) {
+      const cp = u8[i] | (u8[i + 1] << 8);
+      if (isValidCp(cp)) cur += (cp === 0x0D) ? '\n' : String.fromCharCode(cp);
+      else {
+        if (cur.trim().length >= 10 && /[a-zA-ZəƏıİöÖüÜçÇşŞğĞа-яА-Я]/.test(cur)) chunks.push(cur.trim());
+        cur = '';
+      }
+    }
+    if (cur.trim().length >= 10) chunks.push(cur.trim());
+    txt = chunks
+      .filter(c => !/^(?:Root Entry|WordDocument|SummaryInformation|DocumentSummary|Normal\.dot|Times New Roman|Calibri|Liberation|Microsoft Word)/i.test(c))
+      .join('\n');
+  }
+  return normalizeUnicodeGlyphs(txt).split(/\r?\n/).map(s => ({ fs: 0, x: 0, s: s.trim(), radio: '' })).filter(x => x.s);
+}
+
+function parseToUnicodeCMap(cmapStr) {
+  const map = new Map();
+  let keyBytes = 2;
+  const csr = cmapStr.match(/begincodespacerange[\s\S]*?<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/);
+  if (csr && csr[1].length <= 2) keyBytes = 1;
+
+  const hexToStr = (hex) => {
+    hex = hex.replace(/\s+/g, '');
+    let out = '';
+    for (let i = 0; i < hex.length; i += 4) {
+      const chunk = hex.slice(i, i + 4);
+      if (chunk.length === 4) out += String.fromCharCode(parseInt(chunk, 16));
+      else if (chunk.length === 2) out += String.fromCharCode(parseInt(chunk, 16));
+    }
+    return out;
+  };
+  let m;
+  const bfCharRe = /beginbfchar([\s\S]*?)endbfchar/g;
+  while ((m = bfCharRe.exec(cmapStr))) {
+    const pairRe = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+    let pm;
+    while ((pm = pairRe.exec(m[1]))) {
+      if (pm[1].length <= 2) keyBytes = 1;
+      map.set(parseInt(pm[1], 16), hexToStr(pm[2]));
+    }
+  }
+  const bfRangeRe = /beginbfrange([\s\S]*?)endbfrange/g;
+  while ((m = bfRangeRe.exec(cmapStr))) {
+    const lineRe = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([^\]]*)\])/g;
+    let rm;
+    while ((rm = lineRe.exec(m[1]))) {
+      if (rm[1].length <= 2) keyBytes = 1;
+      const start = parseInt(rm[1], 16), end = parseInt(rm[2], 16);
+      if (rm[3]) {
+        const baseCp = parseInt(rm[3], 16);
+        for (let c = start; c <= end; c++) map.set(c, String.fromCodePoint(baseCp + (c - start)));
+      } else if (rm[4]) {
+        const arr = [...rm[4].matchAll(/<([0-9A-Fa-f]+)>/g)].map(x => hexToStr(x[1]));
+        for (let c = start; c <= end && (c - start) < arr.length; c++) map.set(c, arr[c - start]);
+      }
+    }
+  }
+  return { map, keyBytes };
+}
+
+function parseFontWidths(fDict, objDict) {
+  let unitScale = 0.001;
+  const fmM = fDict.match(/\/FontMatrix\s*\[\s*(-?(?:\d+(?:\.\d+)?|\.\d+))/);
+  if (fmM) unitScale = Math.abs(+fmM[1]);
+  const widths = new Map();
+  let defaultW = 520;
+  const fcM = fDict.match(/\/FirstChar\s+(\d+)/);
+  if (fcM) {
+    const firstChar = +fcM[1];
+    let wArrStr = '';
+    const wRef = fDict.match(/\/Widths\s+(\d+\s+\d+)\s+R/);
+    const wInline = fDict.match(/\/Widths\s*\[([\s\S]*?)\]/);
+    if (wRef && objDict.has(wRef[1])) wArrStr = objDict.get(wRef[1]);
+    else if (wInline) wArrStr = wInline[1];
+    const nums = (wArrStr.match(/-?(?:\d+(?:\.\d+)?|\.\d+)/g) || []).map(Number);
+    for (let i = 0; i < nums.length; i++) widths.set(firstChar + i, nums[i]);
+    return { widths, defaultW, unitScale };
+  }
+  const dfM = fDict.match(/\/DescendantFonts\s*\[\s*(\d+\s+\d+)\s+R/);
+  const cidDict = dfM ? (objDict.get(dfM[1]) || '') : fDict;
+  const dwM = cidDict.match(/\/DW\s+(\d+(?:\.\d+)?)/);
+  if (dwM) defaultW = +dwM[1];
+  let wBody = '';
+  const cwRef = cidDict.match(/\/W\s+(\d+\s+\d+)\s+R/);
+  const cwInline = cidDict.match(/\/W\s*\[([\s\S]*?)\]\s*(?:\/|>>)/);
+  if (cwRef && objDict.has(cwRef[1])) wBody = objDict.get(cwRef[1]);
+  else if (cwInline) wBody = cwInline[1];
+  if (wBody) {
+    const tokRe = /\[([^\]]*)\]|(-?(?:\d+(?:\.\d+)?|\.\d+))/g;
+    const toks = [];
+    let tm;
+    while ((tm = tokRe.exec(wBody))) {
+      if (tm[1] !== undefined) toks.push((tm[1].match(/-?(?:\d+(?:\.\d+)?|\.\d+)/g) || []).map(Number));
+      else toks.push(+tm[2]);
+    }
+    for (let i = 0; i < toks.length; ) {
+      if (typeof toks[i] === 'number' && Array.isArray(toks[i + 1])) {
+        const start = toks[i], arr = toks[i + 1];
+        for (let k = 0; k < arr.length; k++) widths.set(start + k, arr[k]);
+        i += 2;
+      } else if (typeof toks[i] === 'number' && typeof toks[i + 1] === 'number' && typeof toks[i + 2] === 'number') {
+        for (let c = toks[i]; c <= toks[i + 1]; c++) widths.set(c, toks[i + 2]);
+        i += 3;
+      } else i++;
+    }
+  }
+  return { widths, defaultW, unitScale };
+}
+
+async function extractPdfRich(buf) {
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  const rawLatin = new TextDecoder('latin1').decode(u8);
+
+  const objDict = new Map();
+  const objStream = new Map();
+  const objRe = /(\d+)\s+(\d+)\s+obj\b([\s\S]*?)endobj/g;
+  let om;
+  while ((om = objRe.exec(rawLatin))) {
+    const id = `${om[1]} ${om[2]}`;
+    const body = om[3];
+    const sIdx = body.indexOf('stream');
+    if (sIdx !== -1) {
+      const dictPart = body.slice(0, sIdx);
+      objDict.set(id, dictPart);
+      let dataStart = om.index + om[0].indexOf('stream') + 6;
+      if (u8[dataStart] === 13 && u8[dataStart + 1] === 10) dataStart += 2;
+      else if (u8[dataStart] === 10 || u8[dataStart] === 13) dataStart += 1;
+      const endIdx = body.lastIndexOf('endstream');
+      if (endIdx !== -1) {
+        const byteLen = endIdx - (sIdx + (body[sIdx + 6] === '\r' && body[sIdx + 7] === '\n' ? 8 : 7));
+        const slice = u8.subarray(dataStart, dataStart + Math.max(0, byteLen));
+        if (/\/FlateDecode\b/.test(dictPart)) {
+          const dec = await inflateZlib(slice);
+          if (dec) objStream.set(id, new TextDecoder('latin1').decode(dec));
+        } else {
+          objStream.set(id, new TextDecoder('latin1').decode(slice));
+        }
+      }
+    } else {
+      objDict.set(id, body);
+    }
+  }
+
+  for (const [id, dict] of [...objDict.entries()]) {
+    if (/\/Type\s*\/ObjStm\b/.test(dict) && objStream.has(id)) {
+      const nM = dict.match(/\/N\s+(\d+)/), fM = dict.match(/\/First\s+(\d+)/);
+      if (nM && fM) {
+        const n = +nM[1], first = +fM[1], stm = objStream.get(id);
+        const header = stm.slice(0, first).trim().split(/\s+/);
+        const pairs = [];
+        for (let i = 0; i + 1 < header.length && pairs.length < n; i += 2) {
+          pairs.push({ objNum: header[i], off: first + (+header[i + 1]) });
+        }
+        for (let i = 0; i < pairs.length; i++) {
+          const endOff = i + 1 < pairs.length ? pairs[i + 1].off : stm.length;
+          const subId = `${pairs[i].objNum} 0`;
+          if (!objDict.has(subId)) objDict.set(subId, stm.slice(pairs[i].off, endOff));
+        }
+      }
+    }
+  }
+
+  const fontCMapByObj = new Map();
+  for (const [id, dict] of objDict.entries()) {
+    const tu = dict.match(/\/ToUnicode\s+(\d+\s+\d+)\s+R/);
+    if (tu && objStream.has(tu[1])) fontCMapByObj.set(id, parseToUnicodeCMap(objStream.get(tu[1])));
+  }
+
+  const pages = [];
+  for (const [id, dict] of objDict.entries()) {
+    if (/\/Type\s*\/Page\b/.test(dict) && !/\/Type\s*\/Pages\b/.test(dict)) pages.push({ id, dict });
+  }
+
+  const mul = (m1, m2) => [
+    m1[0]*m2[0] + m1[1]*m2[2], m1[0]*m2[1] + m1[1]*m2[3],
+    m1[2]*m2[0] + m1[3]*m2[2], m1[2]*m2[1] + m1[3]*m2[3],
+    m1[4]*m2[0] + m1[5]*m2[2] + m2[4], m1[4]*m2[1] + m1[5]*m2[3] + m2[5]
+  ];
+  const applyPt = (m, x, y) => [x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]];
+
+  const perPageLines = [];
+  const totalPages = pages.length;
+
+  for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+    const pg = pages[pIdx];
+    const pageFonts = new Map();
+    let resDict = pg.dict;
+    const resRef = pg.dict.match(/\/Resources\s+(\d+\s+\d+)\s+R/);
+    if (resRef) resDict = objDict.get(resRef[1]) || pg.dict;
+    let fontBlock = '';
+    const fontRef = resDict.match(/\/Font\s+(\d+\s+\d+)\s+R/);
+    if (fontRef) fontBlock = objDict.get(fontRef[1]) || '';
+    else {
+      const fb = resDict.match(/\/Font\s*<<([\s\S]*?)>>/);
+      if (fb) fontBlock = fb[1];
+    }
+    const fEntryRe = /\/([A-Za-z0-9_.+-]+)\s+(\d+\s+\d+)\s+R/g;
+    let fm;
+    while ((fm = fEntryRe.exec(fontBlock))) {
+      const fObjId = fm[2], fDict = objDict.get(fObjId) || '';
+      const cInfo = fontCMapByObj.get(fObjId) || null;
+      const isTwoByte = cInfo ? (cInfo.keyBytes === 2) : /\/Identity-H|\/CIDFontType/i.test(fDict);
+      const { widths, defaultW, unitScale } = parseFontWidths(fDict, objDict);
+      pageFonts.set(fm[1], { cmap: cInfo ? cInfo.map : null, isTwoByte, widths, defaultW, unitScale: unitScale || 0.001 });
+    }
+
+    let content = '';
+    const cSingle = pg.dict.match(/\/Contents\s+(\d+\s+\d+)\s+R/);
+    const cArr = pg.dict.match(/\/Contents\s*\[([\s\S]*?)\]/);
+    if (cSingle) content = objStream.get(cSingle[1]) || '';
+    else if (cArr) {
+      for (const rm of cArr[1].matchAll(/(\d+\s+\d+)\s+R/g)) content += (objStream.get(rm[1]) || '') + '\n';
+    }
+    if (!content) { perPageLines.push([]); continue; }
+
+    let ctm = [1, 0, 0, 1, 0, 0];
+    const stack = [];
+    let fillRgb = [0, 0, 0], curFont = null, curFontSize = 11;
+    const textItems = [], radioOuterYs = [], radioBlackDotYs = [];
+
+    const streamRe = /\bBT\b([\s\S]*?)\bET\b|(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+cm\b|(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(?:scn|rg)\b|(-?(?:\d+(?:\.\d+)?|\.\d+))\s+g\b|(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+m\b([\s\S]{1,420}?)\bf\*?\b|\b(q|Q)\b/g;
+    let sm;
+    while ((sm = streamRe.exec(content))) {
+      if (sm[15] === 'q') stack.push({ ctm: [...ctm], fillRgb: [...fillRgb] });
+      else if (sm[15] === 'Q') { const st = stack.pop(); if (st) { ctm = st.ctm; fillRgb = st.fillRgb; } }
+      else if (sm[2] !== undefined) ctm = mul([+sm[2], +sm[3], +sm[4], +sm[5], +sm[6], +sm[7]], ctm);
+      else if (sm[8] !== undefined) fillRgb = [+sm[8], +sm[9], +sm[10]];
+      else if (sm[11] !== undefined) { const g = +sm[11]; fillRgb = [g, g, g]; }
+      else if (sm[12] !== undefined) {
+        const mx = +sm[12], my = +sm[13], pathRest = sm[14] || '';
+        if ((pathRest.match(/\bc\b/g) || []).length >= 3 && !/\bl\b/.test(pathRest)) {
+          const [px, py] = applyPt(ctm, mx, my);
+          if (px < 70) {
+            if (fillRgb[0] < 0.15 && fillRgb[1] < 0.15 && fillRgb[2] < 0.15) radioBlackDotYs.push(py);
+            else if (fillRgb[0] > 0.9 && fillRgb[1] > 0.9 && fillRgb[2] > 0.9) radioOuterYs.push(py);
+          }
+        }
+      } else if (sm[1] !== undefined) {
+        const bt = sm[1];
+        let tm = [1, 0, 0, 1, 0, 0], tlm = [1, 0, 0, 1, 0, 0], tl = 12;
+        const btRe = /\/([A-Za-z0-9_.+-]+)\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+Tf\b|(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+Tm\b|(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(-?(?:\d+(?:\.\d+)?|\.\d+))\s+(Td|TD)\b|(-?(?:\d+(?:\.\d+)?|\.\d+))\s+TL\b|\b(T\*)\b|\[([\s\S]*?)\]\s*TJ\b|(<[0-9A-Fa-f\s]*>|\((?:\\.|[^\\)])*\))\s*(Tj|')\b/g;
+
+        const decodeAndMeasure = (tok) => {
+          const fInfo = pageFonts.get(curFont) || { cmap: null, isTwoByte: false, widths: new Map(), defaultW: 520, unitScale: 0.001 };
+          let out = '', w1000 = 0;
+          if (tok.startsWith('<')) {
+            const hex = tok.slice(1, -1).replace(/\s+/g, '');
+            const step = fInfo.isTwoByte ? 4 : 2;
+            for (let i = 0; i < hex.length; i += step) {
+              const code = parseInt(hex.slice(i, i + step), 16);
+              out += (fInfo.cmap && fInfo.cmap.has(code)) ? fInfo.cmap.get(code) : String.fromCharCode(code);
+              w1000 += fInfo.widths.has(code) ? fInfo.widths.get(code) : fInfo.defaultW;
+            }
+          } else {
+            const inner = tok.slice(1, -1)
+              .replace(/\\n/g, '\n').replace(/\\r/g, '\r').replace(/\\t/g, '\t')
+              .replace(/\\([()\\])/g, '$1')
+              .replace(/\\([0-7]{1,3})/g, (_, o) => String.fromCharCode(parseInt(o, 8)));
+            if (fInfo.cmap && fInfo.isTwoByte && inner.length % 2 === 0) {
+              for (let i = 0; i < inner.length; i += 2) {
+                const code = (inner.charCodeAt(i) << 8) | inner.charCodeAt(i + 1);
+                out += fInfo.cmap.has(code) ? fInfo.cmap.get(code) : '';
+                w1000 += fInfo.widths.has(code) ? fInfo.widths.get(code) : fInfo.defaultW;
+              }
+            } else {
+              for (let i = 0; i < inner.length; i++) {
+                const code = inner.charCodeAt(i);
+                out += (fInfo.cmap && fInfo.cmap.has(code)) ? fInfo.cmap.get(code) : inner[i];
+                w1000 += fInfo.widths.has(code) ? fInfo.widths.get(code) : fInfo.defaultW;
+              }
+            }
+          }
+          const effSize = curFontSize * Math.hypot(tm[0], tm[1]);
+          const uScale = fInfo.unitScale || 0.001;
+          const defW = uScale > 0.005 ? (0.45 / uScale) : fInfo.defaultW;
+          return { str: out, adv: (w1000 ? w1000 * uScale : out.length * defW * uScale) * effSize };
+        };
+
+        let bm;
+        while ((bm = btRe.exec(bt))) {
+          if (bm[1] !== undefined) { curFont = bm[1]; curFontSize = +bm[2]; }
+          else if (bm[3] !== undefined) {
+            tlm = [+bm[3], +bm[4], +bm[5], +bm[6], +bm[7], +bm[8]];
+            tm = [...tlm];
+          } else if (bm[9] !== undefined) {
+            const tx = +bm[9], ty = +bm[10];
+            if (bm[11] === 'TD') tl = -ty;
+            tlm = mul([1, 0, 0, 1, tx, ty], tlm);
+            tm = [...tlm];
+          } else if (bm[12] !== undefined) tl = +bm[12];
+          else if (bm[13] !== undefined) { tlm = mul([1, 0, 0, 1, 0, -tl], tlm); tm = [...tlm]; }
+          else if (bm[14] !== undefined) {
+            const effSize = curFontSize * Math.hypot(tm[0], tm[1]);
+            for (const sub of bm[14].matchAll(/<[0-9A-Fa-f\s]*>|\((?:\\.|[^\\)])*\)|(-?(?:\d+(?:\.\d+)?|\.\d+))/g)) {
+              if (sub[1] !== undefined) {
+                tm[4] -= (+sub[1] / 1000) * effSize;
+              } else {
+                const { str, adv } = decodeAndMeasure(sub[0]);
+                if (str) {
+                  const [gx, gy] = applyPt(ctm, tm[4], tm[5]);
+                  const [gxEnd] = applyPt(ctm, tm[4] + adv, tm[5]);
+                  textItems.push({ x: gx, endX: gxEnd, y: gy, str, fs: effSize * Math.hypot(ctm[0], ctm[1]) });
+                }
+                tm[4] += adv;
+              }
+            }
+          } else if (bm[15] !== undefined) {
+            if (bm[16] === "'") { tlm = mul([1, 0, 0, 1, 0, -tl], tlm); tm = [...tlm]; }
+            const { str, adv } = decodeAndMeasure(bm[15]);
+            if (str) {
+              const [gx, gy] = applyPt(ctm, tm[4], tm[5]);
+              const [gxEnd] = applyPt(ctm, tm[4] + adv, tm[5]);
+              textItems.push({ x: gx, endX: gxEnd, y: gy, str, fs: curFontSize * Math.hypot(tm[0], tm[1]) * Math.hypot(ctm[0], ctm[1]) });
+            }
+            tm[4] += adv;
+          }
+        }
+      }
+    }
+
+    textItems.sort((a, b) => (Math.abs(b.y - a.y) > 3.2 ? b.y - a.y : a.x - b.x));
+    const pageLines = [];
+    for (const it of textItems) {
+      const last = pageLines[pageLines.length - 1];
+      if (last && Math.abs(last.y - it.y) <= 3.2) last.items.push(it);
+      else pageLines.push({ y: it.y, items: [it] });
+    }
+
+    const outPage = [];
+    for (const ln of pageLines) {
+      ln.items.sort((a, b) => a.x - b.x);
+      let lineStr = '', prevEnd = null;
+      for (const it of ln.items) {
+        const spaceThresh = Math.max(1.8, (it.fs || 10) * 0.20);
+        if (prevEnd !== null && (it.x - prevEnd) > spaceThresh && !lineStr.endsWith(' ') && !it.str.startsWith(' ')) {
+          lineStr += ' ';
+        }
+        lineStr += it.str;
+        prevEnd = Math.max(prevEnd || 0, it.endX);
+      }
+      lineStr = normalizeUnicodeGlyphs(lineStr).replace(/\s+/g, ' ').trim();
+      if (!lineStr || /^www\.sinaqimtahani\.net|^Bu fənndən sınaq imtahanı/i.test(lineStr)) continue;
+      if (/^(?:-?\s*\d{1,3}\s*-?|(?:Səhifə|Sehife|Page|Стр\.?|Страница)\s*\d+(?:\s*[/\-]\s*\d+|\s+of\s+\d+)?|\d{1,3}\s*\/\s*\d{1,3})$/i.test(lineStr)) continue;
+
+      const hasOuterRadio = radioOuterYs.some(ry => Math.abs(ry - ln.y) <= 7.5);
+      const hasBlackDot = radioBlackDotYs.some(ry => Math.abs(ry - ln.y) <= 7.5);
+      outPage.push({
+        fs: +(ln.items[0].fs || 0).toFixed(2),
+        x: +(ln.items[0].x || 0).toFixed(1),
+        s: lineStr,
+        radio: hasBlackDot ? '+' : (hasOuterRadio ? '-' : '')
+      });
+    }
+
+    // Strip inline trailing page counter (e.g. "...; 3/23") on bottom lines of multi-page PDFs
+    if (totalPages >= 2 && outPage.length > 0) {
+      const trailRe = new RegExp(`\\s+\\b${pIdx + 1}\\s*\\/\\s*${totalPages}$`);
+      for (let k = Math.max(0, outPage.length - 2); k < outPage.length; k++) {
+        outPage[k].s = outPage[k].s.replace(trailRe, '').trim();
+      }
+    }
+    perPageLines.push(outPage.filter(x => x.s));
+  }
+
+  // Detect & strip running headers/footers repeated across >= 3 pages
+  const edgeFreq = new Map();
+  if (totalPages >= 3) {
+    for (const pLines of perPageLines) {
+      const seenOnPage = new Set();
+      const candidates = [...pLines.slice(0, 2), ...pLines.slice(-2)];
+      for (const ln of candidates) {
+        if (ln.radio || /^[A-Ea-e]\s*[).]/.test(ln.s) || /^(?:Sual\s*|Mövzu\s*)?\d{1,3}\s*[.)]/.test(ln.s)) continue;
+        const key = ln.s.replace(/\d+/g, '#').trim();
+        if (key.length >= 4 && key.length <= 120) seenOnPage.add(key);
+      }
+      for (const k of seenOnPage) edgeFreq.set(k, (edgeFreq.get(k) || 0) + 1);
+    }
+  }
+  const runningHeaders = new Set([...edgeFreq.entries()].filter(([, c]) => c >= 3).map(([k]) => k));
+
+  const allLines = [];
+  for (const pLines of perPageLines) {
+    for (let i = 0; i < pLines.length; i++) {
+      const ln = pLines[i];
+      if ((i < 2 || i >= pLines.length - 2) && runningHeaders.has(ln.s.replace(/\d+/g, '#').trim())) continue;
+      allLines.push(ln);
+    }
+  }
+  return allLines;
+}
+
+/* =========================================================================
+   3. UNIVERSAL DOCUMENT ANALYZER (MCQ BANKS + Q&A GUIDES + TOPIC LISTS)
+   ========================================================================= */
+function unwrapRefAnswerLines(lines) {
+  const out = [];
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (!l) continue;
+    const startsBlock = /^(?:•\s|\d{1,2}\s*[.)]\s|[a-e]\)\s|(?:Cavab|Həll|İzah|Qeyd|Nəticə|Düstur)\s*[:\-])/i.test(l);
+    if (!out.length || startsBlock) {
+      out.push(l);
+    } else {
+      const prev = out[out.length - 1];
+      if (prev.length >= 56 && !/[.!?:;]$/.test(prev)) {
+        out[out.length - 1] = (prev.endsWith('-') && !prev.endsWith(' -')) ? prev.slice(0, -1) + l : prev + ' ' + l;
+      } else {
+        out.push(l);
+      }
+    }
+  }
+  return out.join('\n').trim();
+}
+
+function analyzeRichLines(richLines) {
+  const plainLines = richLines.map(ln => (ln.radio ? (ln.radio + ' ' + ln.s) : ln.s)).filter(Boolean);
+  const radioCount = richLines.filter(ln => ln.radio === '+' || ln.radio === '-' || ln.radio === '~').length;
+
+  // 1. Check strict MCQ bank first
+  const mcqStrict = parseStrictMcq(plainLines, radioCount > 8);
+  if (mcqStrict.isTrueMcq) {
+    return {
+      docType: 'mcq',
+      rawText: plainLines.join('\n'),
+      mcqItems: mcqStrict.questions,
+      writtenItems: mcqStrict.questions.map(q => ({
+        n: q.n,
+        text: q.q,
+        refAnswer: q.a >= 0 ? q.o[q.a] : ''
+      }))
+    };
+  }
+
+  // 2. Check Study Guide / Q&A document with font-size / bold hierarchy (e.g. 35 or 75 bold questions + explanations)
+  const cleaned = richLines.filter(ln => {
+    const s = ln.s.trim();
+    if (!s || /^(?:-?\s*\d{1,3}\s*-?|(?:Səhifə|Sehife|Page|Стр\.?|Страница)\s*\d+(?:\s*[/\-]\s*\d+|\s+of\s+\d+)?|\d{1,3}\s*\/\s*\d{1,3})$/i.test(s)) return false;
+    return true;
+  });
+
+  const fsFreq = new Map();
+  for (const ln of cleaned) {
+    if (ln.fs > 0) {
+      const b = Math.round(ln.fs * 2) / 2;
+      fsFreq.set(b, (fsFreq.get(b) || 0) + ln.s.length);
+    }
+  }
+  let bodyFs = 0, maxC = 0;
+  for (const [b, c] of fsFreq.entries()) {
+    if (c > maxC) { maxC = c; bodyFs = b; }
+  }
+
+  const candFsFreq = new Map();
+  for (const ln of cleaned) {
+    if (bodyFs > 0 && ln.fs >= bodyFs + 1.2 && ln.fs <= bodyFs + 8 && /^(?:Sual\s*|Mövzu\s*)?\d{1,3}\s*[.)]\s*\S+/i.test(ln.s)) {
+      const b = Math.round(ln.fs * 2) / 2;
+      candFsFreq.set(b, (candFsFreq.get(b) || 0) + 1);
+    }
+  }
+  let qHeadFs = 0, maxH = 0;
+  for (const [b, c] of candFsFreq.entries()) {
+    if (c > maxH) { maxH = c; qHeadFs = b; }
+  }
+
+  if (qHeadFs > 0 && maxH >= 5) {
+    const minQFs = qHeadFs - 0.6;
+    const maxQFs = qHeadFs + 1.8;
+    const sections = [];
+    let cur = null, lastTopNum = 0, inSubList = false, inBody = false, inPromptSubParts = false;
+
+    for (const ln of cleaned) {
+      const isQFont = ln.fs >= minQFs && ln.fs <= maxQFs;
+      const numM = isQFont ? ln.s.match(/^(?:Sual\s*|Mövzu\s*)?(\d{1,3})\s*[.)]\s*(.+)$/i) : null;
+
+      if (numM) {
+        const n = +numM[1];
+        let isTop = false;
+        if (!cur) isTop = true;
+        else if (inBody) {
+          if (n === lastTopNum + 1 || (n > lastTopNum && n <= lastTopNum + 5)) isTop = true;
+        } else {
+          if (n === 1 && lastTopNum >= 1) { inSubList = true; isTop = false; }
+          else if (inSubList) isTop = false;
+          else if (n === lastTopNum + 1) isTop = true;
+        }
+
+        if (isTop) {
+          if (cur) sections.push(cur);
+          lastTopNum = n;
+          inSubList = false;
+          inBody = false;
+          inPromptSubParts = false;
+          cur = { n, promptLines: [numM[2].trim()], answerLines: [] };
+          continue;
+        }
+      }
+
+      if (cur) {
+        if (/^(?:MÖVZU|FƏSİL|BÖLMƏ|MODUL|ТЕМА|РАЗДЕЛ)\s*\d+\s*[:.\-]/i.test(ln.s)) continue;
+        if (!inBody && isQFont) {
+          const pl = ln.s.trim();
+          if (/^(?:\d{1,2}\s*[.)]|[a-e]\))\s+/.test(pl)) cur.promptLines.push('\n' + pl);
+          else cur.promptLines.push(pl);
+        } else if (!inBody && (inPromptSubParts || /^[a-e]\)\s+/i.test(ln.s)) && !/^(?:Məsələ\s*\d+|Verilənlər|Həll|İzah)/i.test(ln.s)) {
+          inPromptSubParts = true;
+          const pl = ln.s.trim();
+          cur.promptLines.push(/^[a-e]\)\s+/i.test(pl) ? ('\n' + pl) : pl);
+          if (/\(\d+\)\s*$/.test(ln.s)) { inBody = true; inPromptSubParts = false; }
+        } else {
+          inBody = true;
+          inSubList = false;
+          inPromptSubParts = false;
+          if (ln.fs <= qHeadFs + 2) cur.answerLines.push(ln.s.trim());
+        }
+      }
+    }
+    if (cur) sections.push(cur);
+
+    const writtenItems = sections.map(sec => ({
+      n: sec.n,
+      text: sec.promptLines.join(' ').replace(/ *\n */g, '\n').replace(/\s+\(\d+\)\s*$/, '').trim(),
+      refAnswer: unwrapRefAnswerLines(sec.answerLines)
+    }));
+    const mcqItems = synthesizeMcqFromQa(writtenItems);
+    return {
+      docType: 'qa_guide',
+      rawText: writtenItems.map(w => `${w.n}. ${w.text.replace(/\n/g, ' ')}${w.refAnswer ? '\nCavab: ' + w.refAnswer.slice(0, 700) : ''}`).join('\n\n'),
+      writtenItems,
+      mcqItems
+    };
+  }
+
+  // 3. Flat numbered or line-by-line topic list
+  const writtenItems = parseFlatTopicsWithOptionalNotes(cleaned.map(x => x.s));
+  const hasRichNotes = writtenItems.filter(w => w.refAnswer && w.refAnswer.length > 25).length >= Math.ceil(writtenItems.length * 0.4);
+  const mcqItems = hasRichNotes ? synthesizeMcqFromQa(writtenItems) : writtenItems.map(w => ({
+    n: w.n,
+    q: w.text,
+    o: ['Mövzunu tam bilirəm və sərbəst izah edirəm', 'Əsas mahiyyətini bilirəm, təkrar lazımdır', 'Qismən tanışam', 'Hələ öyrənməmişəm'],
+    a: 0
+  }));
+  return {
+    docType: hasRichNotes ? 'qa_guide' : 'topics',
+    rawText: writtenItems.map(w => `${w.n}. ${w.text}${w.refAnswer ? '\nCavab: ' + w.refAnswer.slice(0, 700) : ''}`).join('\n'),
+    writtenItems,
+    mcqItems
+  };
+}
+
+function parseStrictMcq(plainLines, hasRadioMarkers) {
+  const expanded = plainLines.join('\n').replace(/([^\n+\-*~✓✔✅☑√•\s])\s+(?=[B-E]\s*\)\s+)/g, '$1\n');
+  const lines = expanded.split('\n').map(l => l.trim()).filter(Boolean);
+
+  const answerKey = new Map();
+  for (const l of lines) {
+    const pairs = [...l.matchAll(/\b(\d{1,4})\s*[-–.:)]\s*([A-Ea-e])\b/g)];
+    if (pairs.length >= 3 || (/^(?:cavablar|answers|ответы|ключ)/i.test(l) && pairs.length >= 1)) {
+      for (const p of pairs) answerKey.set(+p[1], p[2].toUpperCase());
+    }
+  }
+
+  const questions = [];
+  let cur = null;
+  let uppercaseLetterOpts = 0, totalOpts = 0;
+
+  const pushCur = () => {
+    if (!cur || !cur.stem || cur.options.length < 2) return;
+    if (cur.correctIdx < 0 && cur.styleHintIdxs.length === 1) cur.correctIdx = cur.styleHintIdxs[0];
+    if (cur.correctIdx < 0 && cur.num !== null && answerKey.has(cur.num)) {
+      const idx = 'ABCDE'.indexOf(answerKey.get(cur.num));
+      if (idx >= 0 && idx < cur.options.length) cur.correctIdx = idx;
+    }
+    questions.push({
+      n: cur.num !== null ? cur.num : (questions.length + 1),
+      q: cur.stem,
+      o: cur.options,
+      a: cur.correctIdx
+    });
+  };
+
+  for (const l of lines) {
+    if (/^(?:M\d+\.|MÖVZU\s*\d+|FƏSİL\s*\d+|BÖLMƏ\s*\d+)\s+/i.test(l)) continue;
+
+    const ansMatch = l.match(/^(?:düzgün\s+cavab|doğru\s+cavab|cavab|answer|ответ)\s*[:=\-]\s*([A-Ea-e])\b/i);
+    if (ansMatch && cur) {
+      const idx = 'ABCDE'.indexOf(ansMatch[1].toUpperCase());
+      if (idx >= 0) cur.correctIdx = idx;
+      continue;
+    }
+
+    // Explicit radio/bullet markers (+ / - / ~ / ✓ / •) checked BEFORE letterOpt!
+    const explicitBullet = l.match(/^([+\-*~✓✔✅☑√•])\s+(.*)$/);
+    if (explicitBullet && cur) {
+      const mark = explicitBullet[1];
+      totalOpts++;
+      const isCorr = /[+*✓✔✅☑√]/.test(mark) || /[✓✔✅☑√]|\(düzgün\)$/i.test(explicitBullet[2]);
+      const optText = explicitBullet[2].replace(/^[A-Ea-e]\s*[).]\s+/, '').replace(/[✓✔✅☑√]\s*$|\(düzgün\)\s*$/i, '').trim();
+      if (isCorr) cur.correctIdx = cur.options.length;
+      else if (mark === '~') cur.styleHintIdxs.push(cur.options.length);
+      cur.options.push(optText);
+      continue;
+    }
+
+    const letterOpt = l.match(/^([A-Ea-e])\s*[).]\s+(.*)$/);
+    if (letterOpt && cur) {
+      const letterChar = letterOpt[1];
+      const expectedLetter = 'ABCDE'[cur.options.length];
+      if (!expectedLetter || letterChar.toUpperCase() !== expectedLetter) {
+        if (cur.options.length > 0) cur.options[cur.options.length - 1] += ' ' + l;
+        else cur.stem += (/^[a-e]\)\s+/i.test(l) ? '\n' : ' ') + l;
+        continue;
+      }
+      if (letterChar === letterChar.toUpperCase()) uppercaseLetterOpts++;
+      totalOpts++;
+      const isCorr = /[✓✔✅☑√]|\(düzgün\)$/i.test(letterOpt[2]);
+      const optText = letterOpt[2].replace(/[✓✔✅☑√]\s*$|\(düzgün\)\s*$/i, '').trim();
+      if (isCorr) cur.correctIdx = cur.options.length;
+      cur.options.push(optText);
+      continue;
+    }
+
+    const qMatch = l.match(/^(?:Sual\s*|Вопрос\s*)?(\d{1,4})\s*(?:[.)\-:]|\s)\s*(.+)$/i);
+    if (qMatch && (!cur || cur.options.length >= 2)) {
+      pushCur();
+      cur = { num: +qMatch[1], stem: qMatch[2].trim(), options: [], correctIdx: -1, styleHintIdxs: [] };
+      continue;
+    }
+
+    if (cur) {
+      if (cur.options.length > 0) cur.options[cur.options.length - 1] += ' ' + l;
+      else cur.stem += (/^\d{1,2}\s*[.)]\s+/.test(l) ? '\n' : ' ') + l;
+    }
+  }
+  pushCur();
+
+  const withMarkedAnswer = questions.filter(q => q.a >= 0).length;
+  const validOptCount = questions.filter(q => q.o.length >= 3 && q.o.length <= 6).length;
+  const avgOptLen = questions.length ? questions.reduce((s, q) => s + q.o.reduce((a, b) => a + b.length, 0) / q.o.length, 0) / questions.length : 0;
+  const isTrueMcq = questions.length >= 3
+    && validOptCount >= Math.ceil(questions.length * 0.7)
+    && avgOptLen < 350
+    && (hasRadioMarkers || withMarkedAnswer >= Math.ceil(questions.length * 0.4) || uppercaseLetterOpts >= totalOpts * 0.7);
+
+  return { isTrueMcq, questions };
+}
+
+function parseFlatTopicsWithOptionalNotes(lines) {
+  const numMatches = lines.filter(l => /^(?:Mövzu\s*|Sual\s*|Билет\s*|Вопрос\s*)?\d{1,3}\s*[.)\-:]\s+\S+/i.test(l));
+  if (numMatches.length >= 3) {
+    const out = [];
+    let cur = null, lastN = 0;
+    for (const l of lines) {
+      if (/^(?:MÖVZU|FƏSİL|BÖLMƏ|MODUL)\s*\d+\s*[:.\-]/i.test(l)) continue;
+      const m = l.match(/^(?:Mövzu\s*|Sual\s*|Билет\s*|Вопрос\s*)?(\d{1,3})\s*[.)\-:]\s+(.+)$/i);
+      if (m && (!cur || +m[1] === lastN + 1 || (+m[1] > lastN && +m[1] <= lastN + 5))) {
+        if (cur) out.push(cur);
+        lastN = +m[1];
+        cur = { n: lastN, text: m[2].trim(), refAnswer: '' };
+      } else if (cur) {
+        if (/^(?:Kafedra müdiri|Təsdiq edirəm|Fakültə dekanı|İmza\s*:)/i.test(l)) break;
+        if (/^Cavab\s*:/i.test(l)) {
+          const rest = l.replace(/^Cavab\s*:\s*/i, '').trim();
+          if (rest) cur.refAnswer += (cur.refAnswer ? '\n' : '') + rest;
+        } else if (!cur.refAnswer && cur.text.length < 70 && l.length < 70 && !/[.?:]$/.test(cur.text) && !/^•/.test(l)) {
+          cur.text += ' ' + l;
+        } else {
+          cur.refAnswer += (cur.refAnswer ? '\n' : '') + l;
+        }
+      }
+    }
+    if (cur) out.push(cur);
+    if (out.length >= 3) return out;
+  }
+  return lines.map((text, idx) => ({ n: idx + 1, text, refAnswer: '' }));
+}
+
+function extractConciseSummary(questionText, refAnswer) {
+  if (!refAnswer) return '';
+  const ansLines = refAnswer.split('\n').map(l => l.trim()).filter(Boolean);
+
+  const cavabIdx = ansLines.findLastIndex(l => /^Cavab(?:\s*[:(\-]|$)/i.test(l));
+  if (cavabIdx >= 0) {
+    const after = ansLines
+      .slice(cavabIdx, cavabIdx + 4)
+      .filter(x => /[a-zA-ZəƏıİöÖüÜçÇşŞğĞ0-9]{2,}/.test(x))
+      .join(' ')
+      .replace(/^Cavab\s*[:\-]?\s*/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (after.length >= 6 && after.length <= 250) return after;
+  }
+
+  // Unwrap lines into complete paragraphs first so wrapped sentence endings are never dropped
+  const paragraphs = [];
+  for (const l of ansLines) {
+    if (/^(?:Verilənlər|Məsələ\s*\d+|Qrafik\s*\d*|Şəkil\s*\d*|Təsvir\s*\d*|Cədvəl\s*\d*)\b/i.test(l) && l.length < 48) continue;
+    if (l.length < 48 && !/[a-zəıöüçşğа-я]/.test(l) && /[A-ZƏİÖÜÇŞĞА-Я]{3,}/.test(l)) continue;
+    const isNewPara = /^(?:•\s|\d{1,2}\s*[.)]\s|[a-e]\)\s)/i.test(l);
+    if (!paragraphs.length || isNewPara) paragraphs.push(l);
+    else {
+      const prev = paragraphs[paragraphs.length - 1];
+      paragraphs[paragraphs.length - 1] = (prev.endsWith('-') && !prev.endsWith(' -'))
+        ? prev.slice(0, -1) + l
+        : prev + ' ' + l;
+    }
+  }
+
+  // Drop leading mid-sentence page-wrap fragment starting with lowercase letter if better paragraphs exist
+  while (paragraphs.length > 1 && /^[a-zəıöüçşğа-я]/.test(paragraphs[0])) {
+    paragraphs.shift();
+  }
+
+  // If paragraph[0] ends with "aşağıdakılardır:" / ":" and bullets follow, combine bullet items cleanly
+  if (paragraphs.length > 1 && /aşağıdakılardır\s*:$/i.test(paragraphs[0])) {
+    const bullets = paragraphs.slice(1, 5).map(p => p.replace(/^[•●\-]\s*/, '').trim());
+    const combined = bullets.join('; ').replace(/\.\s*;/g, ';');
+    if (combined.length >= 25) {
+      return combined.length > 230 ? combined.slice(0, 227).replace(/\s+\S*$/, '') + '...' : combined;
+    }
+  }
+
+  const joined = paragraphs
+    .slice(0, 5)
+    .map(p => p.replace(/^[•●]\s*/, '').replace(/^\d{1,2}\.\s+/, '').trim())
+    .filter(p => p.length >= 15)
+    .join(' ')
+    .replace(/\s+[•●]\s+/g, '; ')
+    .replace(/\s+/g, ' ');
+
+  // Split sentences only on '. ' or '! ' before an uppercase/digit start (preserving "1) Nə artdı? (...)")
+  const sents = joined.split(/(?<=[.!])\s+(?=[A-ZƏİÖÜÇŞĞА-Я0-9])/).filter(Boolean);
+  let summary = '';
+  for (const st of sents) {
+    const s = st.trim();
+    if (s.length < 18) continue;
+    if (s.endsWith('?') && !s.includes(':')) continue;
+    if (!summary && /^(?:Məsələn,|Siz qəzet oxuyarkən|Təsəvvür edin ki)/i.test(s) && sents.length > 1) continue;
+    summary += (summary ? ' ' : '') + s;
+    if (summary.length >= 85) break;
+  }
+  if (!summary) summary = joined.slice(0, 210);
+
+  summary = summary.replace(/^[•●]\s*/, '').trim();
+  const dashM = summary.match(/^[^—–\-:()]{3,45}[—–\-]\s+(.{35,})$/);
+  if (dashM) {
+    const body = dashM[1].trim();
+    summary = body.charAt(0).toUpperCase() + body.slice(1);
+  }
+  if (summary.length > 230) summary = summary.slice(0, 227).replace(/\s+\S*$/, '') + '...';
+  return summary;
+}
+
+function synthesizeMcqFromQa(writtenItems) {
+  const summaries = writtenItems.map(w => ({
+    n: w.n,
+    q: w.text,
+    sum: extractConciseSummary(w.text, w.refAnswer),
+    isMath: /hesablayın|tənliyini|məsələni həll|düstur|=\s*\d|\bAZN\b|\bmanat\b/i.test(w.text)
+  }));
+
+  return summaries.map((item, idx) => {
+    const rightAns = item.sum || ('Bax: Mövzu №' + item.n);
+    const sameType = summaries.filter((x, j) => j !== idx && x.isMath === item.isMath && x.sum && x.sum !== rightAns);
+    const otherType = summaries.filter((x, j) => j !== idx && x.isMath !== item.isMath && x.sum && x.sum !== rightAns);
+    const pool = [...sameType, ...otherType];
+
+    const distractors = [];
+    const step = Math.max(1, Math.floor(pool.length / 4));
+    for (let k = 0; k < pool.length && distractors.length < 4; k++) {
+      const pick = pool[(idx * 7 + k * step + 3) % pool.length];
+      if (pick && !distractors.includes(pick.sum) && pick.sum !== rightAns) distractors.push(pick.sum);
+    }
+    const fallbacks = [
+      'Verilən şərtlər daxilində dəyişməz qalır və yekun göstəriciyə təsir etmir.',
+      'Yalnız qısamüddətli dövrdə inzibati qaydada və sabit normativlərlə müəyyən olunur.',
+      'Hesabat dövrünün əvvəlinə deyil, yalnız ləğvetmə balansında nəzərə alınır.',
+      'Bazar mexanizmindən asılı olmayaraq birbaşa xərc maddəsinə silinir.'
+    ];
+    for (const fb of fallbacks) {
+      if (distractors.length >= 4) break;
+      if (!distractors.includes(fb) && fb !== rightAns) distractors.push(fb);
+    }
+
+    const opts = [rightAns, ...distractors.slice(0, 4)];
+    const targetPos = (idx * 3 + 1) % opts.length;
+    const finalOpts = [...opts];
+    [finalOpts[0], finalOpts[targetPos]] = [finalOpts[targetPos], finalOpts[0]];
+    return { n: item.n, q: item.q, o: finalOpts, a: targetPos };
+  });
+}
+
+/* =========================================================================
+   4. STATE & OFFLINE STORAGE (IndexedDB + localStorage fallback, UNIFIED DOCS)
+   ========================================================================= */
+const DB_NAME = 'aremup_unisinaq_v4';
+const META_KEY = 'aremup_unisinaq_prefs_v4';
+
+const state = {
+  lang: 'az',
+  theme: 'light',
+  mode: 'tests', // Default to Testlər or saved preference; every uploaded doc works seamlessly in BOTH modes!
+  runFormat: 'exam',
+  docs: [], // { id, title, docType, rawText, mcqItems:[], writtenItems:[], progress:{ tests:{seen:[],unanswered:[],starred:[],attempts:[]}, written:{seen:[],unanswered:[],starred:[],attempts:[]} }, notes:{}, examDate:'' }
+  activeDocId: null,
+  listLimit: 40,
+  step03Tab: 'items',
+  runner: null,
+  flashcards: null,
+  lastResult: null
+};
+
+function openIDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve(null);
+    try {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('docs')) db.createObjectStore('docs', { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+
+async function saveDocToStore(doc) {
+  const db = await openIDB();
+  if (db) {
+    await new Promise((resolve) => {
+      const tx = db.transaction('docs', 'readwrite');
+      tx.objectStore('docs').put(doc);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } else {
+    try { localStorage.setItem('aremup_doc3_' + doc.id, JSON.stringify(doc)); } catch (e) {}
+  }
+}
+
+async function removeDocFromStore(docId) {
+  const db = await openIDB();
+  if (db) {
+    await new Promise((resolve) => {
+      const tx = db.transaction('docs', 'readwrite');
+      tx.objectStore('docs').delete(docId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }
+  try { localStorage.removeItem('aremup_doc3_' + docId); } catch (e) {}
+}
+
+async function loadDocsFromStore() {
+  const out = [];
+  const db = await openIDB();
+  if (db) {
+    const rows = await new Promise((resolve) => {
+      const tx = db.transaction('docs', 'readonly');
+      const req = tx.objectStore('docs').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+    for (const r of rows) out.push(r);
+  }
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('aremup_doc3_')) {
+      try {
+        const d = JSON.parse(localStorage.getItem(k));
+        if (d && d.id && !out.some(x => x.id === d.id)) out.push(d);
+      } catch (e) {}
+    }
+  }
+  return out;
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(META_KEY, JSON.stringify({
+      lang: state.lang,
+      theme: state.theme,
+      mode: state.mode,
+      activeDocId: state.activeDocId
+    }));
+  } catch (e) {}
+}
+
+function loadPrefs() {
+  try {
+    const raw = localStorage.getItem(META_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p.lang && I18N[p.lang]) state.lang = p.lang;
+    if (p.theme === 'dark') state.theme = 'dark';
+    if (p.mode === 'tests' || p.mode === 'written') state.mode = p.mode;
+    if (p.activeDocId) state.activeDocId = p.activeDocId;
+  } catch (e) {}
+}
+
+function getActiveDoc() {
+  if (!state.docs.length) return null;
+  return state.docs.find(d => d.id === state.activeDocId) || state.docs[0];
+}
+
+function getDocItems(doc, mode = state.mode) {
+  if (!doc) return [];
+  return mode === 'written' ? (doc.writtenItems || []) : (doc.mcqItems || []);
+}
+
+function getDocProg(doc, mode = state.mode) {
+  if (!doc) return { seen: [], unanswered: [], starred: [], attempts: [] };
+  if (!doc.progress) doc.progress = {};
+  if (!doc.progress[mode]) doc.progress[mode] = { seen: [], unanswered: [], starred: [], attempts: [] };
+  return doc.progress[mode];
+}
+
+/* =========================================================================
+   5. UI HELPERS, I18N, THEME & DASHBOARD RENDERING
+   ========================================================================= */
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.az[key] || key;
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastMsg');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._tid);
+  showToast._tid = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function applyTheme() {
+  document.body.classList.toggle('dark', state.theme === 'dark');
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  savePrefs();
+}
+
+function setLang(lang) {
+  if (!I18N[lang]) return;
+  state.lang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  savePrefs();
+  renderAllDashboard();
+}
+
+function switchMainMode(mode) {
+  state.mode = mode;
+  document.getElementById('crossModeBanner').classList.remove('show');
+  savePrefs();
+  renderAllDashboard();
+}
+
+function setRunFormat(rf) {
+  state.runFormat = rf;
+  document.querySelectorAll('#runFormatPills .opt-pill').forEach(b => b.classList.toggle('active', b.dataset.rf === rf));
+}
+
+function populateCountOptions() {
+  const sel = document.getElementById('cfgCountSelect');
+  const prev = sel.value;
+  const doc = getActiveDoc();
+  const total = getDocItems(doc).length;
+  const allLabel = total > 0 ? `Hamısı (${total})` : 'Hamısı';
+  if (state.mode === 'written') {
+    sel.innerHTML = `
+      <option value="3">3 mövzu</option>
+      <option value="5" selected>5 mövzu (Bilet standartı)</option>
+      <option value="10">10 mövzu</option>
+      <option value="all">${allLabel}</option>
+    `;
+  } else {
+    sel.innerHTML = `
+      <option value="10">10 sual</option>
+      <option value="25">25 sual</option>
+      <option value="35">35 sual</option>
+      <option value="50" selected>50 sual</option>
+      <option value="75">75 sual</option>
+      <option value="100">100 sual</option>
+      <option value="all">${allLabel}</option>
+    `;
+  }
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+function renderAllDashboard() {
+  document.getElementById('lblHomeLink').textContent = t('home');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    el.textContent = t(k);
+  });
+
+  document.getElementById('tabTestsBtn').classList.toggle('active', state.mode === 'tests');
+  document.getElementById('tabWrittenBtn').classList.toggle('active', state.mode === 'written');
+
+  const isWritten = state.mode === 'written';
+  document.getElementById('step01Title').textContent = isWritten ? t('step01Written') : t('step01Tests');
+  document.getElementById('dropzoneHintText').textContent = isWritten ? t('hintWritten') : t('hintTests');
+  document.getElementById('rfExamBtn').textContent = isWritten ? t('rfExamWritten') : t('rfExamTests');
+  document.getElementById('rfPracticeBtn').textContent = isWritten ? t('rfPracticeWritten') : t('rfPracticeTests');
+  document.getElementById('cfgShuffleOptsWrap').style.display = isWritten ? 'none' : 'inline-flex';
+  document.getElementById('showAnswersToggleWrap').style.display = isWritten ? 'none' : 'inline-flex';
+  document.getElementById('startBtnLabel').textContent = isWritten ? t('startWritten') : t('startTests');
+
+  document.getElementById('manualRawTextarea').placeholder = isWritten
+    ? '1. Mikroiqtisadiyyatın predmeti və metodları\n2. Tələb və təklif qanunu, bazar tarazlığı\n3. İstehlakçı davranışı nəzəriyyəsi...'
+    : '1. Bazar iqtisadiyyatının əsas ünsürü hansıdır?\n+ A) Azad rəqabət və qiymət mexanizmi\nB) Mərkəzləşdirilmiş planlama\nC) İnzibati bölgü\nD) Yalnız dövlət mülkiyyəti';
+  document.getElementById('rawFormatHelper').textContent = isWritten
+    ? 'Hər sətirdə bir imtahan mövzusu və ya nömrələnmiş suallar (1. ...)'
+    : 'Düzgün cavabın qarşısına + və ya ✓ qoyun (yaxud sonda Cavab: A yazın)';
+
+  populateCountOptions();
+  renderUserFileChips();
+
+  const doc = getActiveDoc();
+  if (doc) state.activeDocId = doc.id;
+
+  const items = getDocItems(doc);
+  const prog = getDocProg(doc);
+  const total = items.length;
+  const seenLen = prog.seen.length;
+  const unansLen = prog.unanswered.length;
+  const starLen = prog.starred.length;
+  const attLen = prog.attempts.length;
+
+  document.getElementById('currentDocName').textContent = doc ? doc.title : t('noFile');
+  document.getElementById('dropzoneFileLabel').textContent = doc ? doc.title : t('dropPrompt');
+  document.getElementById('valSeen').textContent = `${seenLen} / ${total}`;
+  document.getElementById('valUnanswered').textContent = String(unansLen);
+  document.getElementById('valStarred').textContent = String(starLen);
+  document.getElementById('valAttempts').textContent = String(attLen);
+
+  const pct = total > 0 ? Math.min(100, (seenLen / total) * 100) : 0;
+  document.getElementById('mainProgressFill').style.width = pct.toFixed(1) + '%';
+
+  document.getElementById('openCardsBtn').disabled = total === 0;
+  document.getElementById('secondaryCardsBtn').disabled = total === 0;
+  document.getElementById('startSessionBtn').disabled = total === 0;
+
+  document.getElementById('cfgRangeFrom').value = 1;
+  document.getElementById('cfgRangeFrom').max = Math.max(1, total);
+  document.getElementById('cfgRangeTo').max = Math.max(1, total);
+  document.getElementById('cfgRangeTo').value = Math.max(1, total);
+
+  document.getElementById('manualDocTitleInput').value = doc ? doc.title : '';
+  document.getElementById('manualRawTextarea').value = doc ? (doc.rawText || '') : '';
+
+  document.getElementById('examDateInput').value = doc && doc.examDate ? doc.examDate : '';
+  renderStudyPlan(doc);
+
+  document.getElementById('subTabItems').textContent = `${t('subItems')} (${total})`;
+  document.getElementById('subTabAttempts').textContent = `${t('subAttempts')} (${attLen})`;
+
+  renderItemsList(true);
+  renderAttemptsList();
+}
+
+function renderUserFileChips() {
+  const bar = document.getElementById('userFilesBar');
+  if (!state.docs.length) {
+    bar.innerHTML = '';
+    return;
+  }
+  const active = getActiveDoc();
+  bar.innerHTML = state.docs.map(d => `
+    <span class="file-chip ${active && active.id === d.id ? 'active' : ''}" onclick="selectUserDoc('${escHtml(d.id)}')">
+      <span>${escHtml(d.title)}</span>
+      <span class="del-x" onclick="event.stopPropagation(); deleteUserDoc('${escHtml(d.id)}')" title="Sil">×</span>
+    </span>
+  `).join('');
+}
+
+function selectUserDoc(docId) {
+  state.activeDocId = docId;
+  savePrefs();
+  renderAllDashboard();
+}
+
+async function deleteUserDoc(docId) {
+  const d = state.docs.find(x => x.id === docId);
+  if (!d) return;
+  if (!confirm(`"${d.title}" faylını silmək istəyirsiniz?`)) return;
+  state.docs = state.docs.filter(x => x.id !== docId);
+  await removeDocFromStore(docId);
+  if (state.activeDocId === docId) state.activeDocId = state.docs[0] ? state.docs[0].id : null;
+  renderAllDashboard();
+}
+
+function renderStudyPlan(doc) {
+  const p = document.getElementById('planSummaryText');
+  const dateStr = document.getElementById('examDateInput').value;
+  if (!dateStr) {
+    p.textContent = t('planNoDate');
+    return;
+  }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(dateStr + 'T00:00:00');
+  const diffDays = Math.ceil((target - today) / 86400000);
+
+  if (diffDays < 0) {
+    p.textContent = 'Seçilmiş tarix artıq keçib. Yeni imtahan tarixi seçin.';
+    return;
+  }
+  const items = getDocItems(doc);
+  const prog = getDocProg(doc);
+  if (!doc || !items.length) {
+    p.textContent = `İmtahana ${diffDays} gün qalıb. Gündəlik yükü hesablamaq üçün faylınızı yükləyin.`;
+    return;
+  }
+
+  const total = items.length;
+  const rem = Math.max(0, total - prog.seen.length);
+  const unit = state.mode === 'written' ? 'mövzu' : 'sual';
+
+  if (rem === 0) {
+    p.textContent = `Bütün ${total} ${unit} nəzərdən keçirilib! İmtahana ${diffDays} gün qalıb — seçilmişləri və cəhdləri təkrarlayın.`;
+    return;
+  }
+  const effDays = Math.max(1, diffDays);
+  const perDay = Math.ceil(rem / effDays);
+  p.textContent = diffDays === 0
+    ? `İmtahan bu gündür! Qalan ${rem} ${unit} üzrə sürətli təkrar edin.`
+    : `İmtahana ${diffDays} gün qalıb · Gündəlik hədəf: ${perDay} ${unit} (qalan: ${rem} / ${total}).`;
+}
+
+async function onExamDateChange() {
+  const val = document.getElementById('examDateInput').value;
+  const doc = getActiveDoc();
+  if (doc) {
+    doc.examDate = val;
+    await saveDocToStore(doc);
+  }
+  renderStudyPlan(doc);
+}
+
+/* =========================================================================
+   6. FILE UPLOAD & RAW TEXT SAVING
+   ========================================================================= */
+function initUploadDropzone() {
+  const dz = document.getElementById('uploadDropzone');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', async (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) await ingestStudentFile(f);
+  });
+}
+
+async function onFilePicked(e) {
+  const f = e.target.files && e.target.files[0];
+  if (f) await ingestStudentFile(f);
+  e.target.value = '';
+}
+
+async function ingestStudentFile(file) {
+  try {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    let richLines = [];
+
+    if (ext === 'json') {
+      const j = JSON.parse(await file.text());
+      const arr = Array.isArray(j) ? j : (j.questions || j.items || []);
+      if (arr.length && (arr[0].o || arr[0].options)) {
+        for (let i = 0; i < arr.length; i++) {
+          const q = arr[i];
+          richLines.push({ fs: 12, x: 0, s: `${q.n || i + 1}. ${q.q || q.stem || ''}`, radio: '' });
+          const opts = q.o || q.options || [];
+          for (let oi = 0; oi < opts.length; oi++) {
+            const isC = (q.a === oi || q.correctIdx === oi);
+            richLines.push({ fs: 8, x: 0, s: opts[oi], radio: isC ? '+' : '-' });
+          }
+        }
+      } else {
+        richLines = arr.map((x, i) => ({
+          fs: 0, x: 0, radio: '',
+          s: typeof x === 'string' ? x : `${x.n || i + 1}. ${x.text || x.q || ''}`
+        }));
+      }
+    } else if (ext === 'pdf') {
+      richLines = await extractPdfRich(await file.arrayBuffer());
+    } else if (ext === 'docx') {
+      richLines = await extractDocxRich(await file.arrayBuffer());
+    } else if (ext === 'doc') {
+      const buf = await file.arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      if (u8[0] === 0x50 && u8[1] === 0x4B) richLines = await extractDocxRich(buf);
+      else richLines = extractLegacyDocRich(buf);
+    } else {
+      const txt = await file.text();
+      richLines = txt.split(/\r?\n/).map(s => ({ fs: 0, x: 0, s: s.trim(), radio: '' })).filter(x => x.s);
+    }
+
+    await saveAnalyzedDocument(file.name, analyzeRichLines(richLines));
+  } catch (err) {
+    showToast('Fayl oxuna bilmədi: ' + (err.message || err));
+  }
+}
+
+async function saveAnalyzedDocument(title, analyzed) {
+  const { docType, rawText, mcqItems, writtenItems } = analyzed;
+  if (!mcqItems.length && !writtenItems.length) {
+    showToast('Faylda heç bir sual və ya mövzu tapılmadı.');
+    return;
+  }
+
+  const banner = document.getElementById('crossModeBanner');
+  banner.classList.remove('show');
+  if (docType === 'qa_guide' && state.mode === 'tests') {
+    document.getElementById('crossModeText').textContent = `Fayldakı ${mcqItems.length} açıq sual və izah əsasında ${mcqItems.length} test sualı avtomatik yaradıldı.`;
+    const btn = document.getElementById('crossModeSwitchBtn');
+    btn.textContent = 'Yazılı imtahan rejiminə də bax →';
+    btn.onclick = () => switchMainMode('written');
+    banner.classList.add('show');
+  } else if (docType === 'mcq' && state.mode === 'written') {
+    document.getElementById('crossModeText').textContent = `Bu faylda ${mcqItems.length} variantlı test sualı aşkarlandı.`;
+    const btn = document.getElementById('crossModeSwitchBtn');
+    btn.textContent = 'Testlər rejiminə keç →';
+    btn.onclick = () => switchMainMode('tests');
+    banner.classList.add('show');
+  }
+
+  const cleanTitle = (title || '').trim() || 'Sənəd.pdf';
+  let existing = state.docs.find(d => d.title === cleanTitle);
+  if (existing) {
+    existing.docType = docType;
+    existing.rawText = rawText;
+    existing.mcqItems = mcqItems;
+    existing.writtenItems = writtenItems;
+    for (const m of ['tests', 'written']) {
+      const p = getDocProg(existing, m);
+      const len = getDocItems(existing, m).length;
+      p.seen = p.seen.filter(i => i < len);
+      p.unanswered = p.unanswered.filter(i => i < len);
+      p.starred = p.starred.filter(i => i < len);
+    }
+    await saveDocToStore(existing);
+    state.activeDocId = existing.id;
+  } else {
+    const newDoc = {
+      id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      title: cleanTitle,
+      docType,
+      rawText,
+      mcqItems,
+      writtenItems,
+      progress: {
+        tests: { seen: [], unanswered: [], starred: [], attempts: [] },
+        written: { seen: [], unanswered: [], starred: [], attempts: [] }
+      },
+      notes: {},
+      examDate: document.getElementById('examDateInput').value || ''
+    };
+    state.docs.unshift(newDoc);
+    await saveDocToStore(newDoc);
+    state.activeDocId = newDoc.id;
+  }
+
+  savePrefs();
+  renderAllDashboard();
+  const count = getDocItems(getActiveDoc()).length;
+  showToast(`${cleanTitle}: ${count} ${state.mode === 'written' ? 'mövzu' : 'sual'} hazırlandı!`);
+}
+
+function toggleRawEditor() {
+  const box = document.getElementById('rawEditorBox');
+  const open = box.classList.toggle('open');
+  document.getElementById('rawEditorArrow').textContent = open ? '▾' : '▸';
+}
+
+async function saveManualText() {
+  const raw = document.getElementById('manualRawTextarea').value.trim();
+  if (!raw) {
+    showToast('Əvvəlcə mətn daxil edin.');
+    return;
+  }
+  const active = getActiveDoc();
+  const title = document.getElementById('manualDocTitleInput').value.trim() || (active ? active.title : 'Mətn_sualları.txt');
+  const richLines = raw.split(/\r?\n/).map(s => ({ fs: 0, x: 0, s: s.trim(), radio: '' })).filter(x => x.s);
+  await saveAnalyzedDocument(title, analyzeRichLines(richLines));
+}
+
+async function clearCurrentDoc() {
+  const active = getActiveDoc();
+  if (!active) {
+    document.getElementById('manualRawTextarea').value = '';
+    document.getElementById('manualDocTitleInput').value = '';
+    return;
+  }
+  await deleteUserDoc(active.id);
+}
+
+/* =========================================================================
+   7. STEP 03: ITEMS LIST, SEARCH, STARRING, NOTES & ATTEMPTS
+   ========================================================================= */
+function switchStep03Tab(tab) {
+  state.step03Tab = tab;
+  document.getElementById('subTabItems').classList.toggle('active', tab === 'items');
+  document.getElementById('subTabAttempts').classList.toggle('active', tab === 'attempts');
+  document.getElementById('step03ItemsPane').style.display = tab === 'items' ? 'block' : 'none';
+  document.getElementById('step03AttemptsPane').style.display = tab === 'attempts' ? 'block' : 'none';
+}
+
+function renderItemsList(resetLimit) {
+  if (resetLimit) state.listLimit = 40;
+  const box = document.getElementById('itemsListContainer');
+  const moreBtn = document.getElementById('loadMoreItemsBtn');
+  const doc = getActiveDoc();
+  const items = getDocItems(doc);
+  const prog = getDocProg(doc);
+
+  if (!doc || !items.length) {
+    box.innerHTML = `<div class="empty-hint">Yuxarıdakı <b>01</b> bölməsindən öz PDF, DOC, DOCX və ya TXT faylınızı yükləyin.</div>`;
+    moreBtn.style.display = 'none';
+    return;
+  }
+
+  const q = (document.getElementById('listSearchInput').value || '').trim().toLowerCase();
+  const flt = document.getElementById('listStatusFilter').value;
+  const showAns = document.getElementById('chkListShowAns').checked;
+  const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  const matched = [];
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const isSeen = prog.seen.includes(i);
+    const isUnans = prog.unanswered.includes(i);
+    const isStar = prog.starred.includes(i);
+
+    if (flt === 'unseen' && isSeen) continue;
+    if (flt === 'unanswered' && !isUnans) continue;
+    if (flt === 'starred' && !isStar) continue;
+
+    if (q) {
+      const txt = state.mode === 'written' ? (it.text + ' ' + (it.refAnswer || '')) : (it.q + ' ' + it.o.join(' '));
+      if (!txt.toLowerCase().includes(q) && String(it.n) !== q && String(i + 1) !== q) continue;
+    }
+    matched.push({ it, idx: i, isSeen, isUnans, isStar });
+  }
+
+  if (!matched.length) {
+    box.innerHTML = `<div class="empty-hint">Uyğun nəticə tapılmadı.</div>`;
+    moreBtn.style.display = 'none';
+    return;
+  }
+
+  const slice = matched.slice(0, state.listLimit);
+  if (state.mode === 'written') {
+    box.innerHTML = slice.map(({ it, idx, isSeen, isStar }) => {
+      const note = (doc.notes && doc.notes[idx]) || '';
+      const hasPdfAns = Boolean(it.refAnswer);
+      return `<div class="item-row">
+        <div class="item-row-head">
+          <div>
+            <span class="item-num">${idx + 1}.</span>
+            <span style="font-weight:600; white-space:pre-line;">${escHtml(it.text)}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="star-btn" style="${isSeen ? 'color:var(--ok); border-color:var(--ok);' : ''}" onclick="toggleItemSeen(${idx})">${isSeen ? '✓ Baxılıb' : '○ Baxılmayıb'}</button>
+            <button type="button" class="star-btn ${isStar ? 'starred' : ''}" onclick="toggleItemStar(${idx})">${isStar ? '★' : '☆'}</button>
+          </div>
+        </div>
+        ${hasPdfAns ? `<details style="margin-top:8px; font-size:0.84rem; color:var(--muted);"><summary style="cursor:pointer; color:var(--accent); font-weight:600;">PDF-dəki izaha bax</summary><div style="margin-top:6px; white-space:pre-wrap; line-height:1.55; color:var(--text);">${escHtml(it.refAnswer.slice(0, 1400))}${it.refAnswer.length > 1400 ? '...' : ''}</div></details>` : ''}
+        <div style="margin-top:8px;">
+          <input type="text" class="input-ctrl" style="padding:7px 11px; font-size:0.83rem;" placeholder="Şəxsi açar qeyd / konspekt əlavə et..." value="${escHtml(note)}" onchange="saveTopicNote(${idx}, this.value)">
+        </div>
+      </div>`;
+    }).join('');
+  } else {
+    box.innerHTML = slice.map(({ it, idx, isStar }) => `
+      <div class="item-row">
+        <div class="item-row-head">
+          <div>
+            <span class="item-num">${idx + 1}.</span>
+            <span style="font-weight:600; white-space:pre-line;">${escHtml(it.q)}</span>
+          </div>
+          <button type="button" class="star-btn ${isStar ? 'starred' : ''}" onclick="toggleItemStar(${idx})">${isStar ? '★' : '☆'}</button>
+        </div>
+        <div style="margin-top:8px;">
+          ${it.o.map((opt, oi) => `
+            <div class="mini-opt ${showAns && it.a === oi ? 'is-ans' : ''}" onclick="setManualTestAnswer(${idx}, ${oi})" title="Düzgün cavab kimi təyin etmək üçün klikləyin">
+              <span><b>${letters[oi] || (oi + 1)})</b> ${escHtml(opt)}</span>
+              ${showAns && it.a === oi ? '<span>✓</span>' : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  moreBtn.style.display = matched.length > state.listLimit ? 'inline-flex' : 'none';
+}
+
+function loadMoreListItems() {
+  state.listLimit += 50;
+  renderItemsList(false);
+}
+
+async function toggleItemStar(idx) {
+  const doc = getActiveDoc();
+  if (!doc) return;
+  const prog = getDocProg(doc);
+  const pos = prog.starred.indexOf(idx);
+  if (pos >= 0) prog.starred.splice(pos, 1);
+  else prog.starred.push(idx);
+  await saveDocToStore(doc);
+  renderAllDashboard();
+}
+
+async function toggleItemSeen(idx) {
+  const doc = getActiveDoc();
+  if (!doc) return;
+  const prog = getDocProg(doc);
+  const pos = prog.seen.indexOf(idx);
+  if (pos >= 0) prog.seen.splice(pos, 1);
+  else {
+    prog.seen.push(idx);
+    const up = prog.unanswered.indexOf(idx);
+    if (up >= 0) prog.unanswered.splice(up, 1);
+  }
+  await saveDocToStore(doc);
+  renderAllDashboard();
+}
+
+async function saveTopicNote(idx, val) {
+  const doc = getActiveDoc();
+  if (!doc) return;
+  if (!doc.notes) doc.notes = {};
+  doc.notes[idx] = val.trim();
+  await saveDocToStore(doc);
+}
+
+async function setManualTestAnswer(qIdx, optIdx) {
+  const doc = getActiveDoc();
+  if (!doc || !doc.mcqItems[qIdx]) return;
+  doc.mcqItems[qIdx].a = optIdx;
+  await saveDocToStore(doc);
+  renderItemsList(false);
+  showToast(`Sual #${qIdx + 1} üçün düzgün cavab yeniləndi.`);
+}
+
+function renderAttemptsList() {
+  const box = document.getElementById('attemptsListContainer');
+  const doc = getActiveDoc();
+  const prog = getDocProg(doc);
+  if (!doc || !prog.attempts.length) {
+    box.innerHTML = `<div class="empty-hint">Bu rejim üzrə hələ sınaq cəhdi yoxdur.</div>`;
+    return;
+  }
+  box.innerHTML = prog.attempts.map(a => `
+    <div class="item-row" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:700;">${escHtml(a.label)}</div>
+        <div style="font-size:0.8rem; color:var(--muted);">${escHtml(a.date)} · ⏱ ${escHtml(a.duration)}</div>
+      </div>
+      <div style="font-weight:800; color:var(--accent);">${escHtml(a.scoreText)}</div>
+    </div>
+  `).join('');
+}
+
+/* =========================================================================
+   8. LAUNCHING SESSIONS (TESTS, WRITTEN EXAM TICKET, FLASHCARDS)
+   ========================================================================= */
+function showScreen(screenId) {
+  document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function exitRunnerToDashboard() {
+  if (state.runner && state.runner.timerId) clearInterval(state.runner.timerId);
+  state.runner = null;
+  state.flashcards = null;
+  showScreen('screen-dashboard');
+  renderAllDashboard();
+}
+
+function shuffleArr(a) {
+  const c = [...a];
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j], c[i]];
+  }
+  return c;
+}
+
+function fmtSec(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function collectCandidateIndices(doc) {
+  const items = getDocItems(doc);
+  const prog = getDocProg(doc);
+  const pool = document.getElementById('cfgPoolSelect').value;
+  const total = items.length;
+  let from = Math.max(1, Math.min(total, parseInt(document.getElementById('cfgRangeFrom').value, 10) || 1));
+  let to = Math.max(from, Math.min(total, parseInt(document.getElementById('cfgRangeTo').value, 10) || total));
+
+  let idxs = [];
+  if (pool === 'unseen') idxs = items.map((_, i) => i).filter(i => !prog.seen.includes(i));
+  else if (pool === 'unanswered') idxs = [...prog.unanswered];
+  else if (pool === 'starred') idxs = [...prog.starred];
+  else {
+    for (let i = from - 1; i < to; i++) idxs.push(i);
+  }
+  return idxs;
+}
+
+function launchSession(overrideIndices) {
+  const doc = getActiveDoc();
+  const items = getDocItems(doc);
+  if (!doc || !items.length) return;
+
+  let idxs = Array.isArray(overrideIndices) ? [...overrideIndices] : collectCandidateIndices(doc);
+  if (!idxs.length) {
+    showToast('Seçilmiş filtr üzrə sual/mövzu yoxdur.');
+    return;
+  }
+
+  if (!overrideIndices && document.getElementById('cfgShuffleItems').checked) {
+    idxs = shuffleArr(idxs);
+  }
+
+  if (!overrideIndices) {
+    const cntVal = document.getElementById('cfgCountSelect').value;
+    if (cntVal !== 'all') idxs = idxs.slice(0, parseInt(cntVal, 10) || 10);
+  }
+
+  const timerMin = parseInt(document.getElementById('cfgTimerSelect').value, 10) || 0;
+  if (state.mode === 'tests') startTestRunner(doc, idxs, timerMin);
+  else startWrittenRunner(doc, idxs, timerMin);
+}
+
+/* --- MCQ TEST RUNNER --- */
+function startTestRunner(doc, idxs, timerMin) {
+  const items = getDocItems(doc, 'tests');
+  const shufOpt = document.getElementById('cfgShuffleOpts').checked;
+  const entries = idxs.map(origIdx => {
+    const src = items[origIdx];
+    const order = src.o.map((_, i) => i);
+    const finalOrder = shufOpt ? shuffleArr(order) : order;
+    return {
+      origIdx,
+      stem: src.q,
+      options: finalOrder.map(oi => src.o[oi]),
+      correctIdx: src.a >= 0 ? finalOrder.indexOf(src.a) : -1,
+      choice: -1,
+      revealed: false
+    };
+  });
+
+  state.runner = {
+    type: 'tests',
+    docId: doc.id,
+    practice: state.runFormat === 'practice',
+    entries,
+    cur: 0,
+    totalSec: timerMin * 60,
+    remSec: timerMin * 60,
+    elapsed: 0,
+    timerId: null
+  };
+
+  document.getElementById('testRunTitle').textContent = doc.title;
+  document.getElementById('testRunSub').textContent = state.runner.practice ? t('rfPracticeTests') : t('rfExamTests');
+  showScreen('screen-test-runner');
+  renderTestStep();
+  updateRunnerTimer('testTimerBadge');
+  state.runner.timerId = setInterval(() => {
+    const r = state.runner;
+    if (!r) return;
+    r.elapsed++;
+    if (r.totalSec > 0) {
+      r.remSec = Math.max(0, r.remSec - 1);
+      updateRunnerTimer('testTimerBadge');
+      if (r.remSec <= 0) finishTestSession();
+    } else updateRunnerTimer('testTimerBadge');
+  }, 1000);
+}
+
+function updateRunnerTimer(badgeId) {
+  const r = state.runner;
+  if (!r) return;
+  const el = document.getElementById(badgeId);
+  if (r.totalSec > 0) {
+    el.textContent = '⏱ ' + fmtSec(r.remSec);
+    el.classList.toggle('danger', r.remSec <= 180);
+  } else {
+    el.textContent = '⏱ ' + fmtSec(r.elapsed);
+    el.classList.remove('danger');
+  }
+}
+
+function renderTestStep() {
+  const r = state.runner;
+  const doc = getActiveDoc();
+  if (!r || !doc) return;
+  const prog = getDocProg(doc, 'tests');
+  const item = r.entries[r.cur];
+  const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  document.getElementById('testQCounter').textContent = `${r.cur + 1} / ${r.entries.length} (№${item.origIdx + 1})`;
+  document.getElementById('testQStem').textContent = item.stem;
+
+  const starred = prog.starred.includes(item.origIdx);
+  const sb = document.getElementById('testStarBtn');
+  sb.classList.toggle('starred', starred);
+  sb.textContent = starred ? '★ Seçilmiş' : '☆ Seçilmiş';
+
+  document.getElementById('testOptionsWrap').innerHTML = item.options.map((opt, oi) => {
+    let cls = 'choice-btn';
+    if (r.practice && item.revealed) {
+      if (oi === item.correctIdx) cls += ' right';
+      else if (oi === item.choice && oi !== item.correctIdx) cls += ' wrong';
+    } else if (oi === item.choice) {
+      cls += ' picked';
+    }
+    return `<button type="button" class="${cls}" ${r.practice && item.revealed ? 'disabled' : ''} onclick="pickTestOption(${oi})">
+      <span class="choice-key">${letters[oi] || (oi + 1)}</span>
+      <span>${escHtml(opt)}</span>
+    </button>`;
+  }).join('');
+
+  const msg = document.getElementById('testInstantMsg');
+  msg.textContent = '';
+  if (r.practice && item.revealed) {
+    if (item.correctIdx < 0) {
+      msg.style.color = 'var(--warn)';
+      msg.textContent = 'Bu sual üçün düzgün cavab bazada qeyd olunmayıb.';
+    } else if (item.choice === item.correctIdx) {
+      msg.style.color = 'var(--ok)';
+      msg.textContent = '✓ Doğru cavab!';
+    } else {
+      msg.style.color = 'var(--bad)';
+      msg.textContent = `✕ Yanlış. Düzgün cavab: ${letters[item.correctIdx]}`;
+    }
+  }
+
+  document.getElementById('testPrevBtn').disabled = r.cur === 0;
+  document.getElementById('testNextBtn').textContent = r.cur === r.entries.length - 1 ? t('btnFinish') : 'Növbəti →';
+
+  const ansCount = r.entries.filter(x => x.choice >= 0).length;
+  document.getElementById('testPalStat').textContent = `${ansCount} / ${r.entries.length}`;
+  document.getElementById('testPaletteGrid').innerHTML = r.entries.map((e, idx) => {
+    let c = 'pal-btn';
+    if (idx === r.cur) c += ' cur';
+    if (r.practice && e.revealed) c += (e.choice === e.correctIdx ? ' ok' : ' bad');
+    else if (e.choice >= 0) c += ' done';
+    return `<button type="button" class="${c}" onclick="state.runner.cur=${idx}; renderTestStep();">${idx + 1}</button>`;
+  }).join('');
+}
+
+function pickTestOption(oi) {
+  const r = state.runner;
+  if (!r || (r.practice && r.entries[r.cur].revealed)) return;
+  r.entries[r.cur].choice = oi;
+  if (r.practice) r.entries[r.cur].revealed = true;
+  renderTestStep();
+}
+
+function stepTestQ(delta) {
+  const r = state.runner;
+  if (!r) return;
+  if (delta > 0 && r.cur === r.entries.length - 1) { finishTestSession(); return; }
+  r.cur = Math.max(0, Math.min(r.entries.length - 1, r.cur + delta));
+  renderTestStep();
+}
+
+async function toggleRunnerStar() {
+  const r = state.runner;
+  if (!r) return;
+  await toggleItemStar(r.entries[r.cur].origIdx);
+  renderTestStep();
+}
+
+async function finishTestSession() {
+  const r = state.runner;
+  const doc = getActiveDoc();
+  if (!r || !doc) return;
+  clearInterval(r.timerId);
+  const prog = getDocProg(doc, 'tests');
+
+  let ok = 0, bad = 0, empty = 0;
+  const missed = [];
+
+  for (const e of r.entries) {
+    if (!prog.seen.includes(e.origIdx)) prog.seen.push(e.origIdx);
+    if (e.choice < 0) {
+      empty++;
+      missed.push(e.origIdx);
+      if (!prog.unanswered.includes(e.origIdx)) prog.unanswered.push(e.origIdx);
+    } else if (e.correctIdx >= 0 && e.choice === e.correctIdx) {
+      ok++;
+      const pos = prog.unanswered.indexOf(e.origIdx);
+      if (pos >= 0) prog.unanswered.splice(pos, 1);
+    } else {
+      bad++;
+      missed.push(e.origIdx);
+      if (!prog.unanswered.includes(e.origIdx)) prog.unanswered.push(e.origIdx);
+    }
+  }
+
+  const total = r.entries.length;
+  const pct = total > 0 ? Math.round((ok / total) * 100) : 0;
+  const pts50 = ((ok / Math.max(1, total)) * 50).toFixed(1).replace(/\.0$/, '');
+
+  prog.attempts.unshift({
+    date: new Date().toLocaleString('az-AZ'),
+    duration: fmtSec(r.elapsed),
+    label: `Test sınağı (${total} sual)`,
+    scoreText: `${ok}/${total} (${pct}% · ${pts50}/50 bal)`
+  });
+  await saveDocToStore(doc);
+
+  state.lastResult = { missed };
+  document.getElementById('resBigScore').textContent = `${pct}%`;
+  document.getElementById('resTitleLine').textContent = `${ok} düzgün · ${bad} səhv · ${empty} cavabsız`;
+  document.getElementById('resDetailLine').textContent = `50 ballıq şkala üzrə: ${pts50} / 50 bal · Müddət: ${fmtSec(r.elapsed)}`;
+  document.getElementById('resRetryMissedBtn').style.display = missed.length ? 'inline-flex' : 'none';
+
+  const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+  document.getElementById('resReviewItems').innerHTML = r.entries.map((e, i) => `
+    <div class="item-row">
+      <div style="font-weight:700; margin-bottom:8px;">${i + 1}. ${escHtml(e.stem)}</div>
+      ${e.options.map((opt, oi) => {
+        let style = '';
+        if (oi === e.correctIdx) style = 'border-color:var(--ok); background:var(--ok-bg); color:var(--ok); font-weight:600;';
+        else if (oi === e.choice && oi !== e.correctIdx) style = 'border-color:var(--bad); background:var(--bad-bg); color:var(--bad);';
+        return `<div class="mini-opt" style="cursor:default; ${style}">
+          <span><b>${letters[oi] || (oi + 1)})</b> ${escHtml(opt)}</span>
+          <span>${oi === e.correctIdx ? '✓ Düzgün' : (oi === e.choice ? '✕ Seçiminiz' : '')}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+
+  state.runner = null;
+  showScreen('screen-results');
+}
+
+/* --- WRITTEN EXAM RUNNER --- */
+function startWrittenRunner(doc, idxs, timerMin) {
+  const items = getDocItems(doc, 'written');
+  const entries = idxs.map(origIdx => ({
+    origIdx,
+    topic: items[origIdx].text,
+    refAnswer: items[origIdx].refAnswer || '',
+    answer: '',
+    score: null
+  }));
+
+  state.runner = {
+    type: 'written',
+    docId: doc.id,
+    entries,
+    cur: 0,
+    totalSec: timerMin * 60,
+    remSec: timerMin * 60,
+    elapsed: 0,
+    timerId: null
+  };
+
+  document.getElementById('writtenRunTitle').textContent = doc.title;
+  document.getElementById('writtenWritingStage').style.display = 'grid';
+  document.getElementById('writtenGradingStage').style.display = 'none';
+  document.getElementById('writtenSubmitBtn').style.display = 'inline-flex';
+
+  showScreen('screen-written-runner');
+  renderWrittenStep();
+  updateRunnerTimer('writtenTimerBadge');
+  state.runner.timerId = setInterval(() => {
+    const r = state.runner;
+    if (!r) return;
+    r.elapsed++;
+    if (r.totalSec > 0) {
+      r.remSec = Math.max(0, r.remSec - 1);
+      updateRunnerTimer('writtenTimerBadge');
+      if (r.remSec <= 0) enterWrittenGrading();
+    } else updateRunnerTimer('writtenTimerBadge');
+  }, 1000);
+}
+
+function renderWrittenStep() {
+  const r = state.runner;
+  const doc = getActiveDoc();
+  if (!r || !doc) return;
+  const prog = getDocProg(doc, 'written');
+  const item = r.entries[r.cur];
+
+  document.getElementById('writtenQCounter').textContent = `Sual ${r.cur + 1} / ${r.entries.length} (Mövzu №${item.origIdx + 1})`;
+  document.getElementById('writtenTopicPrompt').textContent = item.topic;
+  document.getElementById('writtenAnswerBox').value = item.answer;
+  updateWrittenWordStat(item.answer);
+
+  const starred = prog.starred.includes(item.origIdx);
+  const sb = document.getElementById('writtenStarBtn');
+  sb.classList.toggle('starred', starred);
+  sb.textContent = starred ? '★ Seçilmiş' : '☆ Seçilmiş';
+
+  document.getElementById('writtenPrevBtn').disabled = r.cur === 0;
+  document.getElementById('writtenNextBtn').textContent = r.cur === r.entries.length - 1 ? 'Bitir və yoxla →' : 'Növbəti →';
+
+  document.getElementById('writtenPaletteGrid').innerHTML = r.entries.map((e, idx) => {
+    let c = 'pal-btn';
+    if (idx === r.cur) c += ' cur';
+    if (e.answer.trim().length > 0) c += ' done';
+    return `<button type="button" class="${c}" onclick="state.runner.cur=${idx}; renderWrittenStep();">${idx + 1}</button>`;
+  }).join('');
+}
+
+function onWrittenInput() {
+  const r = state.runner;
+  if (!r) return;
+  const val = document.getElementById('writtenAnswerBox').value;
+  r.entries[r.cur].answer = val;
+  updateWrittenWordStat(val);
+}
+
+function updateWrittenWordStat(val) {
+  const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+  document.getElementById('writtenWordStat').textContent = `${words} söz · ${val.length} simvol`;
+}
+
+function stepWrittenQ(delta) {
+  const r = state.runner;
+  if (!r) return;
+  if (delta > 0 && r.cur === r.entries.length - 1) { enterWrittenGrading(); return; }
+  r.cur = Math.max(0, Math.min(r.entries.length - 1, r.cur + delta));
+  renderWrittenStep();
+}
+
+async function toggleWrittenRunnerStar() {
+  const r = state.runner;
+  if (!r) return;
+  await toggleItemStar(r.entries[r.cur].origIdx);
+  renderWrittenStep();
+}
+
+function enterWrittenGrading() {
+  const r = state.runner;
+  const doc = getActiveDoc();
+  if (!r || !doc) return;
+  clearInterval(r.timerId);
+
+  document.getElementById('writtenWritingStage').style.display = 'none';
+  document.getElementById('writtenSubmitBtn').style.display = 'none';
+  document.getElementById('writtenGradingStage').style.display = 'block';
+
+  const scoreChoices = [0, 3, 5, 7, 8, 10];
+  document.getElementById('writtenGradingList').innerHTML = r.entries.map((e, idx) => {
+    const words = e.answer.trim() ? e.answer.trim().split(/\s+/).length : 0;
+    if (e.score === null) e.score = words === 0 ? 0 : (words >= 40 ? 8 : 5);
+    const note = (doc.notes && doc.notes[e.origIdx]) || '';
+    return `<div class="item-row">
+      <div style="font-weight:700; margin-bottom:6px;">Sual ${idx + 1}: ${escHtml(e.topic)}</div>
+      <div style="padding:12px; border-radius:9px; background:var(--surface); border:1px solid var(--border); white-space:pre-wrap; font-size:0.9rem; margin-bottom:8px;">${e.answer.trim() ? escHtml(e.answer) : '<span style="color:var(--bad);">Cavab yazılmayıb (boş)</span>'}</div>
+      ${e.refAnswer ? `<details style="margin-bottom:8px; font-size:0.84rem;"><summary style="cursor:pointer; color:var(--accent); font-weight:700;">📄 PDF-dəki nümunə cavab / izah</summary><div style="margin-top:6px; padding:10px; border-radius:8px; background:var(--surface); border:1px solid var(--border); white-space:pre-wrap; max-height:220px; overflow-y:auto;">${escHtml(e.refAnswer)}</div></details>` : ''}
+      ${note ? `<div style="font-size:0.83rem; color:var(--accent); margin-bottom:8px;"><b>Şəxsi konspektiniz:</b> ${escHtml(note)}</div>` : ''}
+      <div class="rubric-pills" id="gradeRow_${idx}">
+        ${scoreChoices.map(sc => `
+          <button type="button" class="score-pill ${e.score === sc ? 'selected' : ''}" onclick="setWrittenItemScore(${idx}, ${sc})">${sc} bal</button>
+        `).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setWrittenItemScore(idx, sc) {
+  const r = state.runner;
+  if (!r || !r.entries[idx]) return;
+  r.entries[idx].score = sc;
+  const wrap = document.getElementById('gradeRow_' + idx);
+  if (wrap) {
+    [...wrap.querySelectorAll('.score-pill')].forEach(b => {
+      b.classList.toggle('selected', b.textContent === `${sc} bal`);
+    });
+  }
+}
+
+async function finalizeWrittenAttempt() {
+  const r = state.runner;
+  const doc = getActiveDoc();
+  if (!r || !doc) return;
+  const prog = getDocProg(doc, 'written');
+
+  let sumScore = 0;
+  const maxScore = r.entries.length * 10;
+  const missed = [];
+
+  for (const e of r.entries) {
+    if (!prog.seen.includes(e.origIdx)) prog.seen.push(e.origIdx);
+    const sc = e.score || 0;
+    sumScore += sc;
+    if (sc === 0 || !e.answer.trim()) {
+      missed.push(e.origIdx);
+      if (!prog.unanswered.includes(e.origIdx)) prog.unanswered.push(e.origIdx);
+    } else {
+      const pos = prog.unanswered.indexOf(e.origIdx);
+      if (pos >= 0) prog.unanswered.splice(pos, 1);
+    }
+  }
+
+  const pct = maxScore > 0 ? Math.round((sumScore / maxScore) * 100) : 0;
+  const scaled50 = maxScore > 0 ? ((sumScore / maxScore) * 50).toFixed(1).replace(/\.0$/, '') : '0';
+
+  prog.attempts.unshift({
+    date: new Date().toLocaleString('az-AZ'),
+    duration: fmtSec(r.elapsed),
+    label: `Yazılı bilet (${r.entries.length} sual)`,
+    scoreText: `${scaled50} / 50 bal (${pct}%)`
+  });
+  await saveDocToStore(doc);
+
+  state.lastResult = { missed };
+  document.getElementById('resBigScore').textContent = `${scaled50} / 50`;
+  document.getElementById('resTitleLine').textContent = `Yazılı sınaq tamamlandı (${pct}%)`;
+  document.getElementById('resDetailLine').textContent = `Toplam: ${sumScore} / ${maxScore} bal · Müddət: ${fmtSec(r.elapsed)}`;
+  document.getElementById('resRetryMissedBtn').style.display = missed.length ? 'inline-flex' : 'none';
+
+  document.getElementById('resReviewItems').innerHTML = r.entries.map((e, i) => `
+    <div class="item-row">
+      <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px;">
+        <span>${i + 1}. ${escHtml(e.topic)}</span>
+        <span style="color:var(--accent);">${e.score || 0} / 10 bal</span>
+      </div>
+      <div style="font-size:0.88rem; color:var(--muted); white-space:pre-wrap;">${e.answer.trim() ? escHtml(e.answer) : 'Cavabsız buraxılıb'}</div>
+    </div>
+  `).join('');
+
+  state.runner = null;
+  showScreen('screen-results');
+}
+
+function retryMissedFromResult() {
+  if (!state.lastResult || !state.lastResult.missed.length) return;
+  launchSession(state.lastResult.missed);
+}
+
+/* --- FLASHCARDS (KARTLAR) --- */
+function openFlashcards() {
+  const doc = getActiveDoc();
+  const items = getDocItems(doc);
+  if (!doc || !items.length) return;
+  state.flashcards = {
+    order: items.map((_, i) => i),
+    pos: 0,
+    flipped: false
+  };
+  document.getElementById('fcDocTitle').textContent = doc.title;
+  document.getElementById('fcNoteEditorWrap').style.display = state.mode === 'written' ? 'block' : 'none';
+  showScreen('screen-cards');
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const fc = state.flashcards;
+  const doc = getActiveDoc();
+  const items = getDocItems(doc);
+  const prog = getDocProg(doc);
+  if (!fc || !doc || !items.length) return;
+  const origIdx = fc.order[fc.pos];
+  const item = items[origIdx];
+
+  document.getElementById('fcCounterText').textContent = `${fc.pos + 1} / ${fc.order.length}`;
+  const starred = prog.starred.includes(origIdx);
+  const sb = document.getElementById('fcStarBtn');
+  sb.classList.toggle('starred', starred);
+  sb.textContent = starred ? '★ Seçilmiş' : '☆ Seçilmiş';
+
+  if (state.mode === 'written') {
+    const note = (doc.notes && doc.notes[origIdx]) || '';
+    document.getElementById('fcNoteInput').value = note;
+    document.getElementById('fcSideBadge').textContent = fc.flipped ? 'CAVAB / İZAH' : `MÖVZU №${origIdx + 1}`;
+    const backContent = note || (item.refAnswer ? item.refAnswer.slice(0, 900) + (item.refAnswer.length > 900 ? '...' : '') : 'Bu mövzu üçün aşağıdakı xanadan qısa konspekt əlavə edə bilərsiniz.');
+    document.getElementById('fcMainText').textContent = fc.flipped ? backContent : item.text;
+    document.getElementById('fcMainText').style.fontSize = fc.flipped && backContent.length > 220 ? '0.98rem' : '1.22rem';
+    document.getElementById('fcMainText').style.textAlign = fc.flipped && backContent.length > 220 ? 'left' : 'center';
+  } else {
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    document.getElementById('fcSideBadge').textContent = fc.flipped ? 'DÜZGÜN CAVAB' : `SUAL №${origIdx + 1}`;
+    document.getElementById('fcMainText').textContent = fc.flipped
+      ? (item.a >= 0 ? `${letters[item.a]}) ${item.o[item.a]}` : 'Düzgün cavab işarələnməyib')
+      : item.q;
+    document.getElementById('fcMainText').style.fontSize = '1.16rem';
+    document.getElementById('fcMainText').style.textAlign = 'center';
+  }
+}
+
+function flipFlashcard() {
+  if (!state.flashcards) return;
+  state.flashcards.flipped = !state.flashcards.flipped;
+  renderFlashcard();
+}
+
+function stepFlashcard(delta) {
+  const fc = state.flashcards;
+  if (!fc) return;
+  fc.pos = (fc.pos + delta + fc.order.length) % fc.order.length;
+  fc.flipped = false;
+  renderFlashcard();
+}
+
+function shuffleFlashcards() {
+  if (!state.flashcards) return;
+  state.flashcards.order = shuffleArr(state.flashcards.order);
+  state.flashcards.pos = 0;
+  state.flashcards.flipped = false;
+  renderFlashcard();
+}
+
+async function toggleFlashcardStar() {
+  const fc = state.flashcards;
+  if (!fc) return;
+  await toggleItemStar(fc.order[fc.pos]);
+  renderFlashcard();
+}
+
+async function saveFlashcardNote() {
+  const fc = state.flashcards;
+  if (!fc) return;
+  await saveTopicNote(fc.order[fc.pos], document.getElementById('fcNoteInput').value);
+  if (state.flashcards.flipped) renderFlashcard();
+}
+
+async function markFlashcardStatus(learned) {
+  const fc = state.flashcards;
+  const doc = getActiveDoc();
+  if (!fc || !doc) return;
+  const prog = getDocProg(doc);
+  const origIdx = fc.order[fc.pos];
+  if (learned) {
+    if (!prog.seen.includes(origIdx)) prog.seen.push(origIdx);
+    const up = prog.unanswered.indexOf(origIdx);
+    if (up >= 0) prog.unanswered.splice(up, 1);
+  } else {
+    if (!prog.unanswered.includes(origIdx)) prog.unanswered.push(origIdx);
+  }
+  await saveDocToStore(doc);
+  stepFlashcard(1);
+}
+
+/* =========================================================================
+   9. KEYBOARD SHORTCUTS & BOOTSTRAP
+   ========================================================================= */
+document.addEventListener('keydown', (e) => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target && e.target.tagName) || '')) return;
+  if (document.getElementById('screen-cards').classList.contains('active') && state.flashcards) {
+    if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
+    else if (e.key === 'ArrowRight') stepFlashcard(1);
+    else if (e.key === 'ArrowLeft') stepFlashcard(-1);
+  } else if (document.getElementById('screen-test-runner').classList.contains('active') && state.runner) {
+    const k = e.key.toUpperCase();
+    if (['1', '2', '3', '4', '5'].includes(k)) {
+      const oi = +k - 1;
+      if (oi < state.runner.entries[state.runner.cur].options.length) pickTestOption(oi);
+    } else if (['A', 'B', 'C', 'D', 'E'].includes(k)) {
+      const oi = 'ABCDE'.indexOf(k);
+      if (oi < state.runner.entries[state.runner.cur].options.length) pickTestOption(oi);
+    } else if (e.key === 'ArrowRight') stepTestQ(1);
+    else if (e.key === 'ArrowLeft') stepTestQ(-1);
+  }
+});
+
+async function initApp() {
+  loadPrefs();
+  applyTheme();
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
+  initUploadDropzone();
+  state.docs = await loadDocsFromStore();
+  renderAllDashboard();
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
