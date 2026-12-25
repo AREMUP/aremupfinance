@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html>
 <html lang="az">
 <head>
 <meta charset="UTF-8">
@@ -264,6 +264,35 @@
     background: var(--card-hover);
   }
 
+  .card.featured-top-card {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(28, 39, 58, 0.94), rgba(18, 25, 38, 0.92));
+    border: 1.5px solid rgba(212, 168, 75, 0.65);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(212, 168, 75, 0.07);
+    position: relative;
+  }
+
+  .card.featured-top-card:hover {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(34, 47, 70, 0.97), rgba(22, 31, 46, 0.95));
+  }
+
+  .featured-badge {
+    display: inline-block;
+    background: rgba(212, 168, 75, 0.16);
+    border: 1px solid rgba(212, 168, 75, 0.45);
+    color: var(--gold);
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+
   .tag {
     font-size: 0.72rem;
     text-transform: uppercase;
@@ -485,6 +514,7 @@
   <a href="index.html" class="logo">AREMUP FINANCE &amp; LABS</a>
 
   <nav>
+    <a href="unisinaq.html" style="color: var(--gold); font-weight: 700;">Sınaq İmtahanı</a>
     <a href="#apps">Tətbiqlər</a>
     <a href="#materials">Materiallar</a>
     <a href="#guides">Məqalələr</a>
@@ -542,6 +572,27 @@
   <h2 class="sec-title" id="apps">İnteraktiv Tətbiqlər və Testlər</h2>
 
   <div class="grid">
+
+
+    <!-- AREMUP SINAQ İMTAHANI PLATFORMASI (UNISINAQ) - ƏN ÜSTDƏ -->
+
+    <a href="unisinaq.html" class="card featured-top-card">
+
+      <div class="tag">
+        Öz Faylınla İmtahan Hazırlığı • Testlər &amp; Yazılı İmtahan
+        <span class="featured-badge">100% Oflayn • Qeydiyyatsız</span>
+      </div>
+
+      <h3>AREMUP Sınaq İmtahanı — Fayl Yüklə və Hazırlaş (uniSinaq)</h3>
+
+      <p>
+        Öz PDF, DOC, DOCX və ya TXT sual fayllarınızı yükləyərək heç bir qeydiyyat olmadan
+        həm test sınaqları, həm də yazılı imtahan biletləri, yaddaş kartları və gündəlik hazırlıq planı ilə tam oflayn hazırlaşın.
+      </p>
+
+      <span class="btn" style="align-self: flex-start; padding: 10px 20px;">Sınaq Platformasını Aç →</span>
+
+    </a>
 
 
     <!-- RƏQƏMSAL İQTİSADİYYAT MIDTERM - 3-CÜ KURS -->
